@@ -161,7 +161,7 @@ tr:hover td { background: var(--gray-50); }
     <a class="nav-item" href="tools.html"><span class="icon">🔧</span> 使用工具</a>
   </div>
 
-  <div class="sidebar-footer">v2.5 · Feebit © 2026</div>
+  <div class="sidebar-footer">v2.6 · Feebit © 2026</div>
 </div>
 
 <!-- ── MAIN ── -->
@@ -171,7 +171,7 @@ tr:hover td { background: var(--gray-50); }
       <button class="btn-hamburger" onclick="openSidebar()">☰</button>
       <span class="topbar-title">庫存訂貨分析</span>
       <span class="topbar-badge">庫存工具</span>
-      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.5</span>
+      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.6</span>
     </div>
     <button class="btn-share" onclick="copyShare(this)">🔗 分享</button>
   </div>
@@ -179,6 +179,10 @@ tr:hover td { background: var(--gray-50); }
   <div class="page">
 
     <div id="stock-upload-section">
+      <div style="text-align:center;margin-bottom:16px">
+        <button class="btn btn-success" id="btn-ragic" onclick="stockLoadRagic()" style="font-size:15px;padding:12px 28px">🔄 抓 Ragic 最新庫存</button>
+        <p id="ragic-msg" style="margin-top:8px;font-size:13px;color:var(--gray-600)">或改用下方 CSV 上傳（備援）</p>
+      </div>
       <div id="stock-dropzone" onclick="document.getElementById('stockFileInput').click()">
         <div class="dz-icon">📊</div>
         <h2>拖曳 全產品總表 CSV 到這裡</h2>
@@ -199,10 +203,10 @@ tr:hover td { background: var(--gray-50); }
       </div>
       <div class="card">
         <div class="card-header">
-          <h2>庫存訂貨分析 <span id="stock-count" style="color:var(--gray-600);font-weight:400;font-size:13px"></span></h2>
+          <h2>庫存訂貨分析 <span id="stock-source" style="color:var(--gray-600);font-weight:400;font-size:12px"></span> <span id="stock-count" style="color:var(--gray-600);font-weight:400;font-size:13px"></span></h2>
           <div style="display:flex;gap:8px">
             <button class="btn btn-outline" id="btn-show-hidden" onclick="document.getElementById('stock-hidden-card').scrollIntoView({behavior:'smooth'})" style="font-size:12px;display:none">隱藏商品列表 (0)</button>
-            <button class="btn btn-outline" onclick="stockReset()">↩ 重新上傳</button>
+            <button class="btn btn-outline" onclick="stockReset()">↩ 重新載入</button>
             <button class="btn btn-success" onclick="stockDownloadCSV()">⬇ 下載 CSV</button>
           </div>
         </div>
@@ -395,6 +399,29 @@ function stockParseLine(line) {
   fields.push(cur.replace(/^=?"?/, '').replace(/"$/, '').trim());
   return fields;
 }
+async function stockLoadRagic() {
+  const btn = document.getElementById('btn-ragic'), msg = document.getElementById('ragic-msg');
+  btn.disabled = true; msg.style.color = ''; msg.textContent = '正在從 Ragic 讀取…';
+  try {
+    if (!window._authClient) throw new Error('登入尚未完成，請重新整理頁面');
+    const { data, error } = await window._authClient.functions.invoke('ragic-stock');
+    if (error) {
+      let detail = '';
+      try { detail = (await error.context.json()).error || ''; } catch(e) {}
+      throw new Error(detail || error.message);
+    }
+    if (!data?.rows?.length) throw new Error('Ragic 沒有回傳資料');
+    const keys = Object.keys(data.rows[0]);
+    const esc = v => '"' + String(v ?? '').replace(/"/g, '').replace(/[\r\n]+/g, ' ') + '"';
+    const csv = [keys, ...data.rows.map(r => keys.map(k => r[k]))].map(r => r.map(esc).join(',')).join('\n');
+    // 走與 CSV 上傳相同的過濾與計算邏輯
+    if (await stockHandleFile(new Blob([csv]))) {
+      document.getElementById('stock-source').textContent = 'Ragic · ' + new Date(data.fetchedAt).toLocaleString('zh-TW', { hour12: false });
+      msg.textContent = '或改用下方 CSV 上傳（備援）';
+    }
+  } catch(e) { msg.style.color = '#dc2626'; msg.textContent = '抓取失敗：' + e.message + '（可改用 CSV 上傳）'; }
+  finally { btn.disabled = false; }
+}
 async function stockHandleFile(file) {
   if (!file) return;
   try {
@@ -451,7 +478,9 @@ async function stockHandleFile(file) {
     if (!stockProducts.length) { alert('未找到有效商品資料，請確認 CSV 格式'); return; }
     document.getElementById('stock-upload-section').style.display = 'none';
     document.getElementById('stock-result-section').style.display = 'block';
+    document.getElementById('stock-source').textContent = file.name ? 'CSV · ' + file.name : '';
     stockRender();
+    return true;
   } catch(e) { alert('讀取失敗：' + e.message); }
 }
 function stockRender() {
