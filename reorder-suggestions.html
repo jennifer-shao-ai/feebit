@@ -225,7 +225,7 @@ th.sortable.sort-desc::after { content:' ▼'; font-size:9px; color:var(--primar
     <a class="nav-item" href="tools.html"><span class="icon">🔧</span> 使用工具</a>
   </div>
 
-  <div class="sidebar-footer">v1.1 · Feebit © 2026</div>
+  <div class="sidebar-footer">v2.0 · Feebit © 2026</div>
 </div>
 
 <!-- TOPBAR -->
@@ -263,6 +263,7 @@ th.sortable.sort-desc::after { content:' ▼'; font-size:9px; color:var(--primar
 
   <!-- 排除狀態篩選 -->
   <div class="filter-card" id="filter-card" style="display:none;">
+    <label><input type="checkbox" id="chk-show-zero" onchange="onFilterChange()" checked> <b>顯示庫存 0／負數商品</b></label>
     <span class="filter-note">已依「販售狀態」排除已停產／套組商品，如需一併檢視以下狀態可勾選：</span>
     <label><input type="checkbox" id="chk-show-paused" onchange="onFilterChange()"> 顯示暫停販售</label>
     <label><input type="checkbox" id="chk-show-soldout" onchange="onFilterChange()"> 顯示售完為止</label>
@@ -392,10 +393,14 @@ let result = null;  // { urgent, warning, planning, sufficient, noData }
 
 // 販售狀態：已停產／套組一律排除；暫停販售／售完為止可用勾選框顯示
 const STATUS_ALWAYS_EXCLUDE = ['已停產', '套組'];
-const filterState = { showPaused: false, showSoldOut: false };
+// 庫存 0／負數商品預設顯示，勾選狀態記在瀏覽器
+const ZERO_KEY = 'reorder_show_zero';
+const readShowZero = () => { try { return localStorage.getItem(ZERO_KEY) !== '0'; } catch(e) { return true; } };
+const filterState = { showPaused: false, showSoldOut: false, showZero: readShowZero() };
 
 // ── 主流程 ──────────────────────────────────────────────
 async function init() {
+  document.getElementById('chk-show-zero').checked = filterState.showZero;
   showLoading('載入庫存快照...');
   try {
     const res = await fetch(DATA_URL + '?t=' + Date.now());
@@ -453,6 +458,8 @@ async function init() {
 function onFilterChange() {
   filterState.showPaused  = document.getElementById('chk-show-paused').checked;
   filterState.showSoldOut = document.getElementById('chk-show-soldout').checked;
+  filterState.showZero    = document.getElementById('chk-show-zero').checked;
+  try { localStorage.setItem(ZERO_KEY, filterState.showZero ? '1' : '0'); } catch(e) {}
   result = analyze(db.snapshots, db.receipts || {}, filterState);
   renderStats();
   updateBadges();
@@ -478,6 +485,7 @@ function receivedInPeriod(receipts, code, afterDate, throughDate) {
 function analyze(snaps, receipts = {}, opts = {}) {
   const showPaused  = !!opts.showPaused;
   const showSoldOut = !!opts.showSoldOut;
+  const showZero    = !!opts.showZero;
   const sorted = [...snaps].sort((a, b) => a.date.localeCompare(b.date));
   const totalDays = (new Date(sorted.at(-1).date) - new Date(sorted[0].date)) / 86400000;
 
@@ -503,7 +511,9 @@ function analyze(snaps, receipts = {}, opts = {}) {
 
   for (const [code, info] of Object.entries(latest.products)) {
     const currentQty = info.qty;
-    if (currentQty <= 0) continue;
+    if (currentQty <= 0 && !showZero) continue;
+    if ((info.name || '').includes('下單贈好禮')) continue;  // 贈品佔位品項，不是補貨商品
+    const onHand = Math.max(0, currentQty);                 // 負庫存以 0 計算補貨量
 
     const status = info.status || '';
     if (STATUS_ALWAYS_EXCLUDE.includes(status)) continue;
@@ -525,12 +535,12 @@ function analyze(snaps, receipts = {}, opts = {}) {
       continue;
     }
 
-    const monthsRemaining = parseFloat((currentQty / monthlyQty).toFixed(1));
+    const monthsRemaining = parseFloat((onHand / monthlyQty).toFixed(1));
     const item = {
       code, name: info.name, qty: currentQty, monthlyQty, monthsRemaining, status,
-      order1m: Math.max(0, Math.round(monthlyQty * 1 - currentQty)),
-      order3m: Math.max(0, Math.round(monthlyQty * 3 - currentQty)),
-      order6m: Math.max(0, Math.round(monthlyQty * 6 - currentQty)),
+      order1m: Math.max(0, Math.round(monthlyQty * 1 - onHand)),
+      order3m: Math.max(0, Math.round(monthlyQty * 3 - onHand)),
+      order6m: Math.max(0, Math.round(monthlyQty * 6 - onHand)),
     };
 
     if      (monthsRemaining < 1) res.urgent.push(item);
@@ -539,7 +549,7 @@ function analyze(snaps, receipts = {}, opts = {}) {
     else                           res.sufficient.push(item);
   }
 
-  res.urgent.sort((a, b) => a.monthsRemaining - b.monthsRemaining);
+  res.urgent.sort((a, b) => a.monthsRemaining - b.monthsRemaining || b.monthlyQty - a.monthlyQty);
   res.warning.sort((a, b) => a.monthsRemaining - b.monthsRemaining);
   res.planning.sort((a, b) => a.monthsRemaining - b.monthsRemaining);
   res.sufficient.sort((a, b) => b.monthlyQty - a.monthlyQty);
@@ -569,6 +579,10 @@ function orderQty(n, cls) {
   return `<span class="${cls}">${n.toLocaleString()}</span>`;
 }
 
+function zeroBadge(qty) {
+  return qty <= 0 ? `<span class="status-tag soldout">缺貨</span>` : '';
+}
+
 function statusBadge(status) {
   if (status === '暫停販售') return `<span class="status-tag paused">暫停販售</span>`;
   if (status === '售完為止') return `<span class="status-tag soldout">售完為止</span>`;
@@ -595,7 +609,7 @@ function coupangCell(code) {
 
 // ── 欄位定義（每欄可自訂排序） ────────────────────────
 const COL_NAME = { key: 'name', label: '商品名稱', sortable: true,
-  render: it => `<td class="wrap">${esc(it.name)} ${statusBadge(it.status)}</td>` };
+  render: it => `<td class="wrap">${esc(it.name)} ${statusBadge(it.status)}${zeroBadge(it.qty)}</td>` };
 const COL_CODE = { key: 'code', label: '代號', sortable: true,
   render: it => `<td class="muted">${esc(it.code)}</td>` };
 const COL_QTY = { key: 'qty', label: '現有庫存', sortable: true, align: 'right',
