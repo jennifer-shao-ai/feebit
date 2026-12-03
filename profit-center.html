@@ -78,7 +78,7 @@ tr.click:hover td{background:#f8fafc}
 <div class="wrap">
   <div class="topbar">
     <div>
-      <h1>全產品成本利潤中心 <span style="font-size:12px;color:var(--muted);font-weight:600">v2.0</span></h1>
+      <h1>全產品成本利潤中心 <span style="font-size:12px;color:var(--muted);font-weight:600">v3.0</span></h1>
       <div class="sub">資料即時讀自 Ragic「全產品總表」，看得到哪些成本由你的 Ragic 權限決定。成本只在這個瀏覽器分頁的記憶體裡，不存檔、不上傳。</div>
     </div>
     <div style="text-align:right">
@@ -93,6 +93,8 @@ tr.click:hover td{background:#f8fafc}
   <div class="tabs" id="tabs">
     <button class="tab on" data-t="search">商品與供貨商搜尋</button>
     <button class="tab" data-t="check">平台檢查／調價清單</button>
+    <button class="tab" data-t="pending">採購歷史／待配對</button>
+    <button class="tab" data-t="reorder">訂貨檢查</button>
     <button class="tab" data-t="missing">缺漏儀表板</button>
     <button class="tab" data-t="sandbox">新品詢價試算</button>
     <button class="tab" data-t="settings">設定</button>
@@ -137,6 +139,39 @@ tr.click:hover td{background:#f8fafc}
       <div class="hint" id="chkNote"></div>
     </div>
     <div class="card"><div class="tbl" id="chkResults"></div></div>
+  </div>
+
+  <!-- 待配對 -->
+  <div id="p-pending" style="display:none">
+    <div class="card">
+      <h2>採購單新品待配對（採購單沒有貨號，或貨號對不到全產品總表）</h2>
+      <div class="row">
+        <input type="text" id="pendQ" placeholder="搜尋品名或供貨商" style="flex:1;min-width:220px">
+        <label class="status"><input type="checkbox" id="pendIgnored"> 顯示已略過</label>
+        <button class="btn" onclick="exportLinks()">匯出對照檔</button>
+        <button class="btn" onclick="document.getElementById('linkFile').click()">匯入對照檔</button>
+        <input type="file" id="linkFile" accept=".json" style="display:none">
+      </div>
+      <div class="hint" id="poStatus"></div>
+    </div>
+    <div class="card"><div class="tbl" id="pendResults"></div></div>
+  </div>
+
+  <!-- 訂貨檢查 -->
+  <div id="p-reorder" style="display:none">
+    <div class="card">
+      <h2>訂貨檢查：用今天匯率重算最新一次外幣採購成本，看哪些商品會低於利潤</h2>
+      <div class="grid">
+        <div class="fg"><label>幣別</label><select id="roCur"></select></div>
+        <div class="fg"><label>匯率（原幣→台幣）</label><input type="number" id="roRate" step="any"></div>
+        <div class="fg"><label>運費＋關稅係數</label><input type="number" id="roDuty" step="0.01"></div>
+        <div class="fg"><label>目標利潤率 %（0＝只求打平）</label><input type="number" id="roTarget" value="0" step="1"></div>
+        <div class="fg"><label>顯示</label><select id="roMode"><option value="low">只列會低於目標的</option><option value="all">全部有外幣採購的商品</option></select></div>
+      </div>
+      <div class="row" style="margin-top:8px"><button class="btn" onclick="roUseFx()">用彰銀今日牌告（即期賣出）</button><span class="status" id="roInfo"></span></div>
+      <div class="hint">只看「最新一次採購」且幣別相同、有原幣金額的商品（舊單沒填幣別或匯率的不在內）。利潤用新費率期、各賣場現價，取最差的平台。</div>
+    </div>
+    <div class="card"><div class="tbl" id="roResults"></div></div>
   </div>
 
   <!-- 缺漏 -->
@@ -209,6 +244,8 @@ const LS_KEY = 'fb_pc_ragic_key', LS_SET = 'fb_pc_settings';
 const C = ProfitCore;
 const qs = new URLSearchParams(location.search);
 let FEES = null, PRODUCTS = [], SET = {}, rendered = 0;
+const LS_LINK = 'fb_pc_linkmap', LS_IGN = 'fb_pc_linkignore';
+let PO = { pos: [], linked: new Map(), pending: [], suppliers: new Map(), error: '', loaded: false }, LINKMAP = {}, IGNORED = {};
 const S = { mode:'product', q:'', hideDisc:true, hideBrands:true, onlyListed:false, missCost:false, missImg:false, missPrice:false, missSup:false, brand:'', supplier:'', sort:'', limit:200 };
 
 const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -277,13 +314,48 @@ async function loadAll(manual) {
     setStatus('讀取失敗：' + e.message + '（金鑰是否有「全產品總表」讀取權限？）', true);
   } finally { btn.disabled = false; }
 }
-function afterLoad() { fillBrandSel(); fillChkField(); render(); renderMissing(); renderCheck(); }
+function afterLoad() { loadLinks(); relink(); fillBrandSel(); fillChkField(); render(); renderMissing(); renderCheck(); if (qs.get('demo')) loadDemoPO(); else loadPO(); }
+
+// ── 採購單（ragicpurchasing/20003）──
+async function loadPO() {
+  PO.error = ''; $('poStatus').textContent = '讀取採購單中…';
+  try {
+    const r = await fetch(RAGIC_BASE + '/ragicpurchasing/20003?api&v=3&limit=3000', { headers: { 'Authorization': 'Basic ' + getKey().replace(/^Basic\s+/i, '') } });
+    const j = await r.json();
+    if (j && j.status === 'ERROR') throw new Error(j.msg || 'Ragic 回傳錯誤');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    PO.pos = Object.values(j).filter(x => x && typeof x === 'object' && x['採購單號'] !== undefined).map(C.normalizePO);
+    PO.loaded = true; relink();
+  } catch (e) { PO.error = e.message; PO.loaded = false; }
+  render(); renderPending(); renderReorder();
+}
+function loadDemoPO() {
+  const mk = (no, date, sup, cur, rate, lines) => { const o = { '採購單號': no, '採購日期': date, '廠商名稱': sup, '廠商編號': 'V00', '原幣幣別': cur, '匯率*': String(rate) }; const sub = {}; lines.forEach((l, i) => sub[i + 1] = l); o._subtable_1 = sub; return o; };
+  const L = (i, usd, rate, name, code) => ({ '商品代號': code === undefined ? PRODUCTS[i].code : code, '商品名稱': name || PRODUCTS[i].name, '原幣金額': String(usd), '台幣單價(未稅)': String(Math.round(usd * rate * 1.16 * 100) / 100), '數量': '100' });
+  const raws = [
+    mk('PO-D1', '2026/09/10', 'SEHAN', '美金', 32.0, [L(1, 5.0, 32.0), L(2, 6.0, 32.0), L(3, 4.5, 32.0)]),
+    mk('PO-D2', '2026/10/20', 'SEHAN', '美金', 32.8, [L(1, 5.2, 32.8), L(2, 6.4, 32.8), L(5, 7.0, 32.8, '', '')]),
+    mk('PO-D3', '2026/10/25', 'CN002', '人民幣', 4.6, [L(1, 38, 4.6), L(6, 40, 4.6, '示範商品 7 新包裝', '')]),
+    mk('PO-D4', '2026/11/10', 'KR010', '', 0, [L(4, 5.0, 32, '示範商品 5', ''), L(8, 3, 32, '全新品 沒貨號', '')])
+  ];
+  PO.pos = raws.map(C.normalizePO); PO.loaded = true; relink(); render(); renderPending(); renderReorder();
+}
+function loadLinks() {
+  try { LINKMAP = JSON.parse(localStorage.getItem(LS_LINK) || '{}'); } catch (e) { LINKMAP = {}; }
+  try { IGNORED = JSON.parse(localStorage.getItem(LS_IGN) || '{}'); } catch (e) { IGNORED = {}; }
+}
+function saveLinks() { try { localStorage.setItem(LS_LINK, JSON.stringify(LINKMAP)); localStorage.setItem(LS_IGN, JSON.stringify(IGNORED)); } catch (e) {} }
+function relink() { const r = C.linkAll(PO.pos, PRODUCTS, LINKMAP); PO.linked = r.linked; PO.pending = r.pending; PO.suppliers = r.suppliers; }
+function inSupplier(p, name) {
+  if ((p.supplier || '（未填）') === name) return true;
+  const sp = PO.suppliers.get(name); return !!(sp && sp.codes.has(p.code));
+}
 
 // ── 計算輔助 ──
 function sched() { return { now: C.scheduleAt(FEES.schedules, today()), nxt: C.latestSchedule(FEES.schedules) }; }
 function aaOf(p) { return C.trueCost(p.costRaw, SET.sysMargin); }
-function platRows(p, scs) {
-  const aa = aaOf(p); const out = [];
+function platRows(p, scs, aaOver) {
+  const aa = aaOver || aaOf(p); const out = [];
   FEES.priceFields.forEach(pf => {
     const price = p.prices[pf.field]; if (!price || price <= 0) return;
     const pn = C.findPlatform(FEES, scs.now, pf.platform), px = C.findPlatform(FEES, scs.nxt, pf.platform);
@@ -315,7 +387,7 @@ function filtered() {
     if (S.missPrice && p.list) return false;
     if (S.missSup && p.supplier) return false;
     if (S.brand && p.brand !== S.brand) return false;
-    if (S.supplier && (p.supplier || '（未填）') !== S.supplier) return false;
+    if (S.supplier && !inSupplier(p, S.supplier)) return false;
     if (q && S.mode === 'product' && !C.matchTokens(p.hay, q)) return false;
     return true;
   });
@@ -367,14 +439,20 @@ function render() {
     (list.length > shown.length ? '<div class="empty"><button class="btn" onclick="S.limit+=300;render()">再顯示 300 筆（目前 ' + shown.length + ' / ' + list.length + '）</button></div>' : '');
 }
 function renderSuppliers(list) {
-  const q = S.q.trim(); const g = new Map();
-  list.forEach(p => { const k = p.supplier || '（未填）'; if (!g.has(k)) g.set(k, { name: k, code: p.supplierCode, n: 0, listed: 0, noCost: 0, last: '' }); const o = g.get(k); o.n++; if (p.listed === 'Y') o.listed++; if (!p.costRaw) o.noCost++; if (String(p.lastIn) > o.last) o.last = String(p.lastIn); if (!o.code && p.supplierCode) o.code = p.supplierCode; });
-  let rows = [...g.values()].filter(o => !q || C.matchTokens(o.name + ' ' + o.code, q)).sort((a, b) => b.n - a.n);
-  $('count').textContent = '共 ' + rows.length + ' 家供貨商';
+  const q = S.q.trim(); const g = new Map(); const inList = new Set(list.map(p => p.code));
+  list.forEach(p => { const k = p.supplier || '（未填）'; if (!g.has(k)) g.set(k, { name: k, code: p.supplierCode, codes: new Set(), listed: 0, noCost: 0, last: '', po: 0, cur: '', rate: null, poLast: '' }); const o = g.get(k); o.codes.add(p.code); if (p.listed === 'Y') o.listed++; if (!p.costRaw) o.noCost++; if (String(p.lastIn) > o.last) o.last = String(p.lastIn); if (!o.code && p.supplierCode) o.code = p.supplierCode; });
+  PO.suppliers.forEach(sp => {
+    if (!sp.name) return;
+    if (!g.has(sp.name)) g.set(sp.name, { name: sp.name, code: sp.code, codes: new Set(), listed: 0, noCost: 0, last: '', po: 0, cur: '', rate: null, poLast: '' });
+    const o = g.get(sp.name); sp.codes.forEach(c => { if (inList.has(c)) o.codes.add(c); });
+    o.po = sp.pos.size; o.poLast = sp.last; o.cur = sp.lastCur; o.rate = sp.lastRate; if (!o.code) o.code = sp.code;
+  });
+  let rows = [...g.values()].filter(o => !q || C.matchTokens(o.name + ' ' + o.code, q)).sort((a, b) => b.codes.size - a.codes.size);
+  $('count').textContent = '共 ' + rows.length + ' 家供貨商' + (PO.loaded ? '（含採購單 ' + PO.pos.length + ' 張的紀錄）' : '');
   if (!rows.length) { $('results').innerHTML = '<div class="empty">找不到供貨商</div>'; return; }
-  $('results').innerHTML = '<table><thead><tr><th class="l">供貨商</th><th class="l">廠商代號</th><th>商品數</th><th>持續上架</th><th>缺成本</th><th>最近進貨日</th></tr></thead><tbody>' +
-    rows.map(o => '<tr class="click" onclick="pickSupplier(\'' + esc(o.name).replace(/'/g, "\\'") + '\')"><td class="l"><b>' + esc(o.name) + '</b></td><td class="l">' + esc(o.code) + '</td><td>' + o.n + '</td><td>' + o.listed + '</td><td>' + (o.noCost ? '<span class="neg">' + o.noCost + '</span>' : 0) + '</td><td>' + esc(o.last || '—') + '</td></tr>').join('') + '</tbody></table>' +
-    '<div class="hint" style="padding:8px">點供貨商會切到「搜商品」並只列這家的商品。</div>';
+  $('results').innerHTML = '<table><thead><tr><th class="l">供貨商</th><th class="l">廠商代號</th><th>商品數</th><th>持續上架</th><th>缺成本</th><th>採購單數</th><th>最近訂貨日</th><th>最近幣別／匯率</th></tr></thead><tbody>' +
+    rows.map(o => '<tr class="click" onclick="pickSupplier(\'' + esc(o.name).replace(/'/g, "\\'") + '\')"><td class="l"><b>' + esc(o.name) + '</b></td><td class="l">' + esc(o.code) + '</td><td>' + o.codes.size + '</td><td>' + o.listed + '</td><td>' + (o.noCost ? '<span class="neg">' + o.noCost + '</span>' : 0) + '</td><td>' + (o.po || '—') + '</td><td>' + esc(o.poLast || '—') + '</td><td>' + (o.cur ? esc(o.cur) + (o.rate ? ' ' + o.rate : '') : '—') + '</td></tr>').join('') + '</tbody></table>' +
+    '<div class="hint" style="padding:8px">「商品數」＝全產品總表登記的供貨商，加上採購單已配對到貨號的商品（只算目前篩選範圍）。點供貨商會切到「搜商品」並只列這家的商品。' + (PO.error ? ' <b class="neg">採購單讀取失敗：' + esc(PO.error) + '</b>' : '') + '</div>';
 }
 function pickSupplier(name) { S.supplier = name === '（未填）' ? '（未填）' : name; S.mode = 'product'; S.q = ''; $('q').value = ''; syncSeg(); render(); }
 function syncSeg() { document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode)); }
@@ -403,6 +481,16 @@ function openProduct(i) {
       '<div class="hint">建議最低售價＝新舊費率打平價取較高者，小數無條件進位，僅供參考。</div>';
   } else h += '<div class="hint">這個商品沒有任何賣場價。</div>';
   if (others.length && aa) h += '<div class="hint" style="margin-top:8px">其他價格（未扣平台費，只看對含稅成本的毛利）：' + others.map(o => esc(o[0]) + ' ' + f0(o[1]) + '（' + pc((o[1] - aa * C.TAX) / o[1]) + '）').join('　') + '</div>';
+  // 採購歷史與供應商比價
+  const hist = PO.linked.get(p.code) || [];
+  h += '<h2 style="margin-top:14px">採購歷史' + (hist.length ? '（' + hist.length + ' 筆）' : '') + '</h2>';
+  if (hist.length) {
+    const cmp = C.supplierCompare(hist), lat = hist[0];
+    if (aa && lat.twd) { const d = (lat.twd - aa) / aa; h += '<div class="hint">最新採購成本（未稅）<b>' + f1(lat.twd) + '</b>（' + esc(lat.date) + ' ' + esc(lat.supplier) + '），Ragic 成本單價換算 ' + f1(aa) + '，' + (Math.abs(d) < 0.01 ? '一致' : '<b class="' + (d > 0 ? 'neg' : 'pos') + '">' + (d > 0 ? '最新採購較高 ' : '最新採購較低 ') + pc(Math.abs(d)) + '</b>，可考慮回填 Ragic') + '。</div>'; }
+    if (cmp.length > 1) h += '<div class="hint" style="margin-top:6px">供應商比價（各家最新一筆，低→高）：' + cmp.map(l => esc(l.supplier) + ' ' + f1(l.twd) + '（' + esc(l.date) + '）').join('　') + '</div>';
+    h += '<div class="tbl"><table><thead><tr><th class="l">日期</th><th class="l">採購單</th><th class="l">供貨商</th><th>幣別</th><th>匯率</th><th>原幣價</th><th>台幣單價(未稅)</th><th>數量</th><th class="l">配對</th></tr></thead><tbody>' +
+      hist.slice(0, 20).map(l => '<tr><td class="l">' + esc(l.date) + '</td><td class="l">' + esc(l.po) + '</td><td class="l">' + esc(l.supplier) + '</td><td>' + esc(l.cur || '—') + '</td><td>' + (l.rate || '—') + '</td><td>' + f1(l.foreign) + '</td><td>' + f1(l.twd) + '</td><td>' + f0(l.qty) + '</td><td class="l">' + esc(l.how) + '</td></tr>').join('') + '</tbody></table></div>' + (hist.length > 20 ? '<div class="hint">只列最近 20 筆。</div>' : '');
+  } else h += '<div class="hint">' + (PO.loaded ? '採購單裡沒有配對到這個貨號的紀錄（新品可能還在「待配對」）。' : (PO.error ? '採購單讀取失敗：' + esc(PO.error) : '採購單尚未載入。')) + '</div>';
   // 階梯
   if (aa) {
     h += '<h2 style="margin-top:14px">價格階梯（成本 ÷ (1 − 毛利率)）</h2><div class="tbl"><table><thead><tr><th class="l">毛利率</th><th class="l">標註</th><th>未稅價</th><th>稅外加(×1.05)</th></tr></thead><tbody>' +
@@ -454,6 +542,83 @@ function exportCheck() {
   const csv = '﻿' + lines.map(l => l.map(v => '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   a.download = '調價清單_' + field + '_' + today() + '.csv'; a.click(); toast('已匯出 ' + rows.length + ' 件（不含成本）');
+}
+
+// ── 待配對 ──
+function exportLinks() {
+  const blob = new Blob([JSON.stringify({ version: 1, exported: today(), links: LINKMAP, ignored: IGNORED }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '採購單配對對照_' + today() + '.json'; a.click(); toast('已匯出（只含品名與貨號，沒有成本）');
+}
+function importLinks(file) {
+  const fr = new FileReader();
+  fr.onload = () => { try { const d = JSON.parse(fr.result); Object.assign(LINKMAP, d.links || {}); Object.assign(IGNORED, d.ignored || {}); saveLinks(); relink(); render(); renderPending(); toast('已匯入 ' + Object.keys(d.links || {}).length + ' 筆對照'); } catch (e) { toast('檔案格式不對'); } };
+  fr.readAsText(file);
+}
+function confirmLink(i) {
+  const g = window._pend[i]; const sel = document.getElementById('pc' + i); const code = (document.getElementById('pt' + i).value.trim()) || sel.value;
+  if (!code) return toast('請先選候選，或輸入貨號');
+  if (!PRODUCTS.some(p => p.code === code)) return toast('全產品總表找不到貨號 ' + code);
+  LINKMAP[g.key] = code; delete IGNORED[g.key]; saveLinks(); relink(); renderPending(); render(); toast('已配對 ' + code + '（存在這個瀏覽器；可匯出對照檔給同事）');
+}
+function confirmExact() {
+  const list = window._exact || []; if (!list.length) return;
+  if (!confirm('要把這 ' + list.length + ' 組「品名完全相同」的採購單品項一次配對到對應貨號嗎？\n（只存在這個瀏覽器，之後單組仍可在全產品總表看到）')) return;
+  list.forEach(x => { LINKMAP[x.g.key] = x.ps[0].code; delete IGNORED[x.g.key]; });
+  saveLinks(); relink(); renderPending(); render(); toast('已配對 ' + list.length + ' 組');
+}
+function ignoreLink(i) { IGNORED[window._pend[i].key] = 1; saveLinks(); renderPending(); }
+function renderPending() {
+  const box = $('pendResults'); if (!box) return;
+  $('poStatus').innerHTML = PO.error ? '<b class="neg">採購單讀取失敗：' + esc(PO.error) + '（你的 Ragic 金鑰需要有採購單的讀取權限）</b>' : (PO.loaded ? '採購單 ' + PO.pos.length + ' 張、明細 ' + PO.pos.reduce((n, x) => n + x.lines.length, 0) + ' 筆；已配對到貨號的商品 ' + PO.linked.size + ' 個；待配對品項 ' + PO.pending.length + ' 組（同供貨商同品名算一組）。配對只存在這個瀏覽器，匯出對照檔可給同事匯入。' : '採購單尚未載入（載入全產品總表後會自動讀取）。');
+  if (!PO.loaded) { box.innerHTML = ''; return; }
+  const q = ($('pendQ').value || '').trim(); const showIgn = $('pendIgnored').checked;
+  let rows = PO.pending.filter(g => (showIgn || !IGNORED[g.key]) && (!q || C.matchTokens(g.supplier + ' ' + g.name, q)));
+  if (!rows.length) { box.innerHTML = '<div class="empty">沒有待配對的品項 🎉</div>'; window._pend = []; return; }
+  const shown = rows.slice(0, 40); window._pend = shown;
+  // 品名完全相同（全半形、大小寫、符號不分）且全產品總表只有一個同名商品 → 可一次確認
+  const byName = new Map(); PRODUCTS.forEach(p => { const k = C.normName(p.name); if (!k) return; if (!byName.has(k)) byName.set(k, []); byName.get(k).push(p); });
+  window._exact = PO.pending.filter(g => !IGNORED[g.key] && !LINKMAP[g.key]).map(g => ({ g, ps: byName.get(C.normName(g.name)) || [] })).filter(x => x.ps.length === 1);
+  const exactBar = window._exact.length ? '<div class="banner"><b>' + window._exact.length + ' 組</b>採購單品名跟全產品總表某個商品「完全相同」且只有一個（款式、色號不同的不會算進來）。<button class="btn pri" onclick="confirmExact()">一次確認這 ' + window._exact.length + ' 組</button><details style="margin-top:6px"><summary class="status" style="cursor:pointer">先看清單（前 30 組）</summary><div class="hint">' + window._exact.slice(0, 30).map(x => esc(x.g.supplier) + '｜' + esc(x.g.name) + ' → <b>' + esc(x.ps[0].code) + '</b>').join('<br>') + '</div></details></div>' : '';
+  box.innerHTML = exactBar + '<table><thead><tr><th class="l">供貨商</th><th class="l">採購單上的品名</th><th>筆數</th><th>總數量</th><th>最近訂貨</th><th class="l">候選（相似度）</th><th class="l">或直接輸入貨號</th><th></th></tr></thead><tbody>' +
+    shown.map((g, i) => { const cs = C.candidates(g.lines[0], PRODUCTS, 3);
+      return '<tr><td class="l">' + esc(g.supplier) + '</td><td class="l name">' + esc(g.name) + (g.ean ? '<small>條碼 ' + esc(g.ean) + '</small>' : '') + '</td><td>' + g.count + '</td><td>' + f0(g.qty) + '</td><td>' + esc(g.last) + '</td>' +
+        '<td class="l"><select id="pc' + i + '"><option value="">' + (cs.length ? '選一個…' : '沒有相似的') + '</option>' + cs.map(c => '<option value="' + esc(c.p.code) + '">' + esc(c.p.code + ' ' + c.p.name.slice(0, 28)) + '（' + Math.round(c.score * 100) + '%）</option>').join('') + '</select></td>' +
+        '<td class="l"><input type="text" id="pt' + i + '" placeholder="貨號" style="width:110px"></td>' +
+        '<td><button class="btn pri" onclick="confirmLink(' + i + ')">確認</button> <button class="btn" onclick="ignoreLink(' + i + ')">略過</button></td></tr>'; }).join('') + '</tbody></table>' +
+    (rows.length > 40 ? '<div class="hint" style="padding:8px">只顯示最近訂貨的前 40 組，處理完會再補上（共 ' + rows.length + ' 組）。</div>' : '');
+}
+
+// ── 訂貨檢查 ──
+function roInit() {
+  $('roCur').innerHTML = FEES.currencies.filter(c => c.id !== 'TWD').map(c => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('');
+  $('roCur').value = 'USD'; roSetRate();
+  $('roCur').addEventListener('change', () => { roSetRate(); renderReorder(); });
+  ['roRate', 'roDuty', 'roTarget', 'roMode'].forEach(id => $(id).addEventListener('input', renderReorder));
+}
+function roSetRate() { $('roRate').value = SET.cur[$('roCur').value] || ''; $('roDuty').value = SET.duty; $('roInfo').textContent = FX ? '牌告時間 ' + FX.updated : ''; }
+function roUseFx() { const c = $('roCur').value; const v = FX && FX.rates[c] && FX.rates[c].sell; if (!v) return toast('彰銀牌告沒有這個幣別，請手動填'); $('roRate').value = v; renderReorder(); toast('已帶入 ' + c + ' 即期賣出 ' + v); }
+function renderReorder() {
+  const box = $('roResults'); if (!box || !FEES) return;
+  if (!PO.loaded) { box.innerHTML = '<div class="empty">' + (PO.error ? '採購單讀取失敗：' + esc(PO.error) : '採購單尚未載入') + '</div>'; return; }
+  const cur = $('roCur').value, rate = parseFloat($('roRate').value), duty = parseFloat($('roDuty').value) || 1.16, target = (parseFloat($('roTarget').value) || 0) / 100;
+  if (!(rate > 0)) { box.innerHTML = '<div class="empty">請輸入匯率</div>'; return; }
+  const scs = sched(); const rows = [];
+  PO.linked.forEach((lines, code) => {
+    const p = PRODUCTS.find(x => x.code === code); if (!p || C.isDiscontinued(p)) return;
+    const lat = lines[0]; if (lat.cur !== cur || !(lat.foreign > 0)) return;
+    const newAA = C.costAtRate(lat, rate, duty);
+    const pr = platRows(p, scs, newAA).filter(r => r.mNew !== null && r.pn !== undefined);
+    const worst = pr.length ? pr.reduce((a, b) => (b.mNew < a.mNew ? b : a)) : null;
+    const oldAA = aaOf(p) || lat.twd;
+    rows.push({ p, lat, newAA, worst, chg: oldAA ? (newAA - oldAA) / oldAA : null, low: worst ? worst.mNew < target : false });
+  });
+  const lowN = rows.filter(r => r.low).length;
+  let list = $('roMode').value === 'low' ? rows.filter(r => r.low) : rows;
+  list.sort((a, b) => (a.worst ? a.worst.mNew : 9) - (b.worst ? b.worst.mNew : 9));
+  if (!list.length) { box.innerHTML = '<div class="empty">' + (rows.length ? '在 ' + cur + ' 匯率 ' + rate + ' 下，沒有商品低於目標 🎉（共檢查 ' + rows.length + ' 個）' : '沒有「最新一次採購是 ' + cur + '、有原幣金額」的商品') + '</div>'; return; }
+  box.innerHTML = '<div class="hint" style="padding:6px 0">共檢查 ' + rows.length + ' 個商品，在 ' + cur + ' ' + rate + ' 下低於目標的有 <b class="neg">' + lowN + '</b> 個。</div><table><thead><tr><th class="l">貨號</th><th class="l">商品</th><th class="l">最新採購</th><th>原幣價</th><th>上次匯率</th><th>上次成本(未稅)</th><th>新成本(未稅)</th><th>成本變動</th><th class="l">最差平台</th><th>最差利潤率</th><th>該平台現價</th></tr></thead><tbody>' +
+    list.slice(0, 300).map(r => '<tr class="click" onclick="openProduct(' + PRODUCTS.indexOf(r.p) + ')"><td class="l">' + esc(r.p.code) + '</td><td class="l name">' + esc(r.p.name) + '<small>' + esc(r.p.brand) + '</small></td><td class="l">' + esc(r.lat.date) + '<small>' + esc(r.lat.supplier) + '</small></td><td>' + f1(r.lat.foreign) + '</td><td>' + (r.lat.rate || '—') + '</td><td>' + f1(r.lat.twd) + '</td><td><b>' + f1(r.newAA) + '</b></td><td class="' + (r.chg > 0.005 ? 'neg' : (r.chg < -0.005 ? 'pos' : '')) + '">' + (r.chg === null ? '—' : (r.chg > 0 ? '+' : '') + pc(r.chg)) + '</td><td class="l">' + (r.worst ? esc(r.worst.field) : '—') + '</td><td class="' + cls(r.worst ? r.worst.mNew : null) + '">' + (r.worst ? pc(r.worst.mNew) : '—') + '</td><td>' + (r.worst ? f0(r.worst.price) : '—') + '</td></tr>').join('') + '</tbody></table>' +
+    (list.length > 300 ? '<div class="hint" style="padding:8px">只顯示利潤率最低的 300 個。</div>' : '');
 }
 
 // ── 缺漏 ──
@@ -534,7 +699,8 @@ function renderSettings() {
 // ── 通用 ──
 function gotoTab(t) {
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  ['search', 'check', 'missing', 'sandbox', 'settings'].forEach(x => $('p-' + x).style.display = x === t ? '' : 'none');
+  ['search', 'check', 'pending', 'reorder', 'missing', 'sandbox', 'settings'].forEach(x => $('p-' + x).style.display = x === t ? '' : 'none');
+  if (t === 'pending') renderPending(); if (t === 'reorder') renderReorder();
   if (t === 'check') renderCheck(); if (t === 'missing') renderMissing(); if (t === 'search') render();
 }
 function demoProducts() {
@@ -551,13 +717,15 @@ function demoProducts() {
 
 (async function init() {
   try { await loadFees(); } catch (e) { setStatus('費率檔讀取失敗：' + e.message, true); return; }
-  loadSettings(); renderSettings(); renderKeyState(); sbInit(); renderSb(); loadFx();
+  loadSettings(); renderSettings(); renderKeyState(); sbInit(); renderSb(); loadFx().then(roInit); loadLinks();
   document.querySelectorAll('.tab').forEach(b => b.onclick = () => gotoTab(b.dataset.t));
   document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => { S.mode = b.dataset.m; S.limit = 200; syncSeg(); render(); });
   let tm; $('q').addEventListener('input', e => { clearTimeout(tm); tm = setTimeout(() => { S.q = e.target.value; S.limit = 200; render(); }, 150); });
   $('sortSel').onchange = e => { S.sort = e.target.value; render(); };
   $('brandSel').onchange = e => { S.brand = e.target.value; S.limit = 200; render(); };
   ['chkField', 'chkTarget', 'chkMode'].forEach(id => $(id).addEventListener('input', renderCheck));
+  $('pendQ').addEventListener('input', renderPending); $('pendIgnored').addEventListener('change', renderPending);
+  $('linkFile').addEventListener('change', e => { if (e.target.files[0]) importLinks(e.target.files[0]); e.target.value = ''; });
   renderChips();
   if (qs.get('demo') || hasKey()) loadAll(false);
   else setStatus('請先到「設定」貼上 Ragic 金鑰', true);
