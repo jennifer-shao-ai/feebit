@@ -119,6 +119,55 @@
     return p.saleStatus === '已停產';
   }
 
+  const STATUS_HIDE = { hideDisc: '已停產', hidePause: '暫停販售', hideSold: '售完為止' };
+  function isStatusHidden(p, flags) {
+    return Object.keys(STATUS_HIDE).some(k => flags[k] && p.saleStatus === STATUS_HIDE[k]);
+  }
+
+  // 排序：空值一律排最後，不受升降冪影響
+  function sortBy(list, getter, dir) {
+    const d = dir === 'desc' ? -1 : 1;
+    const empty = v => v === null || v === undefined || v === '';
+    return list.map((x, i) => [x, getter(x), i]).sort((a, b) => {
+      const ea = empty(a[1]), eb = empty(b[1]);
+      if (ea || eb) return ea && eb ? a[2] - b[2] : (ea ? 1 : -1);
+      const c = typeof a[1] === 'number' && typeof b[1] === 'number' ? a[1] - b[1] : String(a[1]).localeCompare(String(b[1]), 'zh-Hant');
+      return c ? c * d : a[2] - b[2];
+    }).map(x => x[0]);
+  }
+
+  // 某個賣場價欄要套哪些通路：原本的主要平台＋額外通路（含自訂）
+  function channelIdsFor(fees, field) {
+    const pf = fees.priceFields.find(f => f.field === field);
+    const out = pf && pf.platform ? [{ id: pf.platform, optional: false }] : [];
+    (fees.unscheduled || []).forEach(c => { if (c.field === field) out.push({ id: c.id, optional: !!c.optional }); });
+    return out;
+  }
+
+  // ───────────── 回填 Ragic（全產品總表 product/16）─────────────
+  // 欄位編號：2026-12-03 用同一批資料的「欄名版」與「編號版」逐筆比對＋清單表頭確認
+  const RAGIC_FIELDS = {
+    '成本單價': '1000314', '建議售價': '1000335', '員購價(每月限購2)': '1001143', '批發價': '1001875', '最低售價': '1000325',
+    '官網': '1001868', '一般賣場-玩美': '1001870', '一般－活動日特價': '1001873', '寶媽': '1001872', '桑爹': '1001871',
+    '蝦皮商城-LaLaV': '1001869', '商城－活動日特價': '1001877', 'LINE購物商城': '1001874', '酷澎': '1001876',
+    '廠商代號': '1000317', '廠商簡稱': '1000318'
+  };
+  const TEXT_FIELDS = { '廠商代號': 1, '廠商簡稱': 1 };
+  function sameValue(field, a, b) {
+    if (TEXT_FIELDS[field]) return String(a === undefined || a === null ? '' : a).trim() === String(b === undefined || b === null ? '' : b).trim();
+    const x = num(a), y = num(b);
+    return x === null || y === null ? x === y : Math.abs(x - y) < 0.005;
+  }
+  // 輸入框內容 → 要寫的值；空白＝不改（不提供清空，避免誤刪）
+  function parseInput(field, text) {
+    const t = String(text === undefined || text === null ? '' : text).trim();
+    if (!t) return { skip: true };
+    if (TEXT_FIELDS[field]) return { value: t };
+    const n = num(t);
+    if (n === null || !/^[0-9][0-9,]*(\.[0-9]+)?$/.test(t) || n <= 0) return { error: field + ' 要填大於 0 的數字' };
+    return { value: String(Math.round(n * 100) / 100) };
+  }
+
 
   // ───────────── 第二階段：採購單歷史、配對、供應商、訂貨檢查 ─────────────
   const CUR_MAP = { '美金': 'USD', '人民幣': 'CNY', '韓元': 'KRW', '韓幣': 'KRW', '日圓': 'JPY', '日幣': 'JPY', '台幣': 'TWD', '新台幣': 'TWD' };
@@ -243,7 +292,7 @@
     return line.foreign * rate * (duty || 1.16);
   }
 
-  return { TAX, num, trueCost, toRagicCost, ladder, scheduleAt, latestSchedule, findPlatform,
+  return { STATUS_HIDE, isStatusHidden, sortBy, channelIdsFor, RAGIC_FIELDS, TEXT_FIELDS, sameValue, parseInput, TAX, num, trueCost, toRagicCost, ladder, scheduleAt, latestSchedule, findPlatform,
            costMult, profit, marginRate, breakEven, norm, matchTokens, normalizeProduct, isDiscontinued,
            curId, normName, similarity, lineKey, normalizePO, buildIndex, matchLine, candidates, linkAll, supplierCompare, costAtRate };
 });
