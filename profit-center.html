@@ -8,78 +8,110 @@
 <script src="auth.js"></script>
 <style>
 :root{
-  --bg:#f3f4f6;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
-  --primary:#2563eb;--primary-soft:#dbeafe;
-  --good:#16a34a;--good-soft:#dcfce7;--warn:#d97706;--warn-soft:#fef9c3;--bad:#dc2626;--bad-soft:#fee2e2;
+  --bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#667085;--line:#e6e9f2;--zebra:#f5f7fd;--hover:#e8efff;
+  --primary:#3b5bdb;--primary-soft:#e5ebff;
+  --good:#12875a;--good-soft:#dcf5ea;--warn:#b45309;--warn-soft:#fff6dc;--bad:#d92d3a;--bad-soft:#ffe8ea;
+  --shadow:0 1px 2px rgba(23,32,51,.05),0 6px 18px rgba(23,32,51,.06);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'PingFang TC','Microsoft JhengHei',sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:14px}
-.wrap{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
-h1{font-size:22px;font-weight:800}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang TC','Microsoft JhengHei',sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:14px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto;padding:20px 18px 70px}
+h1{font-size:23px;font-weight:800;letter-spacing:.3px}
+.ver{font-size:11.5px;font-weight:700;background:rgba(255,255,255,.2);border-radius:20px;padding:2px 9px;vertical-align:middle;margin-left:6px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;padding:18px 22px;border-radius:16px;color:#fff;background:linear-gradient(120deg,#1f2a5c,#3b5bdb 60%,#6d7ff0);box-shadow:var(--shadow)}
+.topbar .sub{color:rgba(255,255,255,.8);font-size:12.5px;margin-top:4px;max-width:720px}
+.topbar .status{color:rgba(255,255,255,.9)}
+.topbar .status.err{color:#ffe08a}
+.topbar .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+.topbar .btn.pri{background:#fff;color:var(--primary);border-color:#fff}
 .sub{color:var(--muted);font-size:12.5px;margin-top:3px}
-.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .status{font-size:12px;color:var(--muted)}
 .status.err{color:var(--bad);font-weight:600}
-.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
-.tab{padding:8px 16px;border:none;background:none;font-size:14px;font-family:inherit;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px}
-.tab.on{color:var(--primary);border-bottom-color:var(--primary);font-weight:700}
-.card{background:var(--card);border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.07);margin-bottom:14px}
-.card h2{font-size:14px;font-weight:700;margin-bottom:10px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;background:var(--card);padding:6px;border-radius:12px;box-shadow:var(--shadow)}
+.tab{padding:8px 15px;border:none;background:none;font-size:13.5px;font-family:inherit;cursor:pointer;color:var(--muted);border-radius:8px;font-weight:600}
+.tab:hover{background:var(--zebra);color:var(--ink)}
+.tab.on{background:var(--primary);color:#fff}
+.card{background:var(--card);border-radius:14px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{font-size:14.5px;font-weight:800;margin-bottom:10px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-input[type=text],input[type=number],input[type=password],input[type=date],select,textarea{border:1.5px solid var(--line);border-radius:7px;padding:7px 10px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink)}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary)}
+input[type=text],input[type=number],input[type=password],input[type=date],select,textarea{border:1.5px solid var(--line);border-radius:9px;padding:8px 11px;font-size:13.5px;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
 #q{flex:1;min-width:240px}
-.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;text-decoration:none;display:inline-block}
 .btn:hover{border-color:var(--primary);color:var(--primary)}
 .btn.pri{background:var(--primary);color:#fff;border-color:var(--primary)}
-.btn.pri:hover{color:#fff;opacity:.9}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:#fff;border-radius:16px;padding:3px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}
-.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
-.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:7px;overflow:hidden}
-.seg button{border:none;background:#fff;padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn.pri:hover{color:#fff;filter:brightness(1.08)}
+.btn:disabled{opacity:.6;cursor:default}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:18px;padding:4px 13px;font-size:12.5px;cursor:pointer;font-family:inherit;color:var(--muted)}
+.chip.on{background:var(--primary-soft);border-color:var(--primary);color:var(--primary);font-weight:700}
+.chip.on::before{content:'✓ '}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:none;background:#fff;padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600}
 .seg button.on{background:var(--primary);color:#fff}
-.tbl{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:right;font-size:11.5px;color:var(--muted);font-weight:600;padding:7px 8px;border-bottom:2px solid var(--line);white-space:nowrap;position:sticky;top:0;background:#fff}
-td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl{overflow-x:auto;border-radius:10px}
+#results,#chkResults,#roResults,#pendResults,#missGrid{max-height:74vh;overflow:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+th{text-align:right;font-size:11.5px;color:#4a5578;font-weight:700;padding:10px 9px;background:#edf0fa;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:2}
+th[data-sort]{cursor:pointer;user-select:none}
+th[data-sort]:hover{color:var(--primary)}
+th[data-sort].on{color:var(--primary);background:var(--primary-soft)}
+td{text-align:right;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fff}
+tbody tr:nth-child(even) td{background:var(--zebra)}
 th.l,td.l{text-align:left}
-td.name{white-space:normal;min-width:240px;max-width:420px}
-td.name small{display:block;color:var(--muted);font-size:11px}
+td.name{white-space:normal;min-width:240px;max-width:440px}
+td.name small,td small{display:block;color:var(--muted);font-size:11px}
 tr.click{cursor:pointer}
-tr.click:hover td{background:#f8fafc}
-.thumb{width:36px;height:36px;object-fit:cover;border-radius:5px;background:#f3f4f6;display:block}
+tbody tr.click:hover td,.gridtbl tbody tr:hover td{background:var(--hover)}
+.thumb{width:40px;height:40px;object-fit:cover;border-radius:8px;background:#f3f4f6;display:block}
 .pos{color:var(--good);font-weight:600}.neg{color:var(--bad);font-weight:700}.warn{color:var(--warn);font-weight:600}
 .badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600}
-.b-bad{background:var(--bad-soft);color:var(--bad)}.b-warn{background:var(--warn-soft);color:var(--warn)}.b-good{background:var(--good-soft);color:var(--good)}.b-gray{background:#f3f4f6;color:var(--muted)}
-.empty{padding:28px;text-align:center;color:var(--muted)}
+.b-bad{background:var(--bad-soft);color:var(--bad)}.b-warn{background:var(--warn-soft);color:var(--warn)}.b-good{background:var(--good-soft);color:var(--good)}.b-gray{background:#eef0f5;color:var(--muted)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.stat{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.07);cursor:pointer;border:2px solid transparent}
-.stat:hover{border-color:var(--primary)}
-.stat b{font-size:26px;display:block}
+.stat{background:linear-gradient(180deg,#fff,#f7f9ff);border-radius:12px;padding:15px;cursor:pointer;border:2px solid var(--line)}
+.stat:hover,.stat.on{border-color:var(--primary)}
+.stat.on{background:var(--primary-soft)}
+.stat b{font-size:27px;display:block;color:var(--primary)}
 .stat span{color:var(--muted);font-size:12.5px}
 .hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.7}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .fg label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
 .fg input,.fg select{width:100%}
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto;z-index:50}
-#modal.show{display:flex}
-#modal .box{background:#fff;border-radius:12px;max-width:980px;width:100%;padding:20px;position:relative}
-#modal .x{position:absolute;top:10px;right:14px;border:none;background:none;font-size:22px;cursor:pointer;color:var(--muted)}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;font-size:13px;margin:10px 0}
+#modal,#confirm{position:fixed;inset:0;background:rgba(15,20,40,.5);display:none;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto;z-index:50}
+#confirm{z-index:60}
+#modal.show,#confirm.show{display:flex}
+#modal .box,#confirm .box{background:#fff;border-radius:16px;max-width:1080px;width:100%;padding:22px;position:relative;box-shadow:0 20px 60px rgba(15,20,40,.3)}
+#modal .x{position:absolute;top:10px;right:14px;border:none;background:none;font-size:24px;cursor:pointer;color:var(--muted)}
+#modalBody h2{margin:16px 0 8px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px 18px;font-size:13px;margin:12px 0;background:var(--zebra);padding:12px 14px;border-radius:10px}
 .kv span{color:var(--muted)}
-.hl td{background:#fffbeb}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:18px;font-size:12.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99}
+.editor{border:2px solid var(--primary-soft);border-radius:12px;padding:12px 14px;margin:12px 0}
+.editor summary{cursor:pointer;font-weight:800;color:var(--primary)}
+.sect{font-weight:800;font-size:12.5px;margin:14px 0 7px}
+.fxbox{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:13px}
+.fxbox input{width:105px}
+.gridtbl .cell{width:84px;padding:5px 7px}
+.gridtbl .cell.miss{background:var(--warn-soft);border-color:#f3d58a}
+.gridtbl .stick{position:sticky;left:0;z-index:1;min-width:230px;max-width:300px}
+.gridtbl th.stick{z-index:3}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;max-height:320px;overflow:auto;margin-top:10px}
+.pick{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;display:flex;gap:7px;align-items:center}
+.pick small{margin-left:auto;color:var(--muted)}
+.pick.on{background:var(--bad-soft);border-color:#f5b5bb}
+.hl td{background:var(--warn-soft)!important}
+code{background:#eef0f7;border-radius:4px;padding:0 5px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 18px;border-radius:20px;font-size:12.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99}
 #toast.show{opacity:1}
-.banner{background:var(--warn-soft);border:1px solid #fde68a;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.banner{background:var(--warn-soft);border:1px solid #f6dfa0;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topbar">
     <div>
-      <h1>全產品成本利潤中心 <span style="font-size:12px;color:var(--muted);font-weight:600">v3.0</span></h1>
-      <div class="sub">資料即時讀自 Ragic「全產品總表」，看得到哪些成本由你的 Ragic 權限決定。成本只在這個瀏覽器分頁的記憶體裡，不存檔、不上傳。</div>
+      <h1>💹 全產品成本利潤中心<span class="ver">v4.0</span></h1>
+      <div class="sub">資料即時讀自 Ragic「全產品總表」，看得到哪些成本由你的 Ragic 權限決定。Ragic 成本只在這個瀏覽器分頁的記憶體裡，只有你按「確認寫入」才會寫回；「我的原始成本」加密存在這台電腦，不上傳。</div>
     </div>
     <div style="text-align:right">
       <div class="status" id="status">尚未載入</div>
@@ -97,6 +129,7 @@ tr.click:hover td{background:#f8fafc}
     <button class="tab" data-t="reorder">訂貨檢查</button>
     <button class="tab" data-t="missing">缺漏儀表板</button>
     <button class="tab" data-t="sandbox">新品詢價試算</button>
+    <button class="tab" data-t="vault">🔒 我的原始成本</button>
     <button class="tab" data-t="settings">設定</button>
   </div>
 
@@ -106,16 +139,12 @@ tr.click:hover td{background:#f8fafc}
       <div class="row">
         <div class="seg" id="modeSeg"><button class="on" data-m="product">搜商品</button><button data-m="supplier">搜供貨商</button></div>
         <input type="text" id="q" placeholder="商品名、品牌、貨號、條碼、關鍵字（多個詞用空白，全部符合）">
-        <select id="sortSel">
-          <option value="">排序：Ragic 順序</option>
-          <option value="margin">最差利潤率（新費率）低→高</option>
-          <option value="cost">成本 高→低</option>
-          <option value="lastIn">最後進貨日 新→舊</option>
-        </select>
+        <select id="sortSel"><option value="">排序：Ragic 順序</option><option value="name:asc">商品名稱 A→Z</option><option value="name:desc">商品名稱 Z→A</option><option value="price:desc">定價 高→低</option><option value="price:asc">定價 低→高</option><option value="supplier:asc">供貨商 A→Z</option><option value="supplier:desc">供貨商 Z→A</option><option value="code:asc">貨號 小→大</option><option value="cost:desc">成本 高→低</option><option value="cost:asc">成本 低→高</option><option value="mNew:asc">最差利潤率（新費率）低→高</option><option value="lastIn:desc">最後進貨日 新→舊</option></select>
       </div>
       <div class="chips" style="margin-top:10px" id="chips"></div>
       <div class="row" style="margin-top:8px">
         <select id="brandSel"><option value="">全部品牌</option></select>
+        <button class="btn" onclick="openBrandPicker()">管理隱藏品牌</button>
         <span class="status" id="supFilterTag"></span>
         <span class="status" id="count"></span>
       </div>
@@ -176,8 +205,10 @@ tr.click:hover td{background:#f8fafc}
 
   <!-- 缺漏 -->
   <div id="p-missing" style="display:none">
-    <div class="card"><h2>缺資料的商品（已排除「已停產」與隱藏品牌）</h2><div class="stats" id="missStats"></div>
-    <div class="hint">點卡片會跳到搜尋頁並套用篩選。「待配對新品」（採購單新品沒貨號）要等第二階段讀採購單後才會有。</div></div>
+    <div class="card"><h2>缺資料的商品（照目前的販售狀態與品牌隱藏設定）</h2><div class="stats" id="missStats"></div>
+    <div class="hint">點卡片後在下面直接填。黃底＝目前是空的。填完按「預覽並存回 Ragic」，確認新舊值後才寫入。缺圖要到 Ragic 上傳。</div></div>
+    <div class="card" id="missBar" style="display:none"><div class="row"><h2 id="missTitle" style="margin:0"></h2><input type="text" id="missQ" placeholder="在這類裡搜尋品名、品牌、貨號" style="flex:1;min-width:220px"><button class="btn pri" onclick="missPreview()">預覽並存回 Ragic</button></div></div>
+    <div class="card"><div class="tbl" id="missGrid"></div></div>
   </div>
 
   <!-- 新品試算 -->
@@ -195,6 +226,35 @@ tr.click:hover td{background:#f8fafc}
       <div class="row" style="margin-top:8px"><button class="btn" onclick="applyFx('sell')">用彰銀今日牌告（即期賣出）</button><span class="status" id="fxInfo"></span></div>
     </div>
     <div class="card" id="sbOut"></div>
+  </div>
+
+  <!-- 我的原始成本 -->
+  <div id="p-vault" style="display:none">
+    <div class="card" id="vLocked">
+      <h2 id="vLockTitle"></h2>
+      <div class="row"><input type="password" id="vPass" placeholder="密碼" autocomplete="off"><input type="password" id="vPass2" placeholder="再打一次" autocomplete="off"><button class="btn pri" id="vGo" onclick="vaultUnlock()">解鎖</button><button class="btn" onclick="$('vFile').click()">匯入加密備份</button></div>
+      <div class="hint">資料用你的密碼加密後只存在<b>這台電腦的這個瀏覽器</b>，不上傳、不寫 Ragic。<b>忘記密碼無法救回</b>；清除瀏覽器資料會一起清掉，請定期匯出備份。</div>
+    </div>
+    <input type="file" id="vFile" accept=".json" style="display:none">
+    <div id="vOpen" style="display:none">
+      <div class="card">
+        <h2>新增／修改原始成本</h2>
+        <div class="grid">
+          <div class="fg"><label>貨號（新品可空白）</label><input type="text" id="vCode"></div>
+          <div class="fg"><label>品名</label><input type="text" id="vName"></div>
+          <div class="fg"><label>供貨商</label><input type="text" id="vSup"></div>
+          <div class="fg"><label>日期</label><input type="date" id="vDate"></div>
+          <div class="fg"><label>幣別</label><select id="vCur"></select></div>
+          <div class="fg"><label>原幣價</label><input type="number" step="any" id="vForeign"></div>
+          <div class="fg"><label>匯率</label><input type="number" step="any" id="vRate"></div>
+          <div class="fg"><label>運費＋關稅係數</label><input type="number" step="0.01" id="vDuty"></div>
+          <div class="fg"><label>備註</label><input type="text" id="vNote"></div>
+        </div>
+        <div class="row" style="margin-top:10px"><span>台幣成本(未稅)：<b id="vTwd">—</b></span><button class="btn pri" id="vBtn" onclick="vaultAdd()">新增紀錄</button><button class="btn" onclick="vaultReset()">清空</button></div>
+      </div>
+      <div class="card"><div class="row"><input type="text" id="vQ" placeholder="搜尋貨號、品名、供貨商、備註" style="flex:1;min-width:220px"><label class="status"><input type="checkbox" id="vUse"> 利潤改用我的原始成本算（最新一筆）</label><button class="btn" onclick="vaultExport()">匯出加密備份</button><button class="btn" onclick="$('vFile').click()">匯入合併</button><button class="btn pri" onclick="vaultLock()">上鎖</button></div></div>
+      <div class="card"><div class="tbl" id="vList"></div></div>
+    </div>
   </div>
 
   <!-- 設定 -->
@@ -224,19 +284,37 @@ tr.click:hover td{background:#f8fafc}
       <div class="hint">彰銀牌告沒有韓元，韓元請手動填。更新只會改美金、日圓、人民幣，並存在這個瀏覽器。</div>
       <h2 style="margin-top:16px">價格階梯標註</h2>
       <div class="grid" id="setLadder"></div>
-      <h2 style="margin-top:16px">隱藏品牌（逗號分隔，搜尋預設不顯示）</h2>
-      <textarea id="setHidden" rows="2" style="width:100%" placeholder="例如：淘寶, 商品組合"></textarea>
-      <div class="actions" style="margin-top:10px"><button class="btn pri" onclick="saveSettings()">儲存設定</button></div>
+      <div class="actions" style="margin-top:12px"><button class="btn pri" onclick="saveSettings()">儲存設定</button></div>
+    </div>
+    <div class="card" id="brandCard">
+      <h2>隱藏品牌（打勾＝不顯示，勾了立即生效）</h2>
+      <div class="row"><input type="text" id="brandQ" placeholder="搜尋品牌" style="flex:1;min-width:200px"><button class="btn" onclick="brandBulk(true)">勾選搜尋到的</button><button class="btn" onclick="brandBulk(false)">取消勾選搜尋到的</button><span class="status" id="brandSum"></span></div>
+      <div class="picks" id="brandPick"></div>
+    </div>
+    <div class="card">
+      <h2>通路與抽成：新增自訂通路</h2>
+      <div class="grid">
+        <div class="fg"><label>通路名稱</label><input type="text" id="chName" placeholder="例如：momo 超市"></div>
+        <div class="fg"><label>總抽成 %（全部加總）</label><input type="number" id="chTotal" step="0.1" min="0" max="99"></div>
+        <div class="fg"><label>套用 Ragic 哪個賣場價</label><select id="chField"></select></div>
+      </div>
+      <div class="row" style="margin-top:10px"><label class="status"><input type="checkbox" id="chTax" checked> 成本要 ×1.05（有稅金）</label><label class="status"><input type="checkbox" id="chCount" checked> 計入「最差利潤率」</label>
+        <button class="btn pri" id="chBtn" onclick="chSave()">新增通路</button><button class="btn" onclick="chReset()">清空</button><button class="btn" onclick="chExport()">匯出自訂通路</button><button class="btn" onclick="$('chFile').click()">匯入</button><input type="file" id="chFile" accept=".json" style="display:none"></div>
+      <div class="tbl" id="chList" style="margin-top:12px"></div>
+      <div class="hint">自訂通路存在這個瀏覽器，同事要用就匯出給他匯入；要變成全公司預設，把匯出檔給我寫進 <code>data/fee-schedule.json</code>。內建通路的比率不能在這裡改。對應到賣場價欄的通路會算該欄現價的利潤；不對應的只算打平價與試算。</div>
     </div>
     <div class="card"><h2>平台費率（唯讀，來自 data/fee-schedule.json）</h2><div class="tbl" id="feeView"></div>
       <div class="hint">要改費率請改 <code>data/fee-schedule.json</code> 並部署，全員同步。有稅金的平台成本乘 1.05，沒有稅金的（桑爹）不乘，照你 Sheet 的寫法。</div></div>
   </div>
 </div>
 
+<div id="confirm"><div class="box" id="confirmBody"></div></div>
 <div id="modal"><div class="box"><button class="x" onclick="closeModal()">×</button><div id="modalBody"></div></div></div>
 <div id="toast"></div>
 
 <script src="profit-core.js"></script>
+<script src="profit-edit.js"></script>
+<script src="profit-vault.js"></script>
 <script>
 const RAGIC_BASE = 'https://ap13.ragic.com/feebit50968407';
 const IMG_BASE = 'https://ap13.ragic.com/sims/file.jsp?a=feebit50968407&f=';
@@ -246,7 +324,7 @@ const qs = new URLSearchParams(location.search);
 let FEES = null, PRODUCTS = [], SET = {}, rendered = 0;
 const LS_LINK = 'fb_pc_linkmap', LS_IGN = 'fb_pc_linkignore';
 let PO = { pos: [], linked: new Map(), pending: [], suppliers: new Map(), error: '', loaded: false }, LINKMAP = {}, IGNORED = {};
-const S = { mode:'product', q:'', hideDisc:true, hideBrands:true, onlyListed:false, missCost:false, missImg:false, missPrice:false, missSup:false, brand:'', supplier:'', sort:'', limit:200 };
+const S = { mode:'product', q:'', hideDisc:true, hidePause:true, hideSold:true, hideBrands:true, onlyListed:false, missCost:false, missImg:false, missPrice:false, missSup:false, brand:'', supplier:'', sort:'', chkSort:'mNew:asc', limit:200 };
 
 const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f0 = n => n === null || n === undefined || !isFinite(n) ? '—' : Math.round(n).toLocaleString('zh-TW');
@@ -276,7 +354,6 @@ function saveSettings() {
   SET.duty = parseFloat($('setDuty').value) || 1.16;
   document.querySelectorAll('[data-cur]').forEach(i => { const v = parseFloat(i.value); if (v > 0) SET.cur[i.dataset.cur] = v; });
   document.querySelectorAll('[data-lab]').forEach(i => { SET.labels[i.dataset.lab] = i.value.trim(); });
-  SET.hidden = $('setHidden').value.split(/[,，、\n]/).map(s => s.trim()).filter(Boolean);
   try { localStorage.setItem(LS_SET, JSON.stringify(SET)); } catch (e) {}
   toast('設定已儲存'); fillBrandSel(); render();
 }
@@ -314,7 +391,7 @@ async function loadAll(manual) {
     setStatus('讀取失敗：' + e.message + '（金鑰是否有「全產品總表」讀取權限？）', true);
   } finally { btn.disabled = false; }
 }
-function afterLoad() { loadLinks(); relink(); fillBrandSel(); fillChkField(); render(); renderMissing(); renderCheck(); if (qs.get('demo')) loadDemoPO(); else loadPO(); }
+function afterLoad() { loadLinks(); relink(); fillBrandSel(); fillChkField(); renderBrandPicker(); MISS.sel = null; render(); renderMissing(); renderCheck(); if (qs.get('demo')) loadDemoPO(); else loadPO(); }
 
 // ── 採購單（ragicpurchasing/20003）──
 async function loadPO() {
@@ -353,33 +430,43 @@ function inSupplier(p, name) {
 
 // ── 計算輔助 ──
 function sched() { return { now: C.scheduleAt(FEES.schedules, today()), nxt: C.latestSchedule(FEES.schedules) }; }
-function aaOf(p) { return C.trueCost(p.costRaw, SET.sysMargin); }
+function aaOf(p) { const v = vaultCost(p.code); return v === null ? C.trueCost(p.costRaw, SET.sysMargin) : v; }
 function platRows(p, scs, aaOver) {
   const aa = aaOver || aaOf(p); const out = [];
   FEES.priceFields.forEach(pf => {
     const price = p.prices[pf.field]; if (!price || price <= 0) return;
-    const pn = C.findPlatform(FEES, scs.now, pf.platform), px = C.findPlatform(FEES, scs.nxt, pf.platform);
-    out.push({ field: pf.field, price, pn, px,
-      mNow: aa && pn ? C.marginRate(price, aa, pn) : null,
-      mNew: aa && px ? C.marginRate(price, aa, px) : null,
-      pfNow: aa && pn ? C.profit(price, aa, pn) : null,
-      pfNew: aa && px ? C.profit(price, aa, px) : null,
-      beNow: aa && pn ? C.breakEven(aa, pn, 0) : null,
-      beNew: aa && px ? C.breakEven(aa, px, 0) : null });
+    const chs = C.channelIdsFor(FEES, pf.field);
+    (chs.length ? chs : [{ id: null }]).forEach(ch => {
+      const pn = C.findPlatform(FEES, scs.now, ch.id), px = C.findPlatform(FEES, scs.nxt, ch.id);
+      out.push({ field: pf.field, price, pn, px, optional: !!ch.optional,
+        mNow: aa && pn ? C.marginRate(price, aa, pn) : null,
+        mNew: aa && px ? C.marginRate(price, aa, px) : null,
+        pfNow: aa && pn ? C.profit(price, aa, pn) : null,
+        pfNew: aa && px ? C.profit(price, aa, px) : null,
+        beNow: aa && pn ? C.breakEven(aa, pn, 0) : null,
+        beNew: aa && px ? C.breakEven(aa, px, 0) : null });
+    });
   });
   return out;
 }
-function worstNew(p, scs) {
-  const rows = platRows(p, scs).filter(r => r.mNew !== null); if (!rows.length) return null;
-  return Math.min.apply(null, rows.map(r => r.mNew));
+function worst(rows, key) { const v = rows.filter(r => !r.optional && r[key] !== null).map(r => r[key]); return v.length ? Math.min.apply(null, v) : null; }
+// 不對應賣場價欄的通路：只算打平價與建議售價
+function calcOnlyChannels() { return (FEES.unscheduled || []).filter(c => !c.field && !FEES.priceFields.some(f => f.platform === c.id)); }
+function sortGetter(key, scs) {
+  const w = new Map();
+  return { name: p => p.name, price: p => p.list || null, supplier: p => p.supplier, code: p => p.code, brand: p => p.brand, cost: p => aaOf(p), lastIn: p => String(p.lastIn || ''),
+    mNow: p => worst(platRows(p, scs), 'mNow'), mNew: p => { if (!w.has(p)) w.set(p, worst(platRows(p, scs), 'mNew')); return w.get(p); } }[key];
 }
+function sortList(list, spec, scs) { if (!spec) return list; const [k, d] = spec.split(':'); const g = sortGetter(k, scs); return g ? C.sortBy(list, g, d) : list; }
+function th(label, key, cur, cls) { const [k, d] = String(cur || '').split(':'); const on = k === key; return '<th class="' + (cls || '') + (on ? ' on' : '') + '" data-sort="' + key + '">' + label + (on ? (d === 'desc' ? ' ▼' : ' ▲') : ' ↕') + '</th>'; }
+function nextSort(cur, key) { return cur === key + ':asc' ? key + ':desc' : key + ':asc'; }
 
 // ── 搜尋 ──
 function hiddenSet() { return new Set(SET.hidden || []); }
 function filtered() {
   const hid = hiddenSet(); const q = S.q.trim();
   return PRODUCTS.filter(p => {
-    if (S.hideDisc && C.isDiscontinued(p)) return false;
+    if (C.isStatusHidden(p, S)) return false;
     if (S.hideBrands && hid.has(p.brand)) return false;
     if (S.onlyListed && p.listed !== 'Y') return false;
     if (S.missCost && p.costRaw) return false;
@@ -398,9 +485,9 @@ function fillBrandSel() {
   sel.innerHTML = '<option value="">全部品牌</option>' + brands.map(b => '<option' + (b === cur ? ' selected' : '') + '>' + esc(b) + '</option>').join('');
 }
 function renderChips() {
-  const chips = [['hideDisc', '隱藏已停產'], ['hideBrands', '隱藏設定的品牌'], ['onlyListed', '只看持續上架'], ['missCost', '缺成本'], ['missImg', '缺圖'], ['missPrice', '缺定價'], ['missSup', '缺供貨商']];
+  const chips = [['hideDisc', '隱藏已停產'], ['hidePause', '隱藏暫停販售'], ['hideSold', '隱藏售完為止'], ['hideBrands', '隱藏設定的品牌'], ['onlyListed', '只看持續上架'], ['missCost', '缺成本'], ['missImg', '缺圖'], ['missPrice', '缺定價'], ['missSup', '缺供貨商']];
   $('chips').innerHTML = chips.map(c => '<button class="chip' + (S[c[0]] ? ' on' : '') + '" data-k="' + c[0] + '">' + c[1] + '</button>').join('');
-  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { S[b.dataset.k] = !S[b.dataset.k]; S.limit = 200; render(); });
+  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { S[b.dataset.k] = !S[b.dataset.k]; S.limit = 200; fillBrandSel(); render(); });
   $('supFilterTag').innerHTML = S.supplier ? '供貨商：<b>' + esc(S.supplier) + '</b> <a href="#" onclick="S.supplier=\'\';render();return false">取消</a>' : '';
 }
 function thumb(p) {
@@ -415,20 +502,14 @@ function render() {
   const scs = sched();
   let list = filtered();
   if (S.mode === 'supplier') return renderSuppliers(list);
-  if (S.sort === 'cost') list = list.slice().sort((a, b) => (aaOf(b) || -1) - (aaOf(a) || -1));
-  else if (S.sort === 'lastIn') list = list.slice().sort((a, b) => String(b.lastIn).localeCompare(String(a.lastIn)));
-  else if (S.sort === 'margin') {
-    const w = new Map(list.map(p => [p, worstNew(p, scs)]));
-    list = list.slice().sort((a, b) => (w.get(a) === null ? 9 : w.get(a)) - (w.get(b) === null ? 9 : w.get(b)));
-  }
+  list = sortList(list, S.sort, scs);
   $('count').textContent = '共 ' + list.length.toLocaleString() + ' 筆';
   if (!list.length) { box.innerHTML = '<div class="empty">沒有符合的商品</div>'; return; }
   const shown = list.slice(0, S.limit);
-  box.innerHTML = '<table><thead><tr><th class="l">圖</th><th class="l">貨號</th><th class="l">商品</th><th class="l">供貨商</th><th>成本(未稅)</th><th>含稅成本</th><th>定價</th><th>最差利潤率<br>今天費率</th><th>最差利潤率<br>新費率</th></tr></thead><tbody>' +
+  box.innerHTML = '<table><thead><tr><th class="l">圖</th>' + th('貨號', 'code', S.sort, 'l') + th('商品名稱', 'name', S.sort, 'l') + th('供貨商', 'supplier', S.sort, 'l') + th('成本(未稅)', 'cost', S.sort) + '<th>含稅成本</th>' + th('定價', 'price', S.sort) + th('最差利潤率<br>今天費率', 'mNow', S.sort) + th('最差利潤率<br>新費率', 'mNew', S.sort) + '</tr></thead><tbody>' +
     shown.map(p => {
       const aa = aaOf(p); const rows = platRows(p, scs);
-      const mn = rows.filter(r => r.mNow !== null).map(r => r.mNow), mx = rows.filter(r => r.mNew !== null).map(r => r.mNew);
-      const wn = mn.length ? Math.min.apply(null, mn) : null, wx = mx.length ? Math.min.apply(null, mx) : null;
+      const wn = worst(rows, 'mNow'), wx = worst(rows, 'mNew');
       const st = p.saleStatus && p.saleStatus !== '持續販售' ? ' <span class="badge b-gray">' + esc(p.saleStatus) + '</span>' : '';
       return '<tr class="click" onclick="openProduct(' + PRODUCTS.indexOf(p) + ')"><td class="l">' + thumb(p) + '</td><td class="l">' + esc(p.code) + '</td>' +
         '<td class="l name">' + esc(p.name) + st + '<small>' + esc(p.brand) + (p.ean && p.ean !== p.code ? ' · ' + esc(p.ean) : '') + '</small></td>' +
@@ -437,6 +518,7 @@ function render() {
         '<td class="' + cls(wn) + '">' + pc(wn) + '</td><td class="' + cls(wx) + '">' + pc(wx) + '</td></tr>';
     }).join('') + '</tbody></table>' +
     (list.length > shown.length ? '<div class="empty"><button class="btn" onclick="S.limit+=300;render()">再顯示 300 筆（目前 ' + shown.length + ' / ' + list.length + '）</button></div>' : '');
+  box.querySelectorAll('th[data-sort]').forEach(h => h.onclick = () => { S.sort = nextSort(S.sort, h.dataset.sort); $('sortSel').value = S.sort; if ($('sortSel').value !== S.sort) $('sortSel').value = ''; render(); });
 }
 function renderSuppliers(list) {
   const q = S.q.trim(); const g = new Map(); const inList = new Set(list.map(p => p.code));
@@ -467,26 +549,35 @@ function openProduct(i) {
     '<div><span>販售狀態：</span>' + esc(p.saleStatus || '—') + ' · 持續上架 ' + esc(p.listed || '—') + '</div>' +
     '<div><span>最後進貨日：</span>' + esc(p.lastIn || '—') + ' · 庫存 ' + f0(p.qty) + '</div>' +
     '<div><span>Ragic 成本單價（入系統）：</span>' + f1(p.costRaw) + '</div>' +
-    '<div><span>真實成本（未稅）：</span><b>' + (aa ? f1(aa) : '缺成本') + '</b></div>' +
+    '<div><span>' + (vaultCost(p.code) === null ? '真實成本（未稅）' : '🔒 我的原始成本（未稅）') + '：</span><b>' + (aa ? f1(aa) : '缺成本') + '</b></div>' +
     '<div><span>含稅成本 ×1.05：</span><b>' + (aa ? f1(aa * C.TAX) : '—') + '</b></div></div>';
   if (!aa) { h += '<div class="banner">這個商品 Ragic 沒有成本單價（或你的權限看不到成本），無法算利潤。</div>'; }
+  h += vaultDetailHtml(i) + editorHtml(i);
   // 平台
   h += '<h2 style="margin-top:14px">各賣場價 × 平台抽成（今天 ' + esc(scs.now.label) + ' ／ 新 ' + esc(scs.nxt.label) + '）</h2>';
   if (rows.length) {
-    h += '<div class="tbl"><table><thead><tr><th class="l">賣場價欄</th><th>現價</th><th class="l">對應費率</th><th>今天抽成</th><th>今天利潤</th><th>利潤率</th><th>打平價</th><th>新抽成</th><th>新利潤</th><th>利潤率</th><th>新打平價</th><th>建議最低售價</th></tr></thead><tbody>' +
-      rows.map(r => '<tr><td class="l">' + esc(r.field) + '</td><td>' + f0(r.price) + '</td><td class="l">' + (r.px ? esc(r.px.name + ' ' + (r.px.campaign || '')) : '<span class="badge b-gray">尚無費率</span>') + '</td>' +
+    h += '<div class="tbl"><table><thead><tr><th class="l">賣場價欄</th><th>現價</th><th class="l">對應費率</th><th>今天抽成</th><th>今天利潤</th><th>利潤率</th><th>打平價</th><th>新抽成</th><th>新利潤</th><th>利潤率</th><th>新打平價</th><th>建議最低售價</th><th>定價的幾折</th></tr></thead><tbody>' +
+      rows.map(r => '<tr><td class="l">' + esc(r.field) + (r.optional ? ' <span class="badge b-gray">參考</span>' : '') + '</td><td>' + f0(r.price) + '</td><td class="l">' + (r.px ? esc(r.px.name + ' ' + (r.px.campaign || '')) : '<span class="badge b-gray">尚無費率</span>') + '</td>' +
         '<td>' + (r.pn ? pc(r.pn.total) : '—') + '</td><td class="' + cls(r.mNow) + '">' + f0(r.pfNow) + '</td><td class="' + cls(r.mNow) + '">' + pc(r.mNow) + '</td><td>' + f0(r.beNow) + '</td>' +
         '<td>' + (r.px ? pc(r.px.total) : '—') + '</td><td class="' + cls(r.mNew) + '">' + f0(r.pfNew) + '</td><td class="' + cls(r.mNew) + '">' + pc(r.mNew) + '</td><td>' + f0(r.beNew) + '</td>' +
-        '<td><b>' + f0(r.beNew === null ? r.beNow : Math.max(r.beNew, r.beNow || 0)) + '</b></td></tr>').join('') + '</tbody></table></div>' +
+        '<td><b>' + f0(r.beNew === null ? r.beNow : Math.max(r.beNew, r.beNow || 0)) + '</b></td><td>' + zhe(r.price, p.list) + '</td></tr>').join('') + '</tbody></table></div>' +
       '<div class="hint">建議最低售價＝新舊費率打平價取較高者，小數無條件進位，僅供參考。</div>';
   } else h += '<div class="hint">這個商品沒有任何賣場價。</div>';
   if (others.length && aa) h += '<div class="hint" style="margin-top:8px">其他價格（未扣平台費，只看對含稅成本的毛利）：' + others.map(o => esc(o[0]) + ' ' + f0(o[1]) + '（' + pc((o[1] - aa * C.TAX) / o[1]) + '）').join('　') + '</div>';
+  // 公式價對照與不綁賣場價欄的通路
+  if (p.list) {
+    const f = [['定價 8 折', p.list * 0.8, null], ['員購價（定價 ÷ 2）', p.list / 2, p.staff], ['內部推廣價（員購 × 1.06）', p.list / 2 * 1.06, null], ['最低售價（定價 65 折，且不低於賣場現售）', p.list * 0.65, p.minPrice]];
+    h += '<h2>定價公式對照</h2><div class="tbl"><table><thead><tr><th class="l">項目</th><th>公式算出</th><th>Ragic 現值</th><th>現值是定價的</th>' + (aa ? '<th>公式價毛利(含稅成本)</th>' : '') + '</tr></thead><tbody>' +
+      f.map(x => '<tr><td class="l">' + x[0] + '</td><td><b>' + f1(x[1]) + '</b></td><td>' + (x[2] ? f0(x[2]) : '—') + '</td><td>' + zhe(x[2], p.list) + '</td>' + (aa ? '<td class="' + cls((x[1] - aa * C.TAX) / x[1]) + '">' + pc((x[1] - aa * C.TAX) / x[1]) + '</td>' : '') + '</tr>').join('') + '</tbody></table></div>';
+  }
+  if (aa && calcOnlyChannels().length) h += '<h2>其他通路（Ragic 沒有對應賣場價欄）</h2><div class="tbl"><table><thead><tr><th class="l">通路</th><th>總抽成</th><th>打平價</th><th>用定價賣的利潤</th><th>利潤率</th></tr></thead><tbody>' +
+    calcOnlyChannels().map(c => { const m = p.list ? C.marginRate(p.list, aa, c) : null; return '<tr><td class="l">' + esc(c.name) + '</td><td>' + pc(c.total) + '</td><td><b>' + f0(C.breakEven(aa, c, 0)) + '</b></td><td class="' + cls(m) + '">' + (p.list ? f0(C.profit(p.list, aa, c)) : '—') + '</td><td class="' + cls(m) + '">' + pc(m) + '</td></tr>'; }).join('') + '</tbody></table></div>';
   // 採購歷史與供應商比價
   const hist = PO.linked.get(p.code) || [];
   h += '<h2 style="margin-top:14px">採購歷史' + (hist.length ? '（' + hist.length + ' 筆）' : '') + '</h2>';
   if (hist.length) {
     const cmp = C.supplierCompare(hist), lat = hist[0];
-    if (aa && lat.twd) { const d = (lat.twd - aa) / aa; h += '<div class="hint">最新採購成本（未稅）<b>' + f1(lat.twd) + '</b>（' + esc(lat.date) + ' ' + esc(lat.supplier) + '），Ragic 成本單價換算 ' + f1(aa) + '，' + (Math.abs(d) < 0.01 ? '一致' : '<b class="' + (d > 0 ? 'neg' : 'pos') + '">' + (d > 0 ? '最新採購較高 ' : '最新採購較低 ') + pc(Math.abs(d)) + '</b>，可考慮回填 Ragic') + '。</div>'; }
+    if (aa && lat.twd && vaultCost(p.code) === null) { const d = (lat.twd - aa) / aa; h += '<div class="hint">最新採購成本（未稅）<b>' + f1(lat.twd) + '</b>（' + esc(lat.date) + ' ' + esc(lat.supplier) + '），Ragic 成本單價換算 ' + f1(aa) + '，' + (Math.abs(d) < 0.01 ? '一致' : '<b class="' + (d > 0 ? 'neg' : 'pos') + '">' + (d > 0 ? '最新採購較高 ' : '最新採購較低 ') + pc(Math.abs(d)) + '</b>，可考慮回填 Ragic') + '。</div>'; }
     if (cmp.length > 1) h += '<div class="hint" style="margin-top:6px">供應商比價（各家最新一筆，低→高）：' + cmp.map(l => esc(l.supplier) + ' ' + f1(l.twd) + '（' + esc(l.date) + '）').join('　') + '</div>';
     h += '<div class="tbl"><table><thead><tr><th class="l">日期</th><th class="l">採購單</th><th class="l">供貨商</th><th>幣別</th><th>匯率</th><th>原幣價</th><th>台幣單價(未稅)</th><th>數量</th><th class="l">配對</th></tr></thead><tbody>' +
       hist.slice(0, 20).map(l => '<tr><td class="l">' + esc(l.date) + '</td><td class="l">' + esc(l.po) + '</td><td class="l">' + esc(l.supplier) + '</td><td>' + esc(l.cur || '—') + '</td><td>' + (l.rate || '—') + '</td><td>' + f1(l.foreign) + '</td><td>' + f1(l.twd) + '</td><td>' + f0(l.qty) + '</td><td class="l">' + esc(l.how) + '</td></tr>').join('') + '</tbody></table></div>' + (hist.length > 20 ? '<div class="hint">只列最近 20 筆。</div>' : '');
@@ -496,23 +587,28 @@ function openProduct(i) {
     h += '<h2 style="margin-top:14px">價格階梯（成本 ÷ (1 − 毛利率)）</h2><div class="tbl"><table><thead><tr><th class="l">毛利率</th><th class="l">標註</th><th>未稅價</th><th>稅外加(×1.05)</th></tr></thead><tbody>' +
       C.ladder(aa, FEES.ladder.margins).map(l => { const k = l.m.toFixed(2); return '<tr><td class="l">' + Math.round(l.m * 100) + '%</td><td class="l">' + esc(SET.labels[k] || '') + '</td><td>' + f1(l.ex) + '</td><td>' + f1(l.inc) + '</td></tr>'; }).join('') + '</tbody></table></div>';
   }
-  $('modalBody').innerHTML = h; $('modal').classList.add('show');
+  $('modalBody').innerHTML = h; $('modal').classList.add('show'); editorBind();
 }
+function zhe(v, list) { return v && list ? (Math.round(v / list * 100) / 10) + ' 折' : '—'; }
 function closeModal() { $('modal').classList.remove('show'); }
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('confirm').classList.contains('show')) closeConfirm(); else closeModal(); });
 
 // ── 平台檢查 ──
 function fillChkField() {
-  $('chkField').innerHTML = FEES.priceFields.filter(f => f.platform).map(f => '<option>' + esc(f.field) + '</option>').join('');
+  const cur = $('chkField').value; const opts = [];
+  FEES.priceFields.forEach(f => C.channelIdsFor(FEES, f.field).forEach((c, k) => { const pl = C.findPlatform(FEES, sched().nxt, c.id); if (pl) opts.push([f.field + '|' + c.id, k === 0 ? f.field : f.field + '｜' + pl.name]); }));
+  $('chkField').innerHTML = opts.map(o => '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>').join('');
+  if (opts.some(o => o[0] === cur)) $('chkField').value = cur;
 }
+function chkSel() { const [field, id] = String($('chkField').value).split('|'); return { field, id }; }
 function checkRows() {
-  const field = $('chkField').value; const pf = FEES.priceFields.find(f => f.field === field); if (!pf) return [];
+  const { field, id } = chkSel(); if (!id) return [];
   const t = (parseFloat($('chkTarget').value) || 0) / 100; const scs = sched();
-  const pn = C.findPlatform(FEES, scs.now, pf.platform), px = C.findPlatform(FEES, scs.nxt, pf.platform);
+  const pn = C.findPlatform(FEES, scs.now, id), px = C.findPlatform(FEES, scs.nxt, id);
   const hid = hiddenSet(); const out = [];
   PRODUCTS.forEach(p => {
-    if (C.isDiscontinued(p) || (S.hideBrands && hid.has(p.brand))) return;
+    if (C.isStatusHidden(p, S) || (S.hideBrands && hid.has(p.brand))) return;
     const price = p.prices[field]; const aa = aaOf(p); if (!price || price <= 0 || !aa) return;
     const beNow = pn ? C.breakEven(aa, pn, t) : null, beNew = px ? C.breakEven(aa, px, t) : null;
     out.push({ p, price, aa, beNow, beNew, mNow: pn ? C.marginRate(price, aa, pn) : null, mNew: px ? C.marginRate(price, aa, px) : null, pn, px });
@@ -525,18 +621,19 @@ function renderCheck() {
   const lowNow = rows.filter(r => r.beNow !== null && r.price < r.beNow).length, lowNew = rows.filter(r => r.beNew !== null && r.price < r.beNew).length;
   if (mode === 'lowNew') rows = rows.filter(r => r.beNew !== null && r.price < r.beNew);
   else if (mode === 'lowToday') rows = rows.filter(r => r.beNow !== null && r.price < r.beNow);
-  rows.sort((a, b) => (a.mNew === null ? 9 : a.mNew) - (b.mNew === null ? 9 : b.mNew));
+  { const [k, d] = S.chkSort.split(':'); rows = C.sortBy(rows, { code: r => r.p.code, name: r => r.p.name, supplier: r => r.p.supplier, price: r => r.price, mNow: r => r.mNow, mNew: r => r.mNew }[k], d); }
   const scs = sched();
   $('chkNote').innerHTML = '此欄共 ' + total + ' 件有價格且有成本：現價低於<b>今天費率</b>（' + esc(scs.now.label) + '）打平價 <b class="neg">' + lowNow + '</b> 件；低於<b>新費率</b>（' + esc(scs.nxt.label) + '）打平價 <b class="neg">' + lowNew + '</b> 件。';
   if (!rows.length) { $('chkResults').innerHTML = '<div class="empty">沒有符合的商品 🎉</div>'; return; }
-  $('chkResults').innerHTML = '<table><thead><tr><th class="l">貨號</th><th class="l">商品</th><th class="l">供貨商</th><th>現價</th><th>今天利潤率</th><th>今天打平價</th><th>新費率利潤率</th><th>新打平價</th><th>差額（新打平−現價）</th></tr></thead><tbody>' +
+  $('chkResults').innerHTML = '<table><thead><tr>' + th('貨號', 'code', S.chkSort, 'l') + th('商品名稱', 'name', S.chkSort, 'l') + th('供貨商', 'supplier', S.chkSort, 'l') + th('現價', 'price', S.chkSort) + th('今天利潤率', 'mNow', S.chkSort) + '<th>今天打平價</th>' + th('新費率利潤率', 'mNew', S.chkSort) + '<th>新打平價</th><th>差額（新打平−現價）</th></tr></thead><tbody>' +
     rows.slice(0, 300).map(r => '<tr class="click" onclick="openProduct(' + PRODUCTS.indexOf(r.p) + ')"><td class="l">' + esc(r.p.code) + '</td><td class="l name">' + esc(r.p.name) + '<small>' + esc(r.p.brand) + '</small></td><td class="l">' + esc(r.p.supplier || '—') + '</td><td>' + f0(r.price) + '</td><td class="' + cls(r.mNow) + '">' + pc(r.mNow) + '</td><td>' + f0(r.beNow) + '</td><td class="' + cls(r.mNew) + '">' + pc(r.mNew) + '</td><td>' + f0(r.beNew) + '</td><td class="' + (r.beNew !== null && r.beNew > r.price ? 'neg' : '') + '">' + (r.beNew === null ? '—' : f0(r.beNew - r.price)) + '</td></tr>').join('') + '</tbody></table>' +
-    (rows.length > 300 ? '<div class="hint" style="padding:8px">只顯示前 300 件（利潤率最低的），匯出 CSV 會含全部 ' + rows.length + ' 件。</div>' : '');
+    (rows.length > 300 ? '<div class="hint" style="padding:8px">只顯示前 300 件（照目前排序），匯出 CSV 會含全部 ' + rows.length + ' 件。</div>' : '');
+  $('chkResults').querySelectorAll('th[data-sort]').forEach(h => h.onclick = () => { S.chkSort = nextSort(S.chkSort, h.dataset.sort); renderCheck(); });
 }
 function exportCheck() {
   const rows = checkRows().filter(r => $('chkMode').value === 'all' || (r.beNew !== null && r.price < r.beNew));
   if (!rows.length) return toast('目前沒有要匯出的商品');
-  const field = $('chkField').value;
+  const field = $('chkField').selectedOptions[0].textContent;
   const lines = [['貨號', '商品', '品牌', '供貨商', '賣場價欄', '現價', '新費率建議最低售價', '建議調整幅度']];
   rows.forEach(r => lines.push([r.p.code, r.p.name, r.p.brand, r.p.supplier, field, r.price, r.beNew, r.beNew === null ? '' : r.beNew - r.price]));
   const csv = '﻿' + lines.map(l => l.map(v => '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\n');
@@ -604,10 +701,10 @@ function renderReorder() {
   if (!(rate > 0)) { box.innerHTML = '<div class="empty">請輸入匯率</div>'; return; }
   const scs = sched(); const rows = [];
   PO.linked.forEach((lines, code) => {
-    const p = PRODUCTS.find(x => x.code === code); if (!p || C.isDiscontinued(p)) return;
+    const p = PRODUCTS.find(x => x.code === code); if (!p || C.isStatusHidden(p, S)) return;
     const lat = lines[0]; if (lat.cur !== cur || !(lat.foreign > 0)) return;
     const newAA = C.costAtRate(lat, rate, duty);
-    const pr = platRows(p, scs, newAA).filter(r => r.mNew !== null && r.pn !== undefined);
+    const pr = platRows(p, scs, newAA).filter(r => r.mNew !== null && !r.optional);
     const worst = pr.length ? pr.reduce((a, b) => (b.mNew < a.mNew ? b : a)) : null;
     const oldAA = aaOf(p) || lat.twd;
     rows.push({ p, lat, newAA, worst, chg: oldAA ? (newAA - oldAA) / oldAA : null, low: worst ? worst.mNew < target : false });
@@ -623,20 +720,26 @@ function renderReorder() {
 
 // ── 缺漏 ──
 function renderMissing() {
-  const hid = hiddenSet(); const base = PRODUCTS.filter(p => !C.isDiscontinued(p) && !(S.hideBrands && hid.has(p.brand)));
+  const hid = hiddenSet(); const base = PRODUCTS.filter(p => !C.isStatusHidden(p, S) && !(S.hideBrands && hid.has(p.brand)));
   const items = [
-    ['缺成本單價', base.filter(p => !p.costRaw).length, { missCost: true }],
-    ['持續上架但缺成本', base.filter(p => p.listed === 'Y' && !p.costRaw).length, { missCost: true, onlyListed: true }],
-    ['缺圖', base.filter(p => !p.image).length, { missImg: true }],
-    ['缺定價（建議售價）', base.filter(p => !p.list).length, { missPrice: true }],
-    ['缺供貨商', base.filter(p => !p.supplier).length, { missSup: true }]
-  ];
-  $('missStats').innerHTML = PRODUCTS.length ? items.map((it, i) => '<div class="stat" onclick="applyMiss(' + i + ')"><b>' + it[1].toLocaleString() + '</b><span>' + it[0] + '</span></div>').join('') : '<div class="empty">尚未載入資料</div>';
+    ['缺成本單價', p => !p.costRaw],
+    ['持續上架但缺成本', p => p.listed === 'Y' && !p.costRaw],
+    ['缺定價（建議售價）', p => !p.list],
+    ['缺官網價', p => !p.prices['官網']],
+    ['缺蝦皮商城價', p => !p.prices['蝦皮商城-LaLaV']],
+    ['缺批發價', p => !p.wholesale],
+    ['缺供貨商', p => !p.supplier],
+    ['缺圖', p => !p.image]
+  ].map(it => { const l = base.filter(it[1]); return [it[0], l.length, it[1], l]; });
   window._missItems = items;
+  $('missStats').innerHTML = PRODUCTS.length ? items.map((it, i) => '<div class="stat' + (MISS.sel === i ? ' on' : '') + '" onclick="applyMiss(' + i + ')"><b>' + it[1].toLocaleString() + '</b><span>' + it[0] + '</span></div>').join('') : '<div class="empty">尚未載入資料</div>';
+  if (!PRODUCTS.length) MISS.sel = null;
+  if (!missingDirty()) renderMissGrid();
 }
 function applyMiss(i) {
-  Object.assign(S, { missCost: false, missImg: false, missPrice: false, missSup: false, onlyListed: false, brand: '', supplier: '', q: '', mode: 'product', limit: 200 }, window._missItems[i][2]);
-  $('q').value = ''; syncSeg(); fillBrandSel(); gotoTab('search');
+  if (missingDirty() && !confirm('目前這頁有還沒存的輸入，切換會清掉。要繼續嗎？')) return;
+  MISS.sel = i; MISS.limit = 40; MISS.q = ''; $('missQ').value = '';
+  $('missGrid').innerHTML = ''; renderMissing();
 }
 
 // ── 新品試算 ──
@@ -660,7 +763,7 @@ function renderSb() {
     h += '<tr><td class="l">' + esc(px.name + ' ' + (px.campaign || '')) + '</td><td>' + (pn ? pc(pn.total) : '—') + '</td><td>' + f0(pn ? C.breakEven(aa, pn, 0) : null) + '</td><td>' + pc(px.total) + '</td><td><b>' + f0(C.breakEven(aa, px, 0)) + '</b></td>' +
       (sell > 0 ? '<td class="' + cls(C.marginRate(sell, aa, px)) + '">' + f0(C.profit(sell, aa, px)) + '</td><td class="' + cls(C.marginRate(sell, aa, px)) + '">' + pc(C.marginRate(sell, aa, px)) + '</td>' : '') + '</tr>';
   });
-  (FEES.unscheduled || []).forEach(px => { h += '<tr><td class="l">' + esc(px.name) + '</td><td>' + pc(px.total) + '</td><td>' + f0(C.breakEven(aa, px, 0)) + '</td><td>' + pc(px.total) + '</td><td><b>' + f0(C.breakEven(aa, px, 0)) + '</b></td>' + (sell > 0 ? '<td class="' + cls(C.marginRate(sell, aa, px)) + '">' + f0(C.profit(sell, aa, px)) + '</td><td class="' + cls(C.marginRate(sell, aa, px)) + '">' + pc(C.marginRate(sell, aa, px)) + '</td>' : '') + '</tr>'; });
+  (FEES.unscheduled || []).forEach(px => { h += '<tr><td class="l">' + esc(px.name) + (px.custom ? ' <span class="badge b-good">自訂</span>' : '') + '</td><td>' + pc(px.total) + '</td><td>' + f0(C.breakEven(aa, px, 0)) + '</td><td>' + pc(px.total) + '</td><td><b>' + f0(C.breakEven(aa, px, 0)) + '</b></td>' + (sell > 0 ? '<td class="' + cls(C.marginRate(sell, aa, px)) + '">' + f0(C.profit(sell, aa, px)) + '</td><td class="' + cls(C.marginRate(sell, aa, px)) + '">' + pc(C.marginRate(sell, aa, px)) + '</td>' : '') + '</tr>'; });
   h += '</tbody></table></div><h2 style="margin:14px 0 8px">價格階梯</h2><div class="tbl"><table><thead><tr><th class="l">毛利率</th><th class="l">標註</th><th>未稅價</th><th>稅外加</th></tr></thead><tbody>' +
     C.ladder(aa, FEES.ladder.margins).map(l => '<tr><td class="l">' + Math.round(l.m * 100) + '%</td><td class="l">' + esc(SET.labels[l.m.toFixed(2)] || '') + '</td><td>' + f1(l.ex) + '</td><td>' + f1(l.inc) + '</td></tr>').join('') + '</tbody></table></div>';
   out.innerHTML = h;
@@ -689,18 +792,18 @@ function renderSettings() {
   $('setSys').value = SET.sysMargin; $('setDuty').value = SET.duty;
   $('setCur').innerHTML = FEES.currencies.map(c => '<div class="fg"><label>' + esc(c.name) + (c.note ? '（' + esc(c.note) + '）' : '') + '</label><input type="number" step="any" data-cur="' + c.id + '" value="' + (SET.cur[c.id] || c.rate) + '"></div>').join('');
   $('setLadder').innerHTML = FEES.ladder.margins.map(m => { const k = m.toFixed(2); return '<div class="fg"><label>' + Math.round(m * 100) + '%</label><input type="text" data-lab="' + k + '" value="' + esc(SET.labels[k] || '') + '"></div>'; }).join('');
-  $('setHidden').value = (SET.hidden || []).join(', ');
   let h = '';
   FEES.schedules.forEach(s => { h += '<h2 style="margin:10px 0 6px">' + esc(s.label) + '：' + esc(s.effective) + ' ～ ' + esc(s.until || '') + '</h2><table><thead><tr><th class="l">平台</th><th class="l">品類</th><th>基本</th><th>免運</th><th>蝦幣</th><th>金流</th><th>聯盟</th><th>發票</th><th>稅金</th><th>人力包材</th><th>總計</th></tr></thead><tbody>' +
     s.platforms.map(p => '<tr><td class="l">' + esc(p.name) + '</td><td class="l">' + esc(p.campaign || '') + '</td>' + ['base', 'freeShip', 'shopeeCoin', 'payment', 'affiliate', 'invoice', 'tax', 'pack'].map(k => '<td>' + (p[k] ? pc(p[k]) : '') + '</td>').join('') + '<td><b>' + pc(p.total) + '</b></td></tr>').join('') + '</tbody></table>'; });
   $('feeView').innerHTML = h;
+  renderChannels(); renderBrandPicker();
 }
 
 // ── 通用 ──
 function gotoTab(t) {
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  ['search', 'check', 'pending', 'reorder', 'missing', 'sandbox', 'settings'].forEach(x => $('p-' + x).style.display = x === t ? '' : 'none');
-  if (t === 'pending') renderPending(); if (t === 'reorder') renderReorder();
+  ['search', 'check', 'pending', 'reorder', 'missing', 'sandbox', 'vault', 'settings'].forEach(x => $('p-' + x).style.display = x === t ? '' : 'none');
+  if (t === 'vault') renderVault(); if (t === 'pending') renderPending(); if (t === 'reorder') renderReorder();
   if (t === 'check') renderCheck(); if (t === 'missing') renderMissing(); if (t === 'search') render();
 }
 function demoProducts() {
@@ -717,10 +820,14 @@ function demoProducts() {
 
 (async function init() {
   try { await loadFees(); } catch (e) { setStatus('費率檔讀取失敗：' + e.message, true); return; }
-  loadSettings(); renderSettings(); renderKeyState(); sbInit(); renderSb(); loadFx().then(roInit); loadLinks();
+  loadSettings(); loadChannels(); renderSettings(); renderKeyState(); vaultInit(); sbInit(); renderSb(); loadFx().then(roInit); loadLinks();
   document.querySelectorAll('.tab').forEach(b => b.onclick = () => gotoTab(b.dataset.t));
   document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => { S.mode = b.dataset.m; S.limit = 200; syncSeg(); render(); });
   let tm; $('q').addEventListener('input', e => { clearTimeout(tm); tm = setTimeout(() => { S.q = e.target.value; S.limit = 200; render(); }, 150); });
+  $('brandQ').addEventListener('input', renderBrandPicker);
+  let mt; $('missQ').addEventListener('input', e => { clearTimeout(mt); mt = setTimeout(() => { if (missingDirty()) return toast('先存檔或清掉輸入再搜尋'); MISS.q = e.target.value; renderMissGrid(); }, 250); });
+  $('chFile').addEventListener('change', e => { if (e.target.files[0]) chImport(e.target.files[0]); e.target.value = ''; });
+  window.addEventListener('beforeunload', e => { if (missingDirty()) { e.preventDefault(); e.returnValue = ''; } });
   $('sortSel').onchange = e => { S.sort = e.target.value; render(); };
   $('brandSel').onchange = e => { S.brand = e.target.value; S.limit = 200; render(); };
   ['chkField', 'chkTarget', 'chkMode'].forEach(id => $(id).addEventListener('input', renderCheck));
