@@ -119,6 +119,131 @@
     return p.saleStatus === '已停產';
   }
 
+
+  // ───────────── 第二階段：採購單歷史、配對、供應商、訂貨檢查 ─────────────
+  const CUR_MAP = { '美金': 'USD', '人民幣': 'CNY', '韓元': 'KRW', '韓幣': 'KRW', '日圓': 'JPY', '日幣': 'JPY', '台幣': 'TWD', '新台幣': 'TWD' };
+  function curId(name) { const n = String(name || '').trim(); return CUR_MAP[n] || (/^[A-Z]{3}$/.test(n) ? n : ''); }
+
+  // 品名正規化：全半形、大小寫、空白與符號都不分，只留文字數字
+  function normName(s) {
+    return norm(s).replace(/[^0-9a-z㐀-鿿]/g, '');
+  }
+  const BG_CACHE = new Map();
+  function bigrams(s) {
+    if (BG_CACHE.has(s)) return BG_CACHE.get(s);
+    const set = new Set(); BG_CACHE.set(s, set);
+    if (s.length === 1) set.add(s);
+    for (let i = 0; i < s.length - 1; i++) set.add(s.substr(i, 2));
+    return set;
+  }
+  function similarity(a, b) {
+    const A = bigrams(normName(a)), B = bigrams(normName(b));
+    if (!A.size || !B.size) return 0;
+    let inter = 0; A.forEach(x => { if (B.has(x)) inter++; });
+    return inter / (A.size + B.size - inter);
+  }
+  function lineKey(supplier, name) { return normName(supplier) + '|' + normName(name); }
+
+  // Ragic 採購單（含子表格）→ 精簡結構
+  function normalizePO(raw) {
+    const subKey = Object.keys(raw).find(k => k.indexOf('_subtable') === 0);
+    const sub = subKey && raw[subKey] ? Object.values(raw[subKey]) : [];
+    const po = {
+      no: String(raw['採購單號'] || '').trim(),
+      date: String(raw['採購日期'] || '').trim().replace(/\//g, '-'),
+      supplier: String(raw['廠商名稱'] || '').trim(),
+      supplierCode: String(raw['廠商編號'] || '').trim(),
+      cur: curId(raw['原幣幣別']),
+      rate: num(raw['匯率*']),
+      lines: []
+    };
+    sub.forEach(l => {
+      const name = String(l['商品名稱'] || '').trim(), code = String(l['商品代號'] || '').trim();
+      if (!name && !code) return;
+      po.lines.push({
+        code, ean: String(l['國際條碼'] || '').trim(), name,
+        foreign: num(l['原幣金額']), twd: num(l['台幣單價(未稅)']), qty: num(l['數量']),
+        po: po.no, date: po.date, supplier: po.supplier, cur: po.cur, rate: po.rate
+      });
+    });
+    return po;
+  }
+
+  function buildIndex(products) {
+    const byCode = new Map(), byEan = new Map();
+    products.forEach(p => {
+      if (p.code) byCode.set(p.code, p);
+      [p.ean, p.intl].forEach(e => { if (e && !byEan.has(e)) byEan.set(e, p); });
+    });
+    return { byCode, byEan };
+  }
+
+  // 一行採購明細 → 對到的商品與依據；對不到回 null（linkMap：{ lineKey: 貨號 }，Jennifer 確認過的）
+  function matchLine(line, idx, linkMap) {
+    if (line.code && idx.byCode.has(line.code)) return { p: idx.byCode.get(line.code), how: '貨號' };
+    if (line.ean && idx.byEan.has(line.ean)) return { p: idx.byEan.get(line.ean), how: '條碼' };
+    const k = lineKey(line.supplier, line.name);
+    const code = linkMap && linkMap[k];
+    if (code && idx.byCode.has(code)) return { p: idx.byCode.get(code), how: '已確認' };
+    return null;
+  }
+
+  // 候選：品名相似（同供貨商加分）。只列分數夠高的前 n 個，仍要 Jennifer 確認
+  function candidates(line, products, n) {
+    const out = [];
+    products.forEach(p => {
+      let sc = similarity(line.name, p.name);
+      if (p.en) sc = Math.max(sc, similarity(line.name, p.en));
+      if (line.supplier && p.supplier === line.supplier) sc += 0.1;
+      if (sc >= 0.3) out.push({ p, score: Math.min(1, sc) });
+    });
+    return out.sort((a, b) => b.score - a.score).slice(0, n || 3);
+  }
+
+  // 整合：pos 採購單、products 商品、linkMap 已確認對照
+  function linkAll(pos, products, linkMap) {
+    const idx = buildIndex(products);
+    const linked = new Map();       // 貨號 → 明細[]（新→舊）
+    const pendMap = new Map();      // lineKey → 群組
+    const suppliers = new Map();    // 廠商名稱 → 資料
+    pos.forEach(po => {
+      const sp = suppliers.get(po.supplier) || suppliers.set(po.supplier, { name: po.supplier, code: po.supplierCode, pos: new Set(), lines: 0, last: '', lastCur: '', lastRate: null, codes: new Set() }).get(po.supplier);
+      sp.pos.add(po.no); if (!sp.code) sp.code = po.supplierCode;
+      if (po.date > sp.last) { sp.last = po.date; sp.lastCur = po.cur; sp.lastRate = po.rate; }
+      po.lines.forEach(l => {
+        sp.lines++;
+        const m = matchLine(l, idx, linkMap);
+        if (m) {
+          l.how = m.how; sp.codes.add(m.p.code);
+          if (!linked.has(m.p.code)) linked.set(m.p.code, []);
+          linked.get(m.p.code).push(l);
+        } else {
+          const k = lineKey(l.supplier, l.name);
+          if (!pendMap.has(k)) pendMap.set(k, { key: k, supplier: l.supplier, name: l.name, ean: l.ean, count: 0, qty: 0, last: '', lines: [] });
+          const g = pendMap.get(k); g.count++; g.qty += l.qty || 0; g.lines.push(l);
+          if (l.date > g.last) { g.last = l.date; g.ean = l.ean || g.ean; }
+        }
+      });
+    });
+    linked.forEach(arr => arr.sort((a, b) => (b.date + b.po).localeCompare(a.date + a.po)));
+    const pending = [...pendMap.values()].sort((a, b) => b.last.localeCompare(a.last));
+    return { linked, pending, suppliers };
+  }
+
+  // 同一商品各供貨商的最新一筆（比價用），價格低→高
+  function supplierCompare(lines) {
+    const latest = new Map();
+    lines.forEach(l => { const k = l.supplier; if (!latest.has(k)) latest.set(k, l); });
+    return [...latest.values()].sort((a, b) => (a.twd === null ? 1e12 : a.twd) - (b.twd === null ? 1e12 : b.twd));
+  }
+
+  // 訂貨檢查：以新匯率重算外幣明細的台幣未稅成本（原幣×匯率×運費關稅係數）
+  function costAtRate(line, rate, duty) {
+    if (!(line.foreign > 0) || !(rate > 0)) return null;
+    return line.foreign * rate * (duty || 1.16);
+  }
+
   return { TAX, num, trueCost, toRagicCost, ladder, scheduleAt, latestSchedule, findPlatform,
-           costMult, profit, marginRate, breakEven, norm, matchTokens, normalizeProduct, isDiscontinued };
+           costMult, profit, marginRate, breakEven, norm, matchTokens, normalizeProduct, isDiscontinued,
+           curId, normName, similarity, lineKey, normalizePO, buildIndex, matchLine, candidates, linkAll, supplierCompare, costAtRate };
 });
