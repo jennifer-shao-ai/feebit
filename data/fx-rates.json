@@ -1,75 +1,75 @@
 {
  "source": "彰化銀行外幣即期匯率牌告",
  "url": "https://ae.chb.com.tw/accessible/faces/login/CERates_View",
- "updated": "2026/12/09 16:55:18",
- "fetchedAt": "2026-12-09T12:37:34.599Z",
+ "updated": "2026/12/10 16:55:18",
+ "fetchedAt": "2026-12-10T15:16:27.639Z",
  "note": "即期買入／賣出；cashBuy／cashSell 是現鈔。韓元彰銀牌告沒有，需手動。",
  "rates": {
   "USD": {
-   "buy": 32.985,
-   "sell": 33.085,
-   "cashBuy": 32.735,
-   "cashSell": 33.305
+   "buy": 32.974,
+   "sell": 33.074,
+   "cashBuy": 32.724,
+   "cashSell": 33.294
   },
   "GBP": {
-   "buy": 42.82,
-   "sell": 43.22
+   "buy": 42.791,
+   "sell": 43.191
   },
   "AUD": {
-   "buy": 21.648,
-   "sell": 21.848
+   "buy": 21.6,
+   "sell": 21.8
   },
   "HKD": {
-   "buy": 4.194,
-   "sell": 4.244,
-   "cashBuy": 4.109,
-   "cashSell": 4.269
+   "buy": 4.192,
+   "sell": 4.242,
+   "cashBuy": 4.107,
+   "cashSell": 4.267
   },
   "SGD": {
-   "buy": 25.431,
-   "sell": 25.631
+   "buy": 25.444,
+   "sell": 25.644
   },
   "CAD": {
-   "buy": 23.076,
-   "sell": 23.276
+   "buy": 22.938,
+   "sell": 23.138
   },
   "CHF": {
-   "buy": 38.478,
-   "sell": 38.738
+   "buy": 38.536,
+   "sell": 38.796
   },
   "ZAR": {
    "buy": 1.843,
    "sell": 1.943
   },
   "SEK": {
-   "buy": 3.138,
-   "sell": 3.238
+   "buy": 3.133,
+   "sell": 3.233
   },
   "JPY": {
-   "buy": 0.2029,
-   "sell": 0.2069,
-   "cashBuy": 0.2004,
-   "cashSell": 0.2084
+   "buy": 0.203,
+   "sell": 0.207,
+   "cashBuy": 0.2005,
+   "cashSell": 0.2085
   },
   "THB": {
-   "buy": 0.9583,
-   "sell": 0.9983
+   "buy": 0.9597,
+   "sell": 0.9997
   },
   "EUR": {
-   "buy": 35.676,
-   "sell": 36.076,
-   "cashBuy": 35.276,
-   "cashSell": 36.376
+   "buy": 35.658,
+   "sell": 36.058,
+   "cashBuy": 35.258,
+   "cashSell": 36.358
   },
   "NZD": {
-   "buy": 17.797,
-   "sell": 17.997
+   "buy": 17.73,
+   "sell": 17.93
   },
   "CNY": {
-   "buy": 4.9256,
-   "sell": 4.9696,
-   "cashBuy": 4.8476,
-   "cashSell": 5.0476
+   "buy": 4.928,
+   "sell": 4.972,
+   "cashBuy": 4.85,
+   "cashSell": 5.05
   }
  }
 }
