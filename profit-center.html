@@ -110,7 +110,7 @@ code{background:#eef0f7;border-radius:4px;padding:0 5px}
 <div class="wrap">
   <div class="topbar">
     <div>
-      <h1>💹 全產品成本利潤中心<span class="ver">v4.0</span></h1>
+      <h1>💹 全產品成本利潤中心<span class="ver">v4.1</span></h1>
       <div class="sub">資料即時讀自 Ragic「全產品總表」，看得到哪些成本由你的 Ragic 權限決定。Ragic 成本只在這個瀏覽器分頁的記憶體裡，只有你按「確認寫入」才會寫回；「我的原始成本」加密存在這台電腦，不上傳。</div>
     </div>
     <div style="text-align:right">
@@ -205,7 +205,7 @@ code{background:#eef0f7;border-radius:4px;padding:0 5px}
 
   <!-- 缺漏 -->
   <div id="p-missing" style="display:none">
-    <div class="card"><h2>缺資料的商品（照目前的販售狀態與品牌隱藏設定）</h2><div class="stats" id="missStats"></div>
+    <div class="card"><h2>缺資料的商品（不含套組、贈品、耗材包材；並照目前的販售狀態與品牌隱藏設定）</h2><div class="stats" id="missStats"></div>
     <div class="hint">點卡片後在下面直接填。黃底＝目前是空的。填完按「預覽並存回 Ragic」，確認新舊值後才寫入。缺圖要到 Ragic 上傳。</div></div>
     <div class="card" id="missBar" style="display:none"><div class="row"><h2 id="missTitle" style="margin:0"></h2><input type="text" id="missQ" placeholder="在這類裡搜尋品名、品牌、貨號" style="flex:1;min-width:220px"><button class="btn pri" onclick="missPreview()">預覽並存回 Ragic</button></div></div>
     <div class="card"><div class="tbl" id="missGrid"></div></div>
@@ -324,7 +324,7 @@ const qs = new URLSearchParams(location.search);
 let FEES = null, PRODUCTS = [], SET = {}, rendered = 0;
 const LS_LINK = 'fb_pc_linkmap', LS_IGN = 'fb_pc_linkignore';
 let PO = { pos: [], linked: new Map(), pending: [], suppliers: new Map(), error: '', loaded: false }, LINKMAP = {}, IGNORED = {};
-const S = { mode:'product', q:'', hideDisc:true, hidePause:true, hideSold:true, hideBrands:true, onlyListed:false, missCost:false, missImg:false, missPrice:false, missSup:false, brand:'', supplier:'', sort:'', chkSort:'mNew:asc', limit:200 };
+const S = { mode:'product', q:'', hideDisc:true, hidePause:true, hideSold:true, hideSet:true, hideBrands:true, onlyListed:false, missCost:false, missImg:false, missPrice:false, missSup:false, brand:'', supplier:'', sort:'', chkSort:'mNew:asc', limit:200 };
 
 const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f0 = n => n === null || n === undefined || !isFinite(n) ? '—' : Math.round(n).toLocaleString('zh-TW');
@@ -485,7 +485,7 @@ function fillBrandSel() {
   sel.innerHTML = '<option value="">全部品牌</option>' + brands.map(b => '<option' + (b === cur ? ' selected' : '') + '>' + esc(b) + '</option>').join('');
 }
 function renderChips() {
-  const chips = [['hideDisc', '隱藏已停產'], ['hidePause', '隱藏暫停販售'], ['hideSold', '隱藏售完為止'], ['hideBrands', '隱藏設定的品牌'], ['onlyListed', '只看持續上架'], ['missCost', '缺成本'], ['missImg', '缺圖'], ['missPrice', '缺定價'], ['missSup', '缺供貨商']];
+  const chips = [['hideDisc', '隱藏已停產'], ['hidePause', '隱藏暫停販售'], ['hideSold', '隱藏售完為止'], ['hideSet', '隱藏套組'], ['hideBrands', '隱藏設定的品牌'], ['onlyListed', '只看持續上架'], ['missCost', '缺成本'], ['missImg', '缺圖'], ['missPrice', '缺定價'], ['missSup', '缺供貨商']];
   $('chips').innerHTML = chips.map(c => '<button class="chip' + (S[c[0]] ? ' on' : '') + '" data-k="' + c[0] + '">' + c[1] + '</button>').join('');
   $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { S[b.dataset.k] = !S[b.dataset.k]; S.limit = 200; fillBrandSel(); render(); });
   $('supFilterTag').innerHTML = S.supplier ? '供貨商：<b>' + esc(S.supplier) + '</b> <a href="#" onclick="S.supplier=\'\';render();return false">取消</a>' : '';
@@ -720,7 +720,7 @@ function renderReorder() {
 
 // ── 缺漏 ──
 function renderMissing() {
-  const hid = hiddenSet(); const base = PRODUCTS.filter(p => !C.isStatusHidden(p, S) && !(S.hideBrands && hid.has(p.brand)));
+  const hid = hiddenSet(); const base = PRODUCTS.filter(p => !C.isStatusHidden(p, S) && !C.isNonGoods(p) && !(S.hideBrands && hid.has(p.brand)));
   const items = [
     ['缺成本單價', p => !p.costRaw],
     ['持續上架但缺成本', p => p.listed === 'Y' && !p.costRaw],
