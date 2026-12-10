@@ -107,6 +107,8 @@
       saleStatus: String(raw['販售狀態'] || '').trim(),
       listed: String(raw['持續上架'] || '').trim(),
       cond: String(raw['商品狀態'] || '').trim(),
+      cat: String(raw['大類名稱'] || '').trim(),
+      mid: String(raw['中類名稱'] || '').trim(),
       image: String(raw['產品圖片'] || '').trim(),
       lastIn: String(raw['最後進貨日'] || '').trim(),
       qty: num(raw['數量'])
@@ -120,7 +122,12 @@
   }
 
   const STATUS_HIDE = { hideDisc: '已停產', hidePause: '暫停販售', hideSold: '售完為止' };
+  // 套組：販售狀態標套組，或中類名稱是「○○組合」
+  function isSet(p) { return p.saleStatus === '套組' || /組合$/.test(p.mid || ''); }
+  // 缺漏儀表板不列：套組、贈品、耗材包材
+  function isNonGoods(p) { return isSet(p) || p.cat === '贈品' || p.cat === '耗材' || p.mid === '小樣贈品' || p.mid === '包裝耗材' || p.brand === '贈品'; }
   function isStatusHidden(p, flags) {
+    if (flags.hideSet && isSet(p)) return true;
     return Object.keys(STATUS_HIDE).some(k => flags[k] && p.saleStatus === STATUS_HIDE[k]);
   }
 
@@ -292,7 +299,7 @@
     return line.foreign * rate * (duty || 1.16);
   }
 
-  return { STATUS_HIDE, isStatusHidden, sortBy, channelIdsFor, RAGIC_FIELDS, TEXT_FIELDS, sameValue, parseInput, TAX, num, trueCost, toRagicCost, ladder, scheduleAt, latestSchedule, findPlatform,
+  return { STATUS_HIDE, isSet, isNonGoods, isStatusHidden, sortBy, channelIdsFor, RAGIC_FIELDS, TEXT_FIELDS, sameValue, parseInput, TAX, num, trueCost, toRagicCost, ladder, scheduleAt, latestSchedule, findPlatform,
            costMult, profit, marginRate, breakEven, norm, matchTokens, normalizeProduct, isDiscontinued,
            curId, normName, similarity, lineKey, normalizePO, buildIndex, matchLine, candidates, linkAll, supplierCompare, costAtRate };
 });
