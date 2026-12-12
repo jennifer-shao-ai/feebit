@@ -206,6 +206,7 @@ tr:hover td { background: var(--gray-50); }
           <h2>庫存訂貨分析 <span id="stock-source" style="color:var(--gray-600);font-weight:400;font-size:12px"></span> <span id="stock-count" style="color:var(--gray-600);font-weight:400;font-size:13px"></span></h2>
           <div style="display:flex;gap:8px">
             <button class="btn btn-outline" id="btn-show-hidden" onclick="document.getElementById('stock-hidden-card').scrollIntoView({behavior:'smooth'})" style="font-size:12px;display:none">隱藏商品列表 (0)</button>
+            <button class="btn btn-outline" onclick="clearOrderQty()" style="color:#dc2626;border-color:#fca5a5">🧹 清空實際訂購</button>
             <button class="btn btn-outline" onclick="stockReset()">↩ 重新載入</button>
             <button class="btn btn-success" onclick="stockDownloadCSV()">⬇ 下載 CSV</button>
           </div>
@@ -312,6 +313,7 @@ function saveHiddenCodes(set) {
 }
 function getOrderQty() { try { return JSON.parse(localStorage.getItem(KEY_ORDER)) || {}; } catch(e) { return {}; } }
 function saveOrderQty(obj) { localStorage.setItem(KEY_ORDER, JSON.stringify(obj)); }
+function clearOrderQty() { if (!confirm('確定清空所有「實際訂購」欄位的數字？')) return; localStorage.removeItem(KEY_ORDER); stockRender(); }
 function onOrderInput(code, val) { const obj = getOrderQty(); if (val === '') delete obj[code]; else obj[code] = val; saveOrderQty(obj); }
 function stockUpdateBatchBar() {
   const checked = document.querySelectorAll('.row-check:checked');
