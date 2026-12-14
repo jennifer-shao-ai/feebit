@@ -1,75 +1,75 @@
 {
  "source": "彰化銀行外幣即期匯率牌告",
  "url": "https://ae.chb.com.tw/accessible/faces/login/CERates_View",
- "updated": "2026/12/11 16:55:18",
- "fetchedAt": "2026-12-11T16:18:03.441Z",
+ "updated": "2026/12/14 16:55:18",
+ "fetchedAt": "2026-12-14T15:30:56.381Z",
  "note": "即期買入／賣出；cashBuy／cashSell 是現鈔。韓元彰銀牌告沒有，需手動。",
  "rates": {
   "USD": {
-   "buy": 33.066,
-   "sell": 33.166,
-   "cashBuy": 32.816,
-   "cashSell": 33.386
+   "buy": 33.008,
+   "sell": 33.108,
+   "cashBuy": 32.758,
+   "cashSell": 33.328
   },
   "GBP": {
-   "buy": 42.67,
-   "sell": 43.07
+   "buy": 42.435,
+   "sell": 42.835
   },
   "AUD": {
-   "buy": 21.477,
-   "sell": 21.677
+   "buy": 21.399,
+   "sell": 21.599
   },
   "HKD": {
-   "buy": 4.204,
-   "sell": 4.254,
-   "cashBuy": 4.119,
-   "cashSell": 4.279
+   "buy": 4.195,
+   "sell": 4.245,
+   "cashBuy": 4.11,
+   "cashSell": 4.27
   },
   "SGD": {
-   "buy": 25.452,
-   "sell": 25.652
+   "buy": 25.369,
+   "sell": 25.569
   },
   "CAD": {
-   "buy": 22.95,
-   "sell": 23.15
+   "buy": 22.871,
+   "sell": 23.071
   },
   "CHF": {
-   "buy": 38.446,
-   "sell": 38.706
+   "buy": 38.136,
+   "sell": 38.396
   },
   "ZAR": {
    "buy": 1.835,
    "sell": 1.935
   },
   "SEK": {
-   "buy": 3.121,
-   "sell": 3.221
+   "buy": 3.108,
+   "sell": 3.208
   },
   "JPY": {
-   "buy": 0.2035,
-   "sell": 0.2075,
-   "cashBuy": 0.201,
-   "cashSell": 0.209
+   "buy": 0.2025,
+   "sell": 0.2065,
+   "cashBuy": 0.2,
+   "cashSell": 0.208
   },
   "THB": {
-   "buy": 0.9622,
-   "sell": 1.0022
+   "buy": 0.9541,
+   "sell": 0.9941
   },
   "EUR": {
-   "buy": 35.623,
-   "sell": 36.023,
-   "cashBuy": 35.223,
-   "cashSell": 36.323
+   "buy": 35.407,
+   "sell": 35.807,
+   "cashBuy": 35.007,
+   "cashSell": 36.107
   },
   "NZD": {
-   "buy": 17.73,
-   "sell": 17.93
+   "buy": 17.65,
+   "sell": 17.85
   },
   "CNY": {
-   "buy": 4.934,
-   "sell": 4.978,
-   "cashBuy": 4.856,
-   "cashSell": 5.056
+   "buy": 4.92,
+   "sell": 4.964,
+   "cashBuy": 4.842,
+   "cashSell": 5.042
   }
  }
 }
