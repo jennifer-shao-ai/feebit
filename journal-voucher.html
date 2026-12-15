@@ -111,7 +111,7 @@
     <a class="nav-item" href="tools.html"><span class="icon">🔧</span> 使用工具</a>
   </div>
 
-  <div class="sidebar-footer">v2.7 · Feebit © 2026</div>
+  <div class="sidebar-footer">v2.8 · Feebit © 2026</div>
 </div>
 
 <!-- ── SIDEBAR OVERLAY ── -->
@@ -124,7 +124,7 @@
       <button class="btn-hamburger" onclick="openSidebar()">☰</button>
       <span class="topbar-title">分錄帳轉換</span>
       <span class="topbar-badge">財務工具</span>
-      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.7</span>
+      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.8</span>
     </div>
     <button class="btn-share" onclick="copyShare(this)" title="複製分享連結">🔗 分享</button>
   </div>
@@ -239,19 +239,20 @@ const isExcluded = acc => EXCLUDED_ACCOUNTS.has(acc);
 const isGTPP = acc => String(acc||'').startsWith('GTPP');
 const isStar = acc => String(acc||'').includes('星展');
 
-// 彰銀匯到星展是自己帳戶間轉帳（同為 1113）→ 兩邊抵掉，只留手續費；同金額、前後 5 天配對
+// 彰銀匯到星展是自己帳戶間轉帳：傳票記「借 1113 星展／貸 1113 彰銀」，手續費另記；同金額、前後 5 天配對
+const bankTag = acc => isStar(acc) ? '星展' : String(acc||'').startsWith('飛比特彰銀-台幣') ? '彰銀' : null;
 function netInternalTransfers(rows) {
-  const drop = new Set(), fees = [];
+  const drop = new Set(), fees = [], pairs = [];
   for (const i of rows) {
     if (!isStar(i.acc) || !INFLOW_TYPES.has(i.type)) continue;
     const out = rows.filter(o => !drop.has(o) && !INFLOW_TYPES.has(o.type) && String(o.acc).startsWith('飛比特彰銀-台幣')
         && Math.abs(o.amt - (o.fee||0) - i.amt) < 0.005 && Math.abs(o.date - i.date) <= 5*864e5)
       .sort((a,b)=>Math.abs(a.date-i.date)-Math.abs(b.date-i.date))[0];
     if (!out) continue;
-    drop.add(i); drop.add(out);
+    drop.add(i); drop.add(out); pairs.push({in:i, out});
     if (out.fee) fees.push({ ...out, amt: out.fee, fee: 0, to:'', mc:'其他費用', sc:'匯款手續費', desc:'匯款手續費', used:false });
   }
-  return rows.filter(r=>!drop.has(r)).concat(fees);
+  return {rows: rows.filter(r=>!drop.has(r)).concat(fees), pairs};
 }
 
 // 自帳戶 → {code, name, group}　group='combined' 表示可與彰銀/零用金合併成一條；桑爹類要各自獨立(group=自己的code)
@@ -399,7 +400,7 @@ function parseFile(file, cb) {
 let VOUCHERS = null; // Map key "YYYY-MM|收入傳票/支出傳票" -> {n, lines:Map}
 
 function buildVouchers(allRows) {
-  const rows = netInternalTransfers(allRows);
+  const {rows, pairs} = netInternalTransfers(allRows);
   const transferPairs = detectTransferPairs(rows);
   const fxRate = buildFxRateFn(transferPairs);
   const vouchers = new Map();
@@ -429,15 +430,24 @@ function buildVouchers(allRows) {
     const twdAmt = x.cur === 'TWD' ? x.amt : Math.round(x.amt*rate);
     const item = {date:x.date, type:x.type, acc:x.acc, mc:x.mc, sc:x.sc, origCur:x.cur, origAmt:x.amt, amt:twdAmt, rate, desc:x.desc, rid:x.rid, flag:!!cls.flag};
     const isInflow = INFLOW_TYPES.has(x.type);
+    const bank = asset.code==='1113' ? bankTag(x.acc) : null;
     const vt = isInflow ? '收入傳票' : '支出傳票';
     const v = getV(mKey, vt); v.n++;
     if (isInflow) {
-      addLine(v, asset.code, asset.name, asset.group, null, 'debit', twdAmt, item, asset.uncertain);
+      addLine(v, asset.code, asset.name, asset.group, bank, 'debit', twdAmt, item, asset.uncertain);
       addLine(v, cls.code, cls.name, asset.group, cls.sub, 'credit', twdAmt, item, cls.uncertain);
     } else {
       addLine(v, cls.code, cls.name, asset.group, cls.sub, 'debit', twdAmt, item, cls.uncertain);
-      addLine(v, asset.code, asset.name, asset.group, null, 'credit', twdAmt, item, asset.uncertain);
+      addLine(v, asset.code, asset.name, asset.group, bank, 'credit', twdAmt, item, asset.uncertain);
     }
+  }
+
+  // 彰銀匯星展：列在該月支出傳票
+  for (const {in:a, out:b} of pairs) {
+    const v = getV(`${b.date.getFullYear()}-${pad2(b.date.getMonth()+1)}`, '支出傳票'); v.n++;
+    const item = o => ({date:o.date, type:o.type, acc:o.acc, mc:o.mc, sc:o.sc, origCur:'TWD', origAmt:a.amt, amt:a.amt, rate:1, desc:o.desc, rid:o.rid, flag:false});
+    addLine(v, '1113', '銀行存款', 'combined', '星展｜彰銀匯入', 'debit', a.amt, item(a));
+    addLine(v, '1113', '銀行存款', 'combined', '彰銀｜匯到星展', 'credit', a.amt, item(b));
   }
 
   // 外幣兌換／調帳作業 併入該月支出傳票
@@ -594,7 +604,7 @@ function renderCoa() {
     ['—','未列入(供應商美金預付餘額)','ARINNA/SEHAN/Style Korean/TOPKOREA/the plus+ 餘額','依指示排除，不入帳'],
     ['—','未列入(平台收支紀錄)','SHOPLINE Payment收支紀錄','依指示排除，不入帳'],
     ['2112','GTPP 信用卡','GTPP 帳戶刷卡；台幣扣卡費時沖銷','✅'],
-    ['1113','銀行存款','飛比特星展帳戶（彰銀匯星展兩邊抵掉）','✅'],
+    ['1113','銀行存款','飛比特星展帳戶（摘要分彰銀／星展）','✅'],
   ];
   tbody.innerHTML = rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
 }
@@ -610,7 +620,7 @@ function renderRulesExplain() {
     <p><b>6136軟體</b>：同月同帳戶的軟體訂閱合併成一條，摘要用「、」列出軟體名稱；SHOPLINE 例外，改記6134其他營業費用（摘要「官網續約」）。</p>
     <p><b>6134其他營業費用</b>：涵蓋退貨運費（關鍵字比對「退貨」）、政府規費、印刷、營業稅、美金匯款手續費、辦公雜項等官方科目未細分的項目。</p>
     <p><b>2393業主(股東)往來</b>：薪資子分類為「Ricky」或其他費用子分類為「週轉金還款」的款項，記在這裡而非費用科目，需人工確認是否要拆分股東還款/分紅獎金。</p>
-    <p><b>排除項目</b>：ARINNA COSMETIC／SEHAN／Style Korean／TOPKOREA／the plus+ 餘額，這些供應商美金預付子帳戶不列入分錄帳，只有實際從彰銀美金匯出的那一筆會記到5121進貨。SHOPLINE Payment收支紀錄帳戶的款項也不入帳。GTPP 刷卡記在 2112；台幣帳戶扣卡費時（至帳戶或子分類寫 GTPP）沖 2112。星展併入 1113，彰銀匯星展不列，只記手續費。</p>
+    <p><b>排除項目</b>：ARINNA COSMETIC／SEHAN／Style Korean／TOPKOREA／the plus+ 餘額，這些供應商美金預付子帳戶不列入分錄帳，只有實際從彰銀美金匯出的那一筆會記到5121進貨。SHOPLINE Payment收支紀錄帳戶的款項也不入帳。GTPP 刷卡記在 2112；台幣帳戶扣卡費時（至帳戶或子分類寫 GTPP）沖 2112。星展與彰銀同為 1113，用摘要分銀行；彰銀匯星展記「借星展／貸彰銀」，手續費另記 6134。</p>
   `;
 }
 
