@@ -111,7 +111,7 @@
     <a class="nav-item" href="tools.html"><span class="icon">🔧</span> 使用工具</a>
   </div>
 
-  <div class="sidebar-footer">v2.4 · Feebit © 2026</div>
+  <div class="sidebar-footer">v2.5 · Feebit © 2026</div>
 </div>
 
 <!-- ── SIDEBAR OVERLAY ── -->
@@ -124,7 +124,7 @@
       <button class="btn-hamburger" onclick="openSidebar()">☰</button>
       <span class="topbar-title">分錄帳轉換</span>
       <span class="topbar-badge">財務工具</span>
-      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.4</span>
+      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.5</span>
     </div>
     <button class="btn-share" onclick="copyShare(this)" title="複製分享連結">🔗 分享</button>
   </div>
@@ -811,8 +811,9 @@ function renderDraft() {
   document.getElementById('rg-vouchers').innerHTML = DRAFT.map((v,i)=>`
     <h3 style="font-size:14px;margin:14px 0 6px">${esc(v.type)} ${esc(v.no)}</h3>
     <div class="table-wrapper"><table>
-      <thead><tr><th>科目編號</th><th>科目</th><th>摘要</th><th>借方</th><th>貸方</th><th></th></tr></thead>
+      <thead><tr><th>合併</th><th>科目編號</th><th>科目</th><th>摘要</th><th>借方</th><th>貸方</th><th></th></tr></thead>
       <tbody>${v.lines.map((l,j)=>`<tr style="${l.flag?'background:#FFE599':''}">
+        <td style="text-align:center"><input type="checkbox" class="rg-pick" data-v="${i}" data-l="${j}"></td>
         <td><input value="${esc(l.code)}" onchange="editLine(${i},${j},'code',this.value)" style="width:64px"></td>
         <td>${esc(l.name)}</td>
         <td><input value="${esc(l.memo)}" onchange="editLine(${i},${j},'memo',this.value)" style="width:100%;min-width:260px"></td>
@@ -821,7 +822,11 @@ function renderDraft() {
         <td><button class="btn btn-outline" title="複製一列（拆分用）" onclick="splitLine(${i},${j})">＋</button></td>
       </tr>`).join('')}</tbody>
     </table></div>
-    <div id="rg-total-${i}" style="font-size:13px;margin-top:4px">${totalsText(v)}</div>`).join('');
+    <div style="display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap">
+      <button class="btn btn-outline" onclick="mergeLines(${i})">⧉ 合併勾選列</button>
+      <span id="rg-total-${i}" style="font-size:13px">${totalsText(v)}</span>
+      <span id="rg-merge-msg-${i}" style="font-size:13px;color:#c00"></span>
+    </div>`).join('');
 }
 function editLine(i,j,field,value) {
   const l = DRAFT[i].lines[j];
@@ -831,6 +836,23 @@ function editLine(i,j,field,value) {
     if (field==='code') { l.name = '（匯入後由 Ragic 帶出）'; renderDraft(); return; }
   }
   document.getElementById('rg-total-'+i).textContent = totalsText(DRAFT[i]);
+}
+// 同傳票、同科目、同借貸方才能合併；摘要用頓號串起，金額加總
+function mergeLines(i) {
+  const picked = [...document.querySelectorAll(`.rg-pick[data-v="${i}"]:checked`)].map(c=>Number(c.dataset.l));
+  const msg = document.getElementById('rg-merge-msg-'+i);
+  if (picked.length < 2) { msg.textContent = '請至少勾兩列'; return; }
+  const lines = DRAFT[i].lines, sel = picked.map(j=>lines[j]);
+  if (new Set(sel.map(l=>l.code)).size > 1) { msg.textContent = '科目編號不同，不能合併'; return; }
+  if (sel.some(l=>num(l.debit)) && sel.some(l=>num(l.credit))) { msg.textContent = '借方和貸方不能合併在一起'; return; }
+  const merged = { ...sel[0],
+    memo: [...new Set(sel.flatMap(l=>String(l.memo).split('、')).map(s=>s.trim()).filter(Boolean))].join('、'),
+    debit: sel.reduce((s,l)=>s+num(l.debit),0),
+    credit: sel.reduce((s,l)=>s+num(l.credit),0),
+    flag: sel.some(l=>l.flag) };
+  lines[picked[0]] = merged;
+  DRAFT[i].lines = lines.filter((_,j)=>!picked.slice(1).includes(j));
+  renderDraft();
 }
 function splitLine(i,j) {
   const l = DRAFT[i].lines[j];
