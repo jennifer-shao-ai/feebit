@@ -111,7 +111,7 @@
     <a class="nav-item" href="tools.html"><span class="icon">🔧</span> 使用工具</a>
   </div>
 
-  <div class="sidebar-footer">v1.0 · Feebit © 2026</div>
+  <div class="sidebar-footer">v2.0 · Feebit © 2026</div>
 </div>
 
 <!-- ── SIDEBAR OVERLAY ── -->
@@ -124,7 +124,7 @@
       <button class="btn-hamburger" onclick="openSidebar()">☰</button>
       <span class="topbar-title">分錄帳轉換</span>
       <span class="topbar-badge">財務工具</span>
-      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v1.0</span>
+      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.0</span>
     </div>
     <button class="btn-share" onclick="copyShare(this)" title="複製分享連結">🔗 分享</button>
   </div>
@@ -132,6 +132,16 @@
   <div class="page">
 
     <div id="upload-section">
+      <div class="card" style="margin-bottom:16px">
+        <h2 style="margin-bottom:8px">從 Ragic 抓資料</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px">
+          <label>月份 <input type="month" id="rg-month"></label>
+          <input type="password" id="rg-key" placeholder="Ragic API 金鑰" autocomplete="off" style="min-width:260px;padding:6px 10px">
+          <label><input type="checkbox" id="rg-remember" checked> 記住在這台電腦</label>
+          <button class="btn btn-success" id="rg-load" onclick="ragicLoad()">抓資料並產生傳票</button>
+        </div>
+        <div id="rg-status" style="font-size:13px;margin-top:8px"></div>
+      </div>
       <div id="dropzone" onclick="document.getElementById('fileInput').click()"
            ondragover="event.preventDefault();this.classList.add('dragover')"
            ondragleave="this.classList.remove('dragover')"
@@ -148,6 +158,19 @@
       <div id="alert-info" class="alert alert-warning">
         <span>ℹ️</span>
         <span id="info-text"></span>
+      </div>
+
+      <div class="card" id="rg-preview" style="display:none;margin-bottom:16px">
+        <div class="card-header">
+          <h2>匯入前預覽（可修改）</h2>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline" onclick="resetUpload()">↩ 重新選月份</button>
+            <button class="btn btn-success" id="rg-import" onclick="ragicImport()">⬆ 匯入 Ragic 分錄帳</button>
+          </div>
+        </div>
+        <p style="font-size:12px;color:var(--gray-600);margin-bottom:8px">黃底列要人工確認。這裡的修改只影響匯入 Ragic，不影響下載的 Excel。金額改成 0 的列不會匯入。</p>
+        <div id="rg-result" style="font-size:13px;margin-bottom:8px"></div>
+        <div id="rg-vouchers"></div>
       </div>
 
       <div class="tabs">
@@ -460,6 +483,7 @@ function handleDrop(e){ e.preventDefault(); e.currentTarget.classList.remove('dr
 function handleFile(file) {
   if (!file) return;
   parseFile(file, rows => {
+    document.getElementById('rg-preview').style.display='none';
     PARSED_ROWS = rows;
     VOUCHERS = buildVouchers(rows);
     renderSummary();
@@ -666,6 +690,202 @@ async function downloadWorkbook() {
   a.download = `分錄帳_${new Date().toISOString().slice(0,10).replace(/-/g,'')}.xlsx`;
   a.click();
 }
+
+// ══════════════════ Ragic 直接讀取／匯入 ══════════════════
+const RG = {
+  base: 'https://ap13.ragic.com/feebit50968407',
+  TX: '/ragicpersonal-finance/20002', TX_DATE: '3005433',
+  JV: '/ragicforms12/20009',
+  F: { date:'3002936', no:'3002938', type:'3002937', sub:'_subtable_3002955', code:'3002942', memo:'3002944', debit:'3002945', credit:'3002946' },
+  KEY: 'feebit_journal_ragic_key',
+};
+let DRAFT = null, rgBusy = false;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => Number(String(v ?? '').replace(/,/g,'')) || 0;
+const ymd = d => `${d.getFullYear()}/${pad2(d.getMonth()+1)}/${pad2(d.getDate())}`;
+
+async function rgFetch(path, opts = {}) {
+  const key = document.getElementById('rg-key').value.trim().replace(/^Basic\s+/i,'');
+  if (!key) throw new Error('請先貼上 Ragic API 金鑰');
+  const r = await fetch(RG.base + path, { ...opts, headers: { Authorization: 'Basic ' + key, ...(opts.headers||{}) } });
+  const t = await r.text();
+  let j; try { j = JSON.parse(t); } catch(e) { throw new Error(`Ragic 回應不是 JSON（HTTP ${r.status}）：${t.slice(0,120)}`); }
+  if (j.status === 'ERROR' || j.status === 'INVALID') throw new Error('Ragic 回報錯誤：' + String(j.msg || JSON.stringify(j)).slice(0,200));
+  return j;
+}
+
+// Ragic 紀錄 → 工具內部格式。支出有手續費時併回金額（Ragic 把轉帳支出存成淨額＋手續費）
+function ragicToRows(records) {
+  return records.map((r,i)=>{
+    const [y,m,d] = String(r['交易日期']).split('/').map(Number);
+    const type = r['交易類別'];
+    const fee = INFLOW_TYPES.has(type) ? 0 : num(r['手續費']);
+    return { rid:i+1, date:new Date(y,m-1,d), type, acc:r['自帳戶'], cur:r['帳戶幣別'],
+      amt: Math.round((num(r['原幣金額'])+fee)*10000)/10000, mc:r['主分類'], sc:r['子分類']||'', desc:String(r['描述']||'').replace(/<br\s*\/?>/gi,' '), used:false };
+  }).filter(r=>!isNaN(r.date)).sort((a,b)=>a.date-b.date || a.rid-b.rid);
+}
+
+// 產生指定月份的傳票；allRows 含前幾個月，用來找美金結匯匯率
+function buildMonth(allRows, month) {
+  const all = buildVouchers(allRows);
+  return new Map([...all].filter(([k])=>k.startsWith(month+'|')));
+}
+
+function makeDraft(vouchers) {
+  return [...vouchers.keys()].sort((a,b)=>(a.includes('收入')?0:1)-(b.includes('收入')?0:1)).map(key=>{
+    const [m, vt] = key.split('|');
+    const [y,mo] = m.split('-').map(Number);
+    const vdate = new Date(y, mo, 0);
+    const sortFn = vt==='收入傳票' ? sortKeyIn : sortKeyOut;
+    const lines = [...vouchers.get(key).lines.values()].sort((a,b)=>cmpArr(sortFn(a), sortFn(b))).map(L=>({
+      code: L.code, name: L.name, memo: lineMemo(L, vdate),
+      debit: L.side==='debit' ? Math.round(L.total) : 0,
+      credit: L.side==='credit' ? Math.round(L.total) : 0,
+      flag: !!L.uncertain || L.items.some(it=>it.flag),
+    }));
+    return { type: vt, date: ymd(vdate), no: `${y}${pad2(mo)}${pad2(vdate.getDate())}${vt==='收入傳票'?'01':'02'}`, lines, imported:false };
+  });
+}
+
+async function ragicLoad() {
+  if (rgBusy) return;
+  const month = document.getElementById('rg-month').value;
+  const st = document.getElementById('rg-status');
+  if (!month) { st.textContent = '請先選月份'; return; }
+  rgBusy = true; document.getElementById('rg-load').disabled = true;
+  try {
+    const key = document.getElementById('rg-key').value.trim();
+    try { document.getElementById('rg-remember').checked ? localStorage.setItem(RG.KEY,key) : localStorage.removeItem(RG.KEY); } catch(e) {}
+    const [y,m] = month.split('-').map(Number);
+    st.textContent = '⏳ 讀取交易明細…';
+    const where = [`${RG.TX_DATE},gte,${ymd(new Date(y, m-13, 1))}`, `${RG.TX_DATE},lte,${ymd(new Date(y, m, 0))}`]
+      .map(w=>'&where='+encodeURIComponent(w)).join('');
+    const records = [];
+    for (let offset=0; ; offset+=1000) {
+      const page = Object.values(await rgFetch(`${RG.TX}?api&v=3&subtables=0&limit=${offset},1000${where}`));
+      records.push(...page);
+      if (page.length < 1000) break;
+    }
+    const rows = ragicToRows(records);
+    const inMonth = rows.filter(r=>r.date.getFullYear()===y && r.date.getMonth()===m-1);
+    if (!inMonth.length) { st.textContent = `${month} 在 Ragic 沒有任何交易明細`; return; }
+    VOUCHERS = buildMonth(rows, month);
+    PARSED_ROWS = inMonth;
+    DRAFT = makeDraft(VOUCHERS);
+    st.textContent = '';
+    renderSummary(); renderCoa(); renderRulesExplain(); renderDraft();
+    const noRate = inMonth.some(r=>r.cur!=='TWD') && !rows.some(r=>r.mc==='外幣兌換');
+    document.getElementById('rg-result').innerHTML = noRate ? '<b style="color:#c00">⛔ 這個月有外幣交易，但找不到任何結匯紀錄，匯率會是 1，請勿匯入。</b>' : '';
+    document.getElementById('rg-import').disabled = noRate;
+    document.getElementById('rg-preview').style.display='block';
+    document.getElementById('upload-section').style.display='none';
+    document.getElementById('result-section').style.display='block';
+  } catch(e) {
+    st.textContent = '⛔ ' + e.message;
+  } finally { rgBusy = false; document.getElementById('rg-load').disabled = false; }
+}
+
+function draftTotals(v) {
+  return { d: v.lines.reduce((s,l)=>s+num(l.debit),0), c: v.lines.reduce((s,l)=>s+num(l.credit),0) };
+}
+function totalsText(v) {
+  const t = draftTotals(v);
+  return `借方 ${t.d.toLocaleString()}　貸方 ${t.c.toLocaleString()}　${t.d===t.c?'✅ 平衡':'⚠️ 不平衡'}`;
+}
+function renderDraft() {
+  document.getElementById('rg-vouchers').innerHTML = DRAFT.map((v,i)=>`
+    <h3 style="font-size:14px;margin:14px 0 6px">${esc(v.type)} ${esc(v.no)}</h3>
+    <div class="table-wrapper"><table>
+      <thead><tr><th>科目編號</th><th>科目</th><th>摘要</th><th>借方</th><th>貸方</th><th></th></tr></thead>
+      <tbody>${v.lines.map((l,j)=>`<tr style="${l.flag?'background:#FFE599':''}">
+        <td><input value="${esc(l.code)}" onchange="editLine(${i},${j},'code',this.value)" style="width:64px"></td>
+        <td>${esc(l.name)}</td>
+        <td><input value="${esc(l.memo)}" onchange="editLine(${i},${j},'memo',this.value)" style="width:100%;min-width:260px"></td>
+        <td><input type="number" value="${l.debit||''}" onchange="editLine(${i},${j},'debit',this.value)" style="width:100px"></td>
+        <td><input type="number" value="${l.credit||''}" onchange="editLine(${i},${j},'credit',this.value)" style="width:100px"></td>
+        <td><button class="btn btn-outline" title="複製一列（拆分用）" onclick="splitLine(${i},${j})">＋</button></td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+    <div id="rg-total-${i}" style="font-size:13px;margin-top:4px">${totalsText(v)}</div>`).join('');
+}
+function editLine(i,j,field,value) {
+  const l = DRAFT[i].lines[j];
+  if (field==='debit' || field==='credit') l[field] = num(value);
+  else {
+    l[field] = value.trim();
+    if (field==='code') { l.name = '（匯入後由 Ragic 帶出）'; renderDraft(); return; }
+  }
+  document.getElementById('rg-total-'+i).textContent = totalsText(DRAFT[i]);
+}
+function splitLine(i,j) {
+  const l = DRAFT[i].lines[j];
+  DRAFT[i].lines.splice(j+1, 0, { ...l, memo:'', debit:0, credit:0 });
+  renderDraft();
+}
+
+function draftProblems(v) {
+  const t = draftTotals(v), out = [];
+  const lines = v.lines.filter(l=>num(l.debit)||num(l.credit));
+  if (!lines.length) out.push('沒有任何金額');
+  if (t.d !== t.c) out.push('借貸不平衡');
+  const bad = lines.filter(l=>!/^\d{4}$/.test(l.code) || l.code==='9999' || /^119\d$/.test(l.code));
+  if (bad.length) out.push('科目編號待確認：' + [...new Set(bad.map(l=>l.code))].join('、'));
+  return out;
+}
+
+function voucherPayload(v) {
+  const F = RG.F, sub = {};
+  v.lines.filter(l=>num(l.debit)||num(l.credit)).forEach((l,k)=>{
+    sub['-'+(k+1)] = { [F.code]:l.code, [F.memo]:l.memo, [F.debit]:num(l.debit)||'', [F.credit]:num(l.credit)||'' };
+  });
+  return { [F.date]:v.date, [F.no]:v.no, [F.type]:v.type, [F.sub]:sub };
+}
+
+async function ragicImport() {
+  if (rgBusy || !DRAFT) return;
+  const out = document.getElementById('rg-result');
+  const problems = DRAFT.flatMap(v=>draftProblems(v).map(p=>`${v.type}：${p}`));
+  if (problems.length) { out.innerHTML = '⛔ ' + problems.map(esc).join('<br>⛔ '); return; }
+  rgBusy = true; document.getElementById('rg-import').disabled = true;
+  const log = [];
+  const show = () => out.innerHTML = log.join('<br>');
+  try {
+    log.push('⏳ 檢查 Ragic 是否已有傳票…'); show();
+    const todo = [];
+    for (const v of DRAFT) {
+      const byNo = await rgFetch(`${RG.JV}?api&v=3&subtables=0&where=${encodeURIComponent(RG.F.no+',eq,'+v.no)}`);
+      const byDate = await rgFetch(`${RG.JV}?api&v=3&subtables=0&where=${encodeURIComponent(RG.F.date+',eq,'+v.date)}&where=${encodeURIComponent(RG.F.type+',eq,'+v.type)}`);
+      if (Object.keys(byNo).length || Object.keys(byDate).length) log.push(`⛔ ${esc(v.no)} ${esc(v.type)} 已存在，略過`);
+      else todo.push(v);
+    }
+    show();
+    if (!todo.length) return;
+    if (!confirm('要寫進 Ragic 分錄帳嗎？\n' + todo.map(v=>`${v.type} ${v.no}　${draftTotals(v).d.toLocaleString()}`).join('\n'))) { log.push('已取消，沒有寫入。'); show(); return; }
+    for (const v of todo) {
+      log.push(`⏳ 寫入 ${esc(v.type)} ${esc(v.no)}…`); show();
+      const res = await rgFetch(`${RG.JV}?api&v=3&doFormula=true&doDefaultValue=true&doLinkLoad=true`,
+        { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(voucherPayload(v)) });
+      if (res.status !== 'SUCCESS' || !res.ragicId) throw new Error('寫入結果不明，請先到 Ragic 確認：' + JSON.stringify(res).slice(0,200));
+      // 重讀比對
+      const rec = (await rgFetch(`${RG.JV}/${res.ragicId}?api&v=3`))[res.ragicId] || {};
+      const sub = Object.values(rec[RG.F.sub] || {});
+      const want = v.lines.filter(l=>num(l.debit)||num(l.credit)).length;
+      const ok = num(rec['總借方金額'])===draftTotals(v).d && num(rec['總貸方金額'])===draftTotals(v).c
+        && sub.length===want && sub.every(x=>x['四階科目名稱']);
+      const url = `${RG.base}${RG.JV}/${res.ragicId}`;
+      log.push(`${ok?'✅ 已寫入並核對':'⚠️ 已寫入但核對不符，請打開檢查'}：<a href="${url}" target="_blank" rel="noopener">${esc(v.type)} ${esc(v.no)}</a>`);
+      show();
+    }
+  } catch(e) {
+    log.push('⛔ ' + esc(e.message)); show();
+  } finally { rgBusy = false; document.getElementById('rg-import').disabled = false; }
+}
+
+(function(){
+  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth()-1);
+  document.getElementById('rg-month').value = `${d.getFullYear()}-${pad2(d.getMonth()+1)}`;
+  try { document.getElementById('rg-key').value = localStorage.getItem(RG.KEY) || ''; } catch(e) {}
+})();
 
 // ── sidebar (shared) ──
 function openSidebar(){ document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebar-overlay').classList.add('show'); }
