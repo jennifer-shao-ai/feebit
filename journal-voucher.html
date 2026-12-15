@@ -111,7 +111,7 @@
     <a class="nav-item" href="tools.html"><span class="icon">🔧</span> 使用工具</a>
   </div>
 
-  <div class="sidebar-footer">v2.1 · Feebit © 2026</div>
+  <div class="sidebar-footer">v2.2 · Feebit © 2026</div>
 </div>
 
 <!-- ── SIDEBAR OVERLAY ── -->
@@ -124,7 +124,7 @@
       <button class="btn-hamburger" onclick="openSidebar()">☰</button>
       <span class="topbar-title">分錄帳轉換</span>
       <span class="topbar-badge">財務工具</span>
-      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.1</span>
+      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.2</span>
     </div>
     <button class="btn-share" onclick="copyShare(this)" title="複製分享連結">🔗 分享</button>
   </div>
@@ -340,12 +340,16 @@ function detectTransferPairs(rows) {
 
 function buildFxRateFn(transferPairs) {
   const known = transferPairs.filter(tp=>tp.mc==='外幣兌換' && tp.in.cur!==tp.out.cur)
-    .map(tp=>({date:tp.in.date, rate:tp.out.amt/tp.in.amt}))
+    .map(tp=>{
+      // 銀行寫在描述的「R/E 31.8950000」優先；沒有才用台幣÷美金反推
+      const m = /R\/E\s*([0-9]+(?:\.[0-9]+)?)/.exec(tp.in.desc||'');
+      return {date:tp.in.date, rate: m ? Number(m[1]) : tp.out.amt/tp.in.amt};
+    })
     .sort((a,b)=>a.date-b.date);
   return function(d) {
     if (known.length===0) return 1;
     let rate = known[0].rate;
-    for (const k of known) { if (k.date <= d) rate = k.rate; else break; }
+    for (const k of known) { if (k.date < d) rate = k.rate; else break; }  // 同一天才結匯的不算
     return rate;
   };
 }
@@ -564,7 +568,7 @@ function renderCoa() {
 function renderRulesExplain() {
   document.getElementById('rules-explain').innerHTML = `
     <p><b>資產科目</b>：飛比特彰銀台幣/美金＋零用金可合併成一條科目線；蝦皮桑爹三個子帳戶（玉山5222／永豐7176／玉山1986）各自獨立成一條，不與彰銀/零用金合併。</p>
-    <p><b>美金匯率</b>：自動抓取當期「外幣兌換」交易配對出的實際結匯匯率，依交易日期採用「當時最近一次已知匯率」計算，換匯日之後才切換新匯率；同一張傳票內若橫跨不同匯率期間，5121進貨會拆成多列分別列示，不會混合平均。</p>
+    <p><b>美金匯率</b>：自動抓取當期「外幣兌換」交易配對出的實際結匯匯率，貨款採用「匯款日之前最近一次結匯」的匯率（銀行描述的 R/E），同一天才結購的不算；結匯那一筆用它自己的匯率；同一張傳票內若橫跨不同匯率期間，5121進貨會拆成多列分別列示，不會混合平均。</p>
     <p><b>5121進貨</b>：拆成「美金貨款」（彰銀美金匯出，摘要含匯率）與「台灣進貨」（其餘台幣採購，含耗材相關的包材類）兩種列，不同幣別/匯率期間分開列。</p>
     <p><b>5158包裝費</b>：只有「其他費用－加工費用」（ESUSE）走這個科目，其餘耗材一律算進5121進貨。</p>
     <p><b>6111薪資支出</b>：摘要自動填「發放月份的前一個月」民國年月（例如7月發的傳票代表6月份薪資，就填 ROC年+06）。</p>
