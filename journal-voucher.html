@@ -111,7 +111,7 @@
     <a class="nav-item" href="tools.html"><span class="icon">🔧</span> 使用工具</a>
   </div>
 
-  <div class="sidebar-footer">v2.3 · Feebit © 2026</div>
+  <div class="sidebar-footer">v2.4 · Feebit © 2026</div>
 </div>
 
 <!-- ── SIDEBAR OVERLAY ── -->
@@ -124,7 +124,7 @@
       <button class="btn-hamburger" onclick="openSidebar()">☰</button>
       <span class="topbar-title">分錄帳轉換</span>
       <span class="topbar-badge">財務工具</span>
-      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.3</span>
+      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.4</span>
     </div>
     <button class="btn-share" onclick="copyShare(this)" title="複製分享連結">🔗 分享</button>
   </div>
@@ -463,8 +463,17 @@ function sortKeyOut(L) {
 }
 function cmpArr(a,b){ for(let i=0;i<a.length;i++){ if(a[i]<b[i])return -1; if(a[i]>b[i])return 1; } return 0; }
 
+// 「其他現金」各列的摘要寫資金來源
+function cashSource(L) {
+  if (!String(L.name).startsWith('其他現金')) return '';
+  const acc = (L.items[0] && L.items[0].acc) || '';
+  return ['桑爹','星展'].find(k=>acc.includes(k)) || acc;
+}
+
 function lineMemo(L, vdate) {
   const sub = L.sub;
+  const src = cashSource(L);
+  if (src) return typeof sub === 'string' && sub.startsWith('__TP__') ? `${src}｜${L.items[0].desc}` : src;
   if (typeof sub === 'string' && sub.startsWith('__USD貨款__')) {
     const usdTotal = L.items.reduce((s,it)=>s+it.origAmt,0);
     const rateVal = parseFloat(sub.replace('__USD貨款__',''));
