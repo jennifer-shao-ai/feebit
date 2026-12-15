@@ -111,7 +111,7 @@
     <a class="nav-item" href="tools.html"><span class="icon">🔧</span> 使用工具</a>
   </div>
 
-  <div class="sidebar-footer">v2.9 · Feebit © 2026</div>
+  <div class="sidebar-footer">v2.10 · Feebit © 2026</div>
 </div>
 
 <!-- ── SIDEBAR OVERLAY ── -->
@@ -124,7 +124,7 @@
       <button class="btn-hamburger" onclick="openSidebar()">☰</button>
       <span class="topbar-title">分錄帳轉換</span>
       <span class="topbar-badge">財務工具</span>
-      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.9</span>
+      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.10</span>
     </div>
     <button class="btn-share" onclick="copyShare(this)" title="複製分享連結">🔗 分享</button>
   </div>
@@ -506,6 +506,8 @@ function cashSource(L) {
 function lineMemo(L, vdate) {
   const sub = L.sub;
   const src = L.code==='2112' && !sub ? 'GTPP' : cashSource(L);
+  // 桑爹的銷貨／利息收入摘要寫「桑爹」，不和飛比特的併在一起
+  if (!sub && (L.code==='4111' || L.code==='7111') && isSangCode(L.grp)) return '桑爹';
   if (src) return typeof sub === 'string' && sub.startsWith('__TP__') ? `${src}｜${L.items[0].desc}` : src;
   if (typeof sub === 'string' && sub.startsWith('__USD貨款__')) {
     const usdTotal = L.items.reduce((s,it)=>s+it.origAmt,0);
