@@ -111,7 +111,7 @@
     <a class="nav-item" href="tools.html"><span class="icon">🔧</span> 使用工具</a>
   </div>
 
-  <div class="sidebar-footer">v2.0 · Feebit © 2026</div>
+  <div class="sidebar-footer">v2.1 · Feebit © 2026</div>
 </div>
 
 <!-- ── SIDEBAR OVERLAY ── -->
@@ -124,7 +124,7 @@
       <button class="btn-hamburger" onclick="openSidebar()">☰</button>
       <span class="topbar-title">分錄帳轉換</span>
       <span class="topbar-badge">財務工具</span>
-      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.0</span>
+      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.1</span>
     </div>
     <button class="btn-share" onclick="copyShare(this)" title="複製分享連結">🔗 分享</button>
   </div>
@@ -233,7 +233,7 @@
 //  規則沿革：2026上半年分錄帳專案（詳見 memory: project_journal_voucher.md）
 // ══════════════════════════════════════════════════════════════
 
-const EXCLUDED_ACCOUNTS = new Set(['ARINNA COSMETIC餘額','SEHAN餘額','Style Korean餘額','TOPKOREA餘額','the plus+餘額']);
+const EXCLUDED_ACCOUNTS = new Set(['ARINNA COSMETIC餘額','SEHAN餘額','Style Korean餘額','TOPKOREA餘額','the plus+餘額','SHOPLINE Payment收支紀錄']);
 
 // 自帳戶 → {code, name, group}　group='combined' 表示可與彰銀/零用金合併成一條；桑爹類要各自獨立(group=自己的code)
 const ASSET_MAP = {
@@ -556,6 +556,7 @@ function renderCoa() {
     ['6136','軟體','軟體/系統工具(SHOPLINE除外，同月合併一列)','✅'],
     ['8211','所得稅費用(或利益)','年度營所稅','✅'],
     ['—','未列入(供應商美金預付餘額)','ARINNA/SEHAN/Style Korean/TOPKOREA/the plus+ 餘額','依指示排除，不入帳'],
+    ['—','未列入(平台收支紀錄)','SHOPLINE Payment收支紀錄','依指示排除，不入帳'],
   ];
   tbody.innerHTML = rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
 }
@@ -571,7 +572,7 @@ function renderRulesExplain() {
     <p><b>6136軟體</b>：同月同帳戶的軟體訂閱合併成一條，摘要用「、」列出軟體名稱；SHOPLINE 例外，改記6134其他營業費用（摘要「官網續約」）。</p>
     <p><b>6134其他營業費用</b>：涵蓋退貨運費（關鍵字比對「退貨」）、政府規費、印刷、營業稅、美金匯款手續費、辦公雜項等官方科目未細分的項目。</p>
     <p><b>2393業主(股東)往來</b>：薪資子分類為「Ricky」或其他費用子分類為「週轉金還款」的款項，記在這裡而非費用科目，需人工確認是否要拆分股東還款/分紅獎金。</p>
-    <p><b>排除項目</b>：ARINNA COSMETIC／SEHAN／Style Korean／TOPKOREA／the plus+ 餘額，這些供應商美金預付子帳戶不列入分錄帳，只有實際從彰銀美金匯出的那一筆會記到5121進貨。</p>
+    <p><b>排除項目</b>：ARINNA COSMETIC／SEHAN／Style Korean／TOPKOREA／the plus+ 餘額，這些供應商美金預付子帳戶不列入分錄帳，只有實際從彰銀美金匯出的那一筆會記到5121進貨。SHOPLINE Payment收支紀錄帳戶的款項也不入帳。</p>
   `;
 }
 
