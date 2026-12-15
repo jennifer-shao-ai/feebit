@@ -111,7 +111,7 @@
     <a class="nav-item" href="tools.html"><span class="icon">🔧</span> 使用工具</a>
   </div>
 
-  <div class="sidebar-footer">v2.5 · Feebit © 2026</div>
+  <div class="sidebar-footer">v2.7 · Feebit © 2026</div>
 </div>
 
 <!-- ── SIDEBAR OVERLAY ── -->
@@ -124,7 +124,7 @@
       <button class="btn-hamburger" onclick="openSidebar()">☰</button>
       <span class="topbar-title">分錄帳轉換</span>
       <span class="topbar-badge">財務工具</span>
-      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.5</span>
+      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.7</span>
     </div>
     <button class="btn-share" onclick="copyShare(this)" title="複製分享連結">🔗 分享</button>
   </div>
@@ -234,6 +234,25 @@
 // ══════════════════════════════════════════════════════════════
 
 const EXCLUDED_ACCOUNTS = new Set(['ARINNA COSMETIC餘額','SEHAN餘額','Style Korean餘額','TOPKOREA餘額','the plus+餘額','SHOPLINE Payment收支紀錄']);
+const isExcluded = acc => EXCLUDED_ACCOUNTS.has(acc);
+// GTPP 信用卡：刷卡記 2112（貸方），台幣帳戶扣卡費時沖 2112。帳戶名稱含結帳日，用開頭比對
+const isGTPP = acc => String(acc||'').startsWith('GTPP');
+const isStar = acc => String(acc||'').includes('星展');
+
+// 彰銀匯到星展是自己帳戶間轉帳（同為 1113）→ 兩邊抵掉，只留手續費；同金額、前後 5 天配對
+function netInternalTransfers(rows) {
+  const drop = new Set(), fees = [];
+  for (const i of rows) {
+    if (!isStar(i.acc) || !INFLOW_TYPES.has(i.type)) continue;
+    const out = rows.filter(o => !drop.has(o) && !INFLOW_TYPES.has(o.type) && String(o.acc).startsWith('飛比特彰銀-台幣')
+        && Math.abs(o.amt - (o.fee||0) - i.amt) < 0.005 && Math.abs(o.date - i.date) <= 5*864e5)
+      .sort((a,b)=>Math.abs(a.date-i.date)-Math.abs(b.date-i.date))[0];
+    if (!out) continue;
+    drop.add(i); drop.add(out);
+    if (out.fee) fees.push({ ...out, amt: out.fee, fee: 0, to:'', mc:'其他費用', sc:'匯款手續費', desc:'匯款手續費', used:false });
+  }
+  return rows.filter(r=>!drop.has(r)).concat(fees);
+}
 
 // 自帳戶 → {code, name, group}　group='combined' 表示可與彰銀/零用金合併成一條；桑爹類要各自獨立(group=自己的code)
 const ASSET_MAP = {
@@ -244,12 +263,12 @@ const ASSET_MAP = {
   '桑爹賣場(永豐7176)':     {code:'1116', name:'其他現金(桑爹永豐7176)', group:'1116'},
   '桑爹賣場(玉山1986)':     {code:'1117', name:'其他現金(桑爹玉山1986)', group:'1117'},
 };
-let nextFallbackCode = 1191;
 function getAsset(acc) {
   if (ASSET_MAP[acc]) return ASSET_MAP[acc];
+  if (isStar(acc)) return {code:'1113', name:'銀行存款', group:'combined'};
+  if (isGTPP(acc)) return {code:'2112', name:'GTPP 信用卡', group:'2112'};
   // 未知帳戶：自動獨立編一個暫時科目，並標記待確認
-  const code = String(nextFallbackCode++);
-  const info = {code, name:`其他現金(${acc})`, group:code, uncertain:true};
+  const info = {code:'9999', name:`其他現金(${acc})`, group:acc, uncertain:true};
   ASSET_MAP[acc] = info;
   return info;
 }
@@ -265,7 +284,10 @@ function prevMonthDate(d){ return new Date(d.getFullYear(), d.getMonth()-1, 1); 
 // 傳回 {code, name, sub, uncertain} 或 null(不入帳)
 function classify(x, vdate) {
   const mc=x.mc, sc=x.sc||'', desc=x.desc||'', acc=x.acc, cur=x.cur, typ=x.type;
-  if (EXCLUDED_ACCOUNTS.has(acc)) return null;
+  if (isExcluded(acc)) return null;
+  // 台幣帳戶扣 GTPP 卡費（至帳戶／子分類寫 GTPP）→ 沖 2112，不再記一次進貨
+  if (!isGTPP(acc) && !INFLOW_TYPES.has(typ) && /GTPP/.test((x.to||'')+sc)) return {code:'2112', name:'GTPP 信用卡', sub:'GTPP 卡費'};
+  if (isGTPP(acc) && INFLOW_TYPES.has(typ)) return null;  // 卡費轉入那一邊不重複記
   if (mc === '賣場/通路銷售') return {code:'4111', name:'銷貨收入', sub:null};
   if (mc === '活息') return {code:'7111', name:'利息收入', sub:null};
   if (mc === '商品貨款') {
@@ -376,7 +398,8 @@ function parseFile(file, cb) {
 // ── 建立傳票 ──
 let VOUCHERS = null; // Map key "YYYY-MM|收入傳票/支出傳票" -> {n, lines:Map}
 
-function buildVouchers(rows) {
+function buildVouchers(allRows) {
+  const rows = netInternalTransfers(allRows);
   const transferPairs = detectTransferPairs(rows);
   const fxRate = buildFxRateFn(transferPairs);
   const vouchers = new Map();
@@ -394,7 +417,7 @@ function buildVouchers(rows) {
   }
 
   for (const x of rows) {
-    if (x.used || EXCLUDED_ACCOUNTS.has(x.acc)) continue;
+    if (x.used || isExcluded(x.acc)) continue;
     const y = x.date.getFullYear(), mo = x.date.getMonth()+1;
     const mKey = `${y}-${pad2(mo)}`;
     const vdate = new Date(y, mo, 0); // 月底
@@ -472,7 +495,7 @@ function cashSource(L) {
 
 function lineMemo(L, vdate) {
   const sub = L.sub;
-  const src = cashSource(L);
+  const src = L.code==='2112' && !sub ? 'GTPP' : cashSource(L);
   if (src) return typeof sub === 'string' && sub.startsWith('__TP__') ? `${src}｜${L.items[0].desc}` : src;
   if (typeof sub === 'string' && sub.startsWith('__USD貨款__')) {
     const usdTotal = L.items.reduce((s,it)=>s+it.origAmt,0);
@@ -570,6 +593,8 @@ function renderCoa() {
     ['8211','所得稅費用(或利益)','年度營所稅','✅'],
     ['—','未列入(供應商美金預付餘額)','ARINNA/SEHAN/Style Korean/TOPKOREA/the plus+ 餘額','依指示排除，不入帳'],
     ['—','未列入(平台收支紀錄)','SHOPLINE Payment收支紀錄','依指示排除，不入帳'],
+    ['2112','GTPP 信用卡','GTPP 帳戶刷卡；台幣扣卡費時沖銷','✅'],
+    ['1113','銀行存款','飛比特星展帳戶（彰銀匯星展兩邊抵掉）','✅'],
   ];
   tbody.innerHTML = rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
 }
@@ -585,7 +610,7 @@ function renderRulesExplain() {
     <p><b>6136軟體</b>：同月同帳戶的軟體訂閱合併成一條，摘要用「、」列出軟體名稱；SHOPLINE 例外，改記6134其他營業費用（摘要「官網續約」）。</p>
     <p><b>6134其他營業費用</b>：涵蓋退貨運費（關鍵字比對「退貨」）、政府規費、印刷、營業稅、美金匯款手續費、辦公雜項等官方科目未細分的項目。</p>
     <p><b>2393業主(股東)往來</b>：薪資子分類為「Ricky」或其他費用子分類為「週轉金還款」的款項，記在這裡而非費用科目，需人工確認是否要拆分股東還款/分紅獎金。</p>
-    <p><b>排除項目</b>：ARINNA COSMETIC／SEHAN／Style Korean／TOPKOREA／the plus+ 餘額，這些供應商美金預付子帳戶不列入分錄帳，只有實際從彰銀美金匯出的那一筆會記到5121進貨。SHOPLINE Payment收支紀錄帳戶的款項也不入帳。</p>
+    <p><b>排除項目</b>：ARINNA COSMETIC／SEHAN／Style Korean／TOPKOREA／the plus+ 餘額，這些供應商美金預付子帳戶不列入分錄帳，只有實際從彰銀美金匯出的那一筆會記到5121進貨。SHOPLINE Payment收支紀錄帳戶的款項也不入帳。GTPP 刷卡記在 2112；台幣帳戶扣卡費時（至帳戶或子分類寫 GTPP）沖 2112。星展併入 1113，彰銀匯星展不列，只記手續費。</p>
   `;
 }
 
@@ -735,7 +760,7 @@ function ragicToRows(records) {
     const type = r['交易類別'];
     const fee = INFLOW_TYPES.has(type) ? 0 : num(r['手續費']);
     return { rid:i+1, date:new Date(y,m-1,d), type, acc:r['自帳戶'], cur:r['帳戶幣別'],
-      amt: Math.round((num(r['原幣金額'])+fee)*10000)/10000, mc:r['主分類'], sc:r['子分類']||'', desc:String(r['描述']||'').replace(/<br\s*\/?>/gi,' '), used:false };
+      amt: Math.round((num(r['原幣金額'])+fee)*10000)/10000, mc:r['主分類'], sc:r['子分類']||'', desc:String(r['描述']||'').replace(/<br\s*\/?>/gi,' '), used:false, fee, to:r['至帳戶']||'' };
   }).filter(r=>!isNaN(r.date)).sort((a,b)=>a.date-b.date || a.rid-b.rid);
 }
 
