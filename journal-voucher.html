@@ -111,7 +111,7 @@
     <a class="nav-item" href="tools.html"><span class="icon">🔧</span> 使用工具</a>
   </div>
 
-  <div class="sidebar-footer">v2.10 · Feebit © 2026</div>
+  <div class="sidebar-footer">v2.11 · Feebit © 2026</div>
 </div>
 
 <!-- ── SIDEBAR OVERLAY ── -->
@@ -124,7 +124,7 @@
       <button class="btn-hamburger" onclick="openSidebar()">☰</button>
       <span class="topbar-title">分錄帳轉換</span>
       <span class="topbar-badge">財務工具</span>
-      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.10</span>
+      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.11</span>
     </div>
     <button class="btn-share" onclick="copyShare(this)" title="複製分享連結">🔗 分享</button>
   </div>
@@ -239,7 +239,7 @@ const isExcluded = acc => EXCLUDED_ACCOUNTS.has(acc);
 const isGTPP = acc => String(acc||'').startsWith('GTPP');
 const isStar = acc => String(acc||'').includes('星展');
 
-// 彰銀匯到星展是自己帳戶間轉帳：傳票記「借 1113 星展／貸 1113 彰銀」，手續費另記；同金額、前後 5 天配對
+// 彰銀匯到星展是自己帳戶間轉帳：收入、支出傳票各記一邊，手續費另記；同金額、前後 5 天配對
 const bankTag = acc => isStar(acc) ? '星展' : String(acc||'').startsWith('飛比特彰銀-台幣') ? '彰銀' : null;
 function netInternalTransfers(rows) {
   const drop = new Set(), fees = [], pairs = [];
@@ -442,12 +442,18 @@ function buildVouchers(allRows) {
     }
   }
 
-  // 彰銀匯星展：列在該月支出傳票
+  // 彰銀匯星展（帳戶轉移）：支出傳票記彰銀轉出、收入傳票記星展轉入，對方科目用 1113「帳戶轉移」互抵
   for (const {in:a, out:b} of pairs) {
-    const v = getV(`${b.date.getFullYear()}-${pad2(b.date.getMonth()+1)}`, '支出傳票'); v.n++;
     const item = o => ({date:o.date, type:o.type, acc:o.acc, mc:o.mc, sc:o.sc, origCur:'TWD', origAmt:a.amt, amt:a.amt, rate:1, desc:o.desc, rid:o.rid, flag:false});
-    addLine(v, '1113', '銀行存款', 'combined', '星展｜彰銀匯入', 'debit', a.amt, item(a));
-    addLine(v, '1113', '銀行存款', 'combined', '彰銀｜匯到星展', 'credit', a.amt, item(b));
+    const put = (d, vt, sub, side, o) => {
+      const v = getV(`${d.getFullYear()}-${pad2(d.getMonth()+1)}`, vt);
+      addLine(v, '1113', '銀行存款', 'combined', sub, side, a.amt, item(o));
+      return v;
+    };
+    put(b.date, '支出傳票', '帳戶轉移', 'debit', b);
+    put(b.date, '支出傳票', '彰銀｜匯到星展', 'credit', b).n++;
+    put(a.date, '收入傳票', '星展｜彰銀匯入', 'debit', a);
+    put(a.date, '收入傳票', '帳戶轉移', 'credit', a).n++;
   }
 
   // 外幣兌換／調帳作業 併入該月支出傳票
@@ -622,7 +628,7 @@ function renderRulesExplain() {
     <p><b>6136軟體</b>：同月同帳戶的軟體訂閱合併成一條，摘要用「、」列出軟體名稱；SHOPLINE 例外，改記6134其他營業費用（摘要「官網續約」）。</p>
     <p><b>6134其他營業費用</b>：涵蓋退貨運費（關鍵字比對「退貨」）、政府規費、印刷、營業稅、美金匯款手續費、辦公雜項等官方科目未細分的項目。</p>
     <p><b>2393業主(股東)往來</b>：薪資子分類為「Ricky」或其他費用子分類為「週轉金還款」的款項，記在這裡而非費用科目，需人工確認是否要拆分股東還款/分紅獎金。</p>
-    <p><b>排除項目</b>：ARINNA COSMETIC／SEHAN／Style Korean／TOPKOREA／the plus+ 餘額，這些供應商美金預付子帳戶不列入分錄帳，只有實際從彰銀美金匯出的那一筆會記到5121進貨。SHOPLINE Payment收支紀錄帳戶的款項也不入帳。GTPP 刷卡記在 2112；台幣帳戶扣卡費時（至帳戶或子分類寫 GTPP）沖 2112。星展與彰銀同為 1113，用摘要分銀行；彰銀匯星展記「借星展／貸彰銀」，手續費另記 6134。</p>
+    <p><b>排除項目</b>：ARINNA COSMETIC／SEHAN／Style Korean／TOPKOREA／the plus+ 餘額，這些供應商美金預付子帳戶不列入分錄帳，只有實際從彰銀美金匯出的那一筆會記到5121進貨。SHOPLINE Payment收支紀錄帳戶的款項也不入帳。GTPP 刷卡記在 2112；台幣帳戶扣卡費時（至帳戶或子分類寫 GTPP）沖 2112。星展與彰銀同為 1113，用摘要分銀行；彰銀匯星展：支出傳票記彰銀轉出、收入傳票記星展轉入（對方為 1113「帳戶轉移」），手續費另記 6134。</p>
   `;
 }
 
