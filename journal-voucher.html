@@ -111,7 +111,7 @@
     <a class="nav-item" href="tools.html"><span class="icon">🔧</span> 使用工具</a>
   </div>
 
-  <div class="sidebar-footer">v2.2 · Feebit © 2026</div>
+  <div class="sidebar-footer">v2.3 · Feebit © 2026</div>
 </div>
 
 <!-- ── SIDEBAR OVERLAY ── -->
@@ -124,7 +124,7 @@
       <button class="btn-hamburger" onclick="openSidebar()">☰</button>
       <span class="topbar-title">分錄帳轉換</span>
       <span class="topbar-badge">財務工具</span>
-      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.2</span>
+      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.3</span>
     </div>
     <button class="btn-share" onclick="copyShare(this)" title="複製分享連結">🔗 分享</button>
   </div>
@@ -168,7 +168,7 @@
             <button class="btn btn-success" id="rg-import" onclick="ragicImport()">⬆ 匯入 Ragic 分錄帳</button>
           </div>
         </div>
-        <p style="font-size:12px;color:var(--gray-600);margin-bottom:8px">黃底列要人工確認。這裡的修改只影響匯入 Ragic，不影響下載的 Excel。金額改成 0 的列不會匯入。</p>
+        <p style="font-size:12px;color:var(--gray-600);margin-bottom:8px">黃底列是提醒，可以直接匯入，之後到 Ragic 改。這裡的修改只影響匯入 Ragic，不影響下載的 Excel。金額改成 0 的列不會匯入。</p>
         <div id="rg-result" style="font-size:13px;margin-bottom:8px"></div>
         <div id="rg-vouchers"></div>
       </div>
@@ -533,7 +533,7 @@ function renderSummary() {
   }
   document.getElementById('voucher-count').textContent = `共 ${keys.length} 張傳票`;
   document.getElementById('info-text').textContent =
-    `已讀取 ${PARSED_ROWS.length} 筆交易明細，產生 ${keys.length} 張傳票。⚠ 標記科目共 ${flagCount} 張傳票，請下載後在 Excel 內確認黃底列。`;
+    `已讀取 ${PARSED_ROWS.length} 筆交易明細，產生 ${keys.length} 張傳票。⚠ 標記科目共 ${flagCount} 張傳票，${document.getElementById('rg-preview').style.display==='none' ? '請下載後在 Excel 內確認黃底列。' : '黃底列可直接匯入，之後到 Ragic 修改，不用下載。'}`;
 }
 
 function renderCoa() {
@@ -778,6 +778,7 @@ async function ragicLoad() {
     PARSED_ROWS = inMonth;
     DRAFT = makeDraft(VOUCHERS);
     st.textContent = '';
+    document.getElementById('rg-preview').style.display='block';
     renderSummary(); renderCoa(); renderRulesExplain(); renderDraft();
     const noRate = inMonth.some(r=>r.cur!=='TWD') && !rows.some(r=>r.mc==='外幣兌換');
     document.getElementById('rg-result').innerHTML = noRate ? '<b style="color:#c00">⛔ 這個月有外幣交易，但找不到任何結匯紀錄，匯率會是 1，請勿匯入。</b>' : '';
@@ -833,9 +834,12 @@ function draftProblems(v) {
   const lines = v.lines.filter(l=>num(l.debit)||num(l.credit));
   if (!lines.length) out.push('沒有任何金額');
   if (t.d !== t.c) out.push('借貸不平衡');
-  const bad = lines.filter(l=>!/^\d{4}$/.test(l.code) || l.code==='9999' || /^119\d$/.test(l.code));
-  if (bad.length) out.push('科目編號待確認：' + [...new Set(bad.map(l=>l.code))].join('、'));
   return out;
+}
+// 科目編號待確認：不擋匯入，確認視窗提醒，匯入後到 Ragic 改
+function draftWarnings(v) {
+  const bad = v.lines.filter(l=>(num(l.debit)||num(l.credit)) && (!/^\d{4}$/.test(l.code) || l.code==='9999' || /^119\d$/.test(l.code)));
+  return bad.length ? [`${v.type} 科目編號待確認：${[...new Set(bad.map(l=>l.code))].join('、')}`] : [];
 }
 
 function voucherPayload(v) {
@@ -865,7 +869,9 @@ async function ragicImport() {
     }
     show();
     if (!todo.length) return;
-    if (!confirm('要寫進 Ragic 分錄帳嗎？\n' + todo.map(v=>`${v.type} ${v.no}　${draftTotals(v).d.toLocaleString()}`).join('\n'))) { log.push('已取消，沒有寫入。'); show(); return; }
+    const warns = todo.flatMap(draftWarnings);
+    if (!confirm('要寫進 Ragic 分錄帳嗎？\n' + todo.map(v=>`${v.type} ${v.no}　${draftTotals(v).d.toLocaleString()}`).join('\n')
+      + (warns.length ? '\n\n⚠ 匯入後請到 Ragic 修改：\n' + warns.join('\n') : ''))) { log.push('已取消，沒有寫入。'); show(); return; }
     for (const v of todo) {
       log.push(`⏳ 寫入 ${esc(v.type)} ${esc(v.no)}…`); show();
       const res = await rgFetch(`${RG.JV}?api&v=3&doFormula=true&doDefaultValue=true&doLinkLoad=true`,
