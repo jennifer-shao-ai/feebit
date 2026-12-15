@@ -111,7 +111,7 @@
     <a class="nav-item" href="tools.html"><span class="icon">🔧</span> 使用工具</a>
   </div>
 
-  <div class="sidebar-footer">v2.8 · Feebit © 2026</div>
+  <div class="sidebar-footer">v2.9 · Feebit © 2026</div>
 </div>
 
 <!-- ── SIDEBAR OVERLAY ── -->
@@ -124,7 +124,7 @@
       <button class="btn-hamburger" onclick="openSidebar()">☰</button>
       <span class="topbar-title">分錄帳轉換</span>
       <span class="topbar-badge">財務工具</span>
-      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.8</span>
+      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v2.9</span>
     </div>
     <button class="btn-share" onclick="copyShare(this)" title="複製分享連結">🔗 分享</button>
   </div>
@@ -168,7 +168,7 @@
             <button class="btn btn-success" id="rg-import" onclick="ragicImport()">⬆ 匯入 Ragic 分錄帳</button>
           </div>
         </div>
-        <p style="font-size:12px;color:var(--gray-600);margin-bottom:8px">黃底列是提醒，可以直接匯入，之後到 Ragic 改。這裡的修改只影響匯入 Ragic，不影響下載的 Excel。金額改成 0 的列不會匯入。</p>
+        <p style="font-size:12px;color:var(--gray-600);margin-bottom:8px">科目、摘要、借貸方相同的列已自動合併。黃底列是提醒，可以直接匯入，之後到 Ragic 改。這裡的修改只影響匯入 Ragic，不影響下載的 Excel。金額改成 0 的列不會匯入。</p>
         <div id="rg-result" style="font-size:13px;margin-bottom:8px"></div>
         <div id="rg-vouchers"></div>
       </div>
@@ -792,8 +792,20 @@ function makeDraft(vouchers) {
       credit: L.side==='credit' ? Math.round(L.total) : 0,
       flag: !!L.uncertain || L.items.some(it=>it.flag),
     }));
-    return { type: vt, date: ymd(vdate), no: `${y}${pad2(mo)}${pad2(vdate.getDate())}${vt==='收入傳票'?'01':'02'}`, lines, imported:false };
+    return { type: vt, date: ymd(vdate), no: `${y}${pad2(mo)}${pad2(vdate.getDate())}${vt==='收入傳票'?'01':'02'}`, lines: mergeSame(lines), imported:false };
   });
+}
+
+// 科目、摘要、借貸方都相同的列，預設併成一列
+function mergeSame(lines) {
+  const map = new Map();
+  for (const l of lines) {
+    const k = [l.code, String(l.memo).trim(), l.debit ? 'D' : 'C'].join('||');
+    const m = map.get(k);
+    if (!m) map.set(k, { ...l });
+    else { m.debit += l.debit; m.credit += l.credit; m.flag = m.flag || l.flag; }
+  }
+  return [...map.values()];
 }
 
 async function ragicLoad() {
