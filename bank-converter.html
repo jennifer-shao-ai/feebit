@@ -109,7 +109,7 @@
     <a class="nav-item" href="tools.html"><span class="icon">🔧</span> 使用工具</a>
   </div>
 
-  <div class="sidebar-footer">v4.0 · Feebit © 2026</div>
+  <div class="sidebar-footer">v4.1 · Feebit © 2026</div>
 </div>
 
 <!-- ── SIDEBAR OVERLAY ── -->
@@ -122,7 +122,7 @@
       <button class="btn-hamburger" onclick="openSidebar()">☰</button>
       <span class="topbar-title">帳務轉換</span>
       <span class="topbar-badge">財務工具</span>
-      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v4.0</span>
+      <span style="font-size:11px;color:var(--gray-400);margin-left:4px">v4.1</span>
     </div>
     <button class="btn-share" onclick="copyShare(this)" title="複製分享連結">🔗 分享</button>
   </div>
@@ -158,6 +158,7 @@
         <div class="tab active" onclick="switchTab('preview')">交易預覽</div>
         <div class="tab" onclick="switchTab('rules')">分類規則</div>
         <div class="tab" onclick="switchTab('accounts')">帳戶設定</div>
+        <div class="tab" onclick="switchTab('log')">匯入紀錄</div>
       </div>
 
       <div id="tab-preview" class="tab-content active">
@@ -186,7 +187,9 @@
         <div class="card">
           <div class="card-header">
             <h2>分類規則 <span id="rules-count" style="color:var(--gray-600);font-weight:400;font-size:13px"></span></h2>
-            <div style="display:flex;gap:8px">
+            <div style="display:flex;gap:8px;align-items:center">
+              <span id="cat-refresh-msg" style="font-size:12px;color:var(--gray-600)"></span>
+              <button class="btn btn-outline" id="cat-refresh-btn" onclick="refreshRagicCategories(true)">🔄 從 Ragic 更新分類</button>
               <button class="btn btn-outline" onclick="exportRules()">匯出 JSON</button>
               <button class="btn btn-outline" onclick="clearRules()">清除全部</button>
             </div>
@@ -201,6 +204,17 @@
             </table>
           </div>
           <p style="font-size:12px;color:var(--gray-600);margin-top:12px">規則儲存在本機瀏覽器，不會消失</p>
+        </div>
+      </div>
+
+      <div id="tab-log" class="tab-content">
+        <div class="card">
+          <div class="card-header">
+            <h2>Ragic 匯入紀錄 <span id="log-count" style="color:var(--gray-600);font-weight:400;font-size:13px"></span></h2>
+            <button class="btn btn-outline" onclick="clearImportLog()">清除紀錄</button>
+          </div>
+          <div id="log-list"></div>
+          <p style="font-size:12px;color:var(--gray-600);margin-top:12px">紀錄存在這台電腦的瀏覽器（只記從這個頁面匯入的批次），換電腦或清瀏覽器資料就看不到；Ragic 裡的明細不受影響。</p>
         </div>
       </div>
 
@@ -931,14 +945,23 @@ async function ragicRunImport() {
       if (d.tx.xfer && d.tx.xfer.arrived) exp[d.tx.xfer.to] += d.tx.xfer.net;
     }
     let allOk = true;
+    const logAccts = [];
     html += `<table style="width:100%;font-size:13px"><thead><tr><th>帳戶</th><th style="text-align:right">匯入前</th><th style="text-align:right">預期</th><th style="text-align:right">Ragic 實際</th><th>結果</th></tr></thead><tbody>`;
     for (const a of Object.keys(exp)) {
       const actual = after[a] ? after[a].bal : NaN;
       const ok = Math.abs(actual - exp[a]) < 0.005;
       if (!ok) allOk = false;
+      const lg = { name: a, n: 0, inc: 0, exp: 0, before: ragicPlan.expect[a].before, expect: exp[a], actual: isNaN(actual) ? null : actual, ok };
+      for (const d of done) {
+        if (d.tx.accountName === a) { lg.n++; if (isIncome(d.tx.type)) lg.inc += d.tx.amount; else lg.exp += d.tx.amount; }
+        if (d.tx.xfer && d.tx.xfer.arrived && d.tx.xfer.to === a) { lg.n++; lg.inc += d.tx.xfer.net; }
+      }
+      logAccts.push(lg);
       html += `<tr><td>${h(a)}</td><td style="text-align:right">${fmtNum(ragicPlan.expect[a].before)}</td><td style="text-align:right">${fmtNum(exp[a])}</td><td style="text-align:right"><b>${fmtNum(actual)}</b></td><td>${ok ? '✅ 相符' : `❌ 差 ${fmtNum(actual - exp[a])}`}</td></tr>`;
     }
     html += '</tbody></table>';
+    if (done.length) saveImportLog({ at: Date.now(), total: done.length, failed: !!fail, accts: logAccts,
+      items: done.map(d => ({ no: d.no, id: d.id, date: toRagicDate(d.tx.date), type: ragicType(d.tx), acct: d.tx.accountName, amt: d.tx.amount, main: d.tx.main, sub: d.tx.sub })) });
     if (!allOk) html = `<div class="alert alert-warning" style="display:block"><b>❌ 餘額對不起來</b>：可能是匯入期間有人在 Ragic 改了這個帳戶，或有交易沒自動確認。請到 Ragic 帳戶列表核對。</div>` + html;
   } catch (e) { html += `<div class="alert alert-warning" style="display:block">⚠️ 匯入後讀取餘額失敗：${h(e.message)}，請到 Ragic 帳戶列表手動核對。</div>`; }
   if (warns.length) html += `<div class="alert alert-warning" style="margin-top:12px;display:block"><b>⚠️ 要到 Ragic 補的地方（${warns.length}）</b><ul style="margin:6px 0 0 18px">${warns.map(w => `<li>${h(w)}</li>`).join('')}</ul></div>`;
@@ -954,6 +977,78 @@ async function ragicRunImport() {
   document.getElementById('ri-check-btn').disabled = false;
   renderPreview();
 }
+
+// ── 匯入紀錄 ─────────────────────────────────────────────────
+const KEY_LOG = 'feebit_bank_import_log';
+function getImportLog() { try { return JSON.parse(localStorage.getItem(KEY_LOG)) || []; } catch (e) { return []; } }
+function saveImportLog(entry) {
+  const log = getImportLog(); log.unshift(entry);
+  try { localStorage.setItem(KEY_LOG, JSON.stringify(log.slice(0, 200))); } catch (e) {}
+}
+function clearImportLog() {
+  if (!confirm('清除這台電腦上的匯入紀錄？（不影響 Ragic 裡的資料）')) return;
+  localStorage.removeItem(KEY_LOG); renderImportLog();
+}
+function renderImportLog() {
+  const log = getImportLog();
+  document.getElementById('log-count').textContent = log.length ? `（${log.length} 批）` : '';
+  if (!log.length) { document.getElementById('log-list').innerHTML = '<p style="color:var(--gray-600)">還沒有匯入紀錄。之後每次「直接匯入 Ragic」完成都會記在這裡。</p>'; return; }
+  const dt = t => { const d = new Date(t); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  document.getElementById('log-list').innerHTML = log.map(e => `
+    <div style="border:1px solid var(--gray-200);border-radius:8px;padding:12px;margin-bottom:12px">
+      <div style="font-weight:600;margin-bottom:8px">${dt(e.at)}　共 ${e.total} 筆${e.failed ? '　<span style="color:var(--danger)">（中途停止）</span>' : ''}</div>
+      <table style="width:100%;font-size:13px"><thead><tr><th>帳戶</th><th>筆數</th><th style="text-align:right">匯入前餘額</th><th style="text-align:right">收入</th><th style="text-align:right">支出</th><th style="text-align:right">匯入後餘額</th><th>核對</th></tr></thead><tbody>
+      ${e.accts.map(a => `<tr><td>${h(a.name)}</td><td>${a.n}</td><td style="text-align:right">${fmtNum(a.before)}</td><td style="text-align:right" class="type-in">${fmtNum(a.inc)}</td><td style="text-align:right" class="type-out">${fmtNum(a.exp)}</td><td style="text-align:right"><b>${a.actual == null ? '—' : fmtNum(a.actual)}</b></td><td>${a.ok ? '✅' : '❌ 預期 ' + fmtNum(a.expect)}</td></tr>`).join('')}
+      </tbody></table>
+      <details style="margin-top:8px"><summary>明細 ${e.items.length} 筆</summary><ul style="margin:6px 0 0 18px">${e.items.map(i => `<li><a href="${RAGIC.base}/${RAGIC.TX}/${i.id}" target="_blank" rel="noopener">${h(i.no)}</a>　${h(i.date)}　${h(i.acct)}　${h(i.type)}　${fmtNum(i.amt)}　${h(i.main)}／${h(i.sub)}</li>`).join('')}</ul></details>
+    </div>`).join('');
+}
+
+// ── 從 Ragic 更新分類 ────────────────────────────────────────
+// 讀 Ragic 交易明細既有的「主分類／子分類」組合，併進下拉選單（只增不減，不動內建分類）
+const KEY_CATS = 'feebit_bank_ragic_cats';
+function mergeCats(extra) {
+  for (const [m, subs] of Object.entries(extra)) {
+    if (!CATEGORY_MAP[m]) CATEGORY_MAP[m] = [];
+    for (const s of subs) if (s && !CATEGORY_MAP[m].includes(s)) CATEGORY_MAP[m].push(s);
+  }
+  rebuildMainSelect();
+}
+function rebuildMainSelect() {
+  const sel = document.getElementById('modal-main');
+  const cur = sel.value;
+  const names = [...new Set([...Array.from(sel.options).map(o => o.value).filter(v => v && v !== '__custom__'), ...Object.keys(CATEGORY_MAP)])];
+  sel.innerHTML = '<option value="">-- 選擇 --</option>' + names.map(n => `<option>${h(n)}</option>`).join('') + '<option value="__custom__">＋ 自訂...</option>';
+  sel.value = cur;
+}
+async function refreshRagicCategories(manual) {
+  const btn = document.getElementById('cat-refresh-btn');
+  const msg = document.getElementById('cat-refresh-msg');
+  let key = ''; try { key = localStorage.getItem(KEY_RAGIC) || ''; } catch (e) {}
+  if (!key) { if (manual) msg.textContent = '⚠️ 要先在「直接匯入 Ragic」貼過一次金鑰並勾選記住，才能讀 Ragic。'; return; }
+  if (manual) { btn.disabled = true; msg.textContent = '⏳ 讀取 Ragic 分類…'; }
+  try {
+    const r = await fetch(`${RAGIC.base}/${RAGIC.TX}?api&v=3&limit=5000&subtables=0`, { headers: { Authorization: 'Basic ' + key.replace(/^Basic\s+/i, '') } });
+    const j = await r.json();
+    if (j && j.status === 'ERROR') throw new Error(j.msg || 'Ragic 回報錯誤');
+    const found = {};
+    for (const rec of Object.values(j)) {
+      if (!rec || typeof rec !== 'object') continue;
+      const m = String(rec['主分類'] || '').trim(), s = String(rec['子分類'] || '').trim();
+      if (!m) continue;
+      (found[m] = found[m] || new Set());
+      if (s) found[m].add(s);
+    }
+    const out = {}; for (const [m, set] of Object.entries(found)) out[m] = [...set];
+    const before = JSON.stringify(CATEGORY_MAP);
+    mergeCats(out);
+    try { localStorage.setItem(KEY_CATS, JSON.stringify(out)); } catch (e) {}
+    const added = JSON.stringify(CATEGORY_MAP) !== before;
+    if (manual) msg.textContent = `✅ 已更新（讀 ${Object.keys(out).length} 個主分類）${added ? '，有新增選項' : '，沒有新的選項'}。`;
+  } catch (e) { if (manual) msg.textContent = '⛔ ' + e.message + (/Failed to fetch/i.test(e.message) ? '（連不到 Ragic：檢查網路或金鑰）' : ''); }
+  finally { if (btn) btn.disabled = false; }
+}
+try { const c = JSON.parse(localStorage.getItem(KEY_CATS)); if (c) mergeCats(c); } catch (e) {}
 
 // ── RULES MGMT ───────────────────────────────────────────────
 function deleteRule(i) {
@@ -971,12 +1066,13 @@ function exportRules() {
 
 // ── TABS ─────────────────────────────────────────────────────
 function switchTab(name) {
-  ['preview','rules','accounts'].forEach((n,i) => {
+  ['preview','rules','accounts','log'].forEach((n,i) => {
     document.querySelectorAll('.tabs .tab')[i].classList.toggle('active', n===name);
     document.getElementById('tab-'+n).classList.toggle('active', n===name);
   });
   if (name==='accounts') renderAccountList();
   if (name==='rules') renderRules();
+  if (name==='log') renderImportLog();
 }
 
 // ── DRAG & DROP ───────────────────────────────────────────────
@@ -1084,6 +1180,7 @@ function confirmSplit() {
 if (!localStorage.getItem(KEY_RULES)) saveRulesStore(DEFAULT_RULES);
 if (!localStorage.getItem(KEY_ACCOUNTS)) saveAccountsStore(DEFAULT_ACCOUNTS);
 showResumeAlert();
+refreshRagicCategories(false);
 </script>
 <script>function copyShare(b){navigator.clipboard.writeText(location.origin+location.pathname+"?share").then(()=>{b.textContent="✅ 已複製";setTimeout(()=>b.innerHTML="🔗 分享",1500)});}</script>
 <script>
