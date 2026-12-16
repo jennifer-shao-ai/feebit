@@ -218,7 +218,7 @@ tr.total-row td:first-child{background:var(--gray-100)!important}
     <a class="nav-item" href="tools.html"><span class="icon">🔧</span> 使用工具</a>
   </div>
 
-  <div class="sidebar-footer">v5.0 · Feebit © 2026</div>
+  <div class="sidebar-footer">v6.0 · Feebit © 2026</div>
 </div>
 <div id="sidebar-overlay" onclick="closeSidebar()"></div>
 
@@ -227,7 +227,7 @@ tr.total-row td:first-child{background:var(--gray-100)!important}
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:10px">
       <button class="btn-hamburger" onclick="toggleSidebar()">☰</button>
-      <span class="topbar-title">帳務分析 <span style="font-size:11px;font-weight:400;color:var(--gray-500);">v5.0</span></span>
+      <span class="topbar-title">帳務分析 <span style="font-size:11px;font-weight:400;color:var(--gray-500);">v6.0</span></span>
     </div>
     <div style="display:flex;align-items:center;gap:8px">
       <button class="btn btn-outline" onclick="openDbModal()" style="font-size:12px;padding:4px 10px">⚙️ 初始化DB</button>
@@ -237,7 +237,7 @@ tr.total-row td:first-child{background:var(--gray-100)!important}
       <button class="btn btn-outline" onclick="openDeleteModal()" style="font-size:12px;padding:4px 10px;color:#e53e3e;border-color:#e53e3e">🗑 刪除月份資料</button>
       <button class="btn btn-primary" onclick="document.getElementById('csv-input').click()" style="font-size:12px;padding:4px 12px">⬆ 上傳CSV</button>
       <input type="file" id="csv-input" accept=".csv" style="display:none">
-      <span class="topbar-badge">v5.0</span>
+      <span class="topbar-badge">v6.0</span>
     </div>
   </div>
 
@@ -458,6 +458,11 @@ tr.total-row td:first-child{background:var(--gray-100)!important}
       <div style="font-size:11px;color:var(--gray-600);margin-bottom:4px">已結案截止日（選填）</div>
       <input type="date" id="ragic-closed-date" style="width:100%;padding:8px 10px;border:1px solid var(--gray-200);border-radius:var(--radius);font-size:13px;box-sizing:border-box">
       <div style="font-size:10px;color:var(--gray-500);margin-top:3px">設定後永久跳過此日期以前的資料，留空則自動增量（最新日期 -7 天）</div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:11px;color:var(--gray-600);margin-bottom:4px">同步截止日（選填）</div>
+      <input type="date" id="ragic-sync-to" style="width:100%;padding:8px 10px;border:1px solid var(--gray-200);border-radius:var(--radius);font-size:13px;box-sizing:border-box">
+      <div style="font-size:10px;color:var(--gray-500);margin-top:3px">設定後只匯入這一天（含）以前的資料，例如填 11/30 就只抓到 11 月底；留空＝抓到最新。要讓 12 月出現，改填 12/31 或清空</div>
     </div>
     <div style="font-size:12px;font-weight:600;color:var(--gray-700);margin-bottom:8px">主帳務（台幣）</div>
     <div style="margin-bottom:10px">
@@ -1453,6 +1458,7 @@ function openRagicModal(){
   document.getElementById('ragic-url-balance').value= cfg.urlBalance  || DEFAULT_BALANCE_URL;
   document.getElementById('ragic-api-key').value    = cfg.rawKey      || '';
   document.getElementById('ragic-closed-date').value= cfg.closedDate  || '';
+  document.getElementById('ragic-sync-to').value    = cfg.syncTo      || '';
   document.getElementById('ragic-url-coupang').value= cfg.urlCoupang  || '';
   document.getElementById('ragic-url-usd').value    = cfg.urlUsd      || '';
   document.getElementById('ragic-url-petty').value  = cfg.urlPetty    || '';
@@ -1464,13 +1470,14 @@ function saveRagicModal(){
   const rawKey     = document.getElementById('ragic-api-key').value.trim();
   const urlBalance = document.getElementById('ragic-url-balance').value.trim();
   const closedDate = document.getElementById('ragic-closed-date').value.trim();
+  const syncTo     = document.getElementById('ragic-sync-to').value.trim();
   const urlCoupang = document.getElementById('ragic-url-coupang').value.trim();
   const urlUsd     = document.getElementById('ragic-url-usd').value.trim();
   const urlPetty   = document.getElementById('ragic-url-petty').value.trim();
   if(!sheetUrl){alert('請填入主帳務表格網址');return;}
   if(!rawKey){alert('請填入 API Key');return;}
   const apiKey=rawKey.startsWith('Basic ')?rawKey:'Basic '+rawKey;
-  saveRagicCfg({sheetUrl,rawKey,apiKey,urlBalance,closedDate,urlCoupang,urlUsd,urlPetty});
+  saveRagicCfg({sheetUrl,rawKey,apiKey,urlBalance,closedDate,syncTo,urlCoupang,urlUsd,urlPetty});
   closeRagicModal();
   alert('✅ 已儲存，可以點「從 Ragic 同步」');
 }
@@ -1496,7 +1503,8 @@ async function syncFromRagic(){
       }
     }catch(_){}
   }
-  const syncLabel=syncFrom?`增量同步（${syncFrom} 起）`:'全量同步';
+  const syncTo = cfg.syncTo || null;
+  const syncLabel=(syncFrom?`增量同步（${syncFrom} 起）`:'全量同步')+(syncTo?`（至 ${syncTo} 止）`:'');
   btn.textContent=`⏳ ${syncLabel}...`;
 
   const baseUrl=cfg.sheetUrl.split('?')[0];
@@ -1519,7 +1527,7 @@ async function syncFromRagic(){
           const type=typeRaw.includes('收入')?'收入':typeRaw.includes('支出')?'支出':typeRaw;
           const txnDate=fmtDate(r['交易日期']);
           const amount=parseFloat(r['原幣金額'])||0;
-          if(txnDate&&amount&&(!syncFrom||txnDate>=syncFrom)) batch.push({
+          if(txnDate&&amount&&(!syncFrom||txnDate>=syncFrom)&&(!syncTo||txnDate<=syncTo)) batch.push({
             txn_date:txnDate, type,
             currency:r['帳戶幣別']||r['幣別']||'TWD',
             amount, main_cat:mainCat, sub_cat:subCat,
