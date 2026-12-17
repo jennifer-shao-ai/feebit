@@ -1,75 +1,75 @@
 {
  "source": "彰化銀行外幣即期匯率牌告",
  "url": "https://ae.chb.com.tw/accessible/faces/login/CERates_View",
- "updated": "2026/12/17 15:05:18",
- "fetchedAt": "2026-12-17T07:05:53.531Z",
+ "updated": "2026/12/17 16:55:18",
+ "fetchedAt": "2026-12-17T14:59:58.712Z",
  "note": "即期買入／賣出；cashBuy／cashSell 是現鈔。韓元彰銀牌告沒有，需手動。",
  "rates": {
   "USD": {
-   "buy": 33.104,
-   "sell": 33.204,
-   "cashBuy": 32.854,
-   "cashSell": 33.424
+   "buy": 33.092,
+   "sell": 33.192,
+   "cashBuy": 32.842,
+   "cashSell": 33.412
   },
   "GBP": {
-   "buy": 42.126,
-   "sell": 42.526
+   "buy": 42.083,
+   "sell": 42.483
   },
   "AUD": {
-   "buy": 21.139,
-   "sell": 21.339
+   "buy": 21.094,
+   "sell": 21.294
   },
   "HKD": {
-   "buy": 4.207,
-   "sell": 4.257,
-   "cashBuy": 4.122,
-   "cashSell": 4.282
+   "buy": 4.205,
+   "sell": 4.255,
+   "cashBuy": 4.12,
+   "cashSell": 4.28
   },
   "SGD": {
-   "buy": 25.32,
-   "sell": 25.52
+   "buy": 25.306,
+   "sell": 25.506
   },
   "CAD": {
-   "buy": 22.822,
-   "sell": 23.022
+   "buy": 22.803,
+   "sell": 23.003
   },
   "CHF": {
-   "buy": 37.839,
-   "sell": 38.099
+   "buy": 37.81,
+   "sell": 38.07
   },
   "ZAR": {
-   "buy": 1.824,
-   "sell": 1.924
+   "buy": 1.82,
+   "sell": 1.92
   },
   "SEK": {
-   "buy": 3.063,
-   "sell": 3.163
+   "buy": 3.066,
+   "sell": 3.166
   },
   "JPY": {
-   "buy": 0.2024,
-   "sell": 0.2064,
-   "cashBuy": 0.1999,
-   "cashSell": 0.2079
+   "buy": 0.2023,
+   "sell": 0.2063,
+   "cashBuy": 0.1998,
+   "cashSell": 0.2078
   },
   "THB": {
-   "buy": 0.957,
-   "sell": 0.997
+   "buy": 0.9558,
+   "sell": 0.9958
   },
   "EUR": {
-   "buy": 35.19,
-   "sell": 35.59,
-   "cashBuy": 34.79,
-   "cashSell": 35.89
+   "buy": 35.188,
+   "sell": 35.588,
+   "cashBuy": 34.788,
+   "cashSell": 35.888
   },
   "NZD": {
-   "buy": 17.515,
-   "sell": 17.715
+   "buy": 17.487,
+   "sell": 17.687
   },
   "CNY": {
-   "buy": 4.9117,
-   "sell": 4.9557,
-   "cashBuy": 4.8337,
-   "cashSell": 5.0337
+   "buy": 4.9103,
+   "sell": 4.9543,
+   "cashBuy": 4.8323,
+   "cashSell": 5.0323
   }
  }
 }
