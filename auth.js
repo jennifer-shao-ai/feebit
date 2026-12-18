@@ -7,6 +7,7 @@
   const VIEWER_ROLE      = 'finance_viewer';
   const VIEWER_ALLOWED   = 'finance-dashboard.html';
   const FULL_VIEWER_ROLE = 'full_viewer';
+  const COURSE_ROLE      = 'course_viewer';
   const ADMIN_ROLE       = 'admin';
   const ADMIN_EMAIL      = 'esuse.adobe@gmail.com';
 
@@ -49,6 +50,7 @@
         </div>
         <div style="margin-bottom:20px;padding:12px 14px;background:#f0fdf4;border-radius:8px;font-size:12px;color:#15803d;line-height:1.6">
           <strong>帳務分析唯讀</strong>：只能查看帳務分析頁面，無法存取其他工具。<br>
+          <strong>課程專區唯讀</strong>：只能看課程學習專區（course-*.html），無法存取其他工具。<br>
           <strong>全站唯讀</strong>：可瀏覽所有工具，但無法編輯／上傳／同步任何資料，也看不到用戶權限管理。<br>
           <strong>管理員</strong>：完整權限。<br>不在列表中的帳號無法使用工具（你的主帳號除外）。
         </div>
@@ -61,6 +63,7 @@
               <option value="finance_viewer">帳務分析唯讀</option>
               <option value="admin">管理員</option>
               <option value="full_viewer">全站唯讀</option>
+              <option value="course_viewer">課程專區唯讀</option>
             </select>
             <button id="_um_add" onclick="_umAdd()" style="padding:8px 16px;background:#2563eb;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">＋ 新增</button>
           </div>
@@ -84,7 +87,7 @@
         <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #f3f4f6;border-radius:8px;margin-bottom:6px">
           <div style="flex:1;min-width:0">
             <div style="font-size:13px;font-weight:600;color:#1f2937;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.email}</div>
-            <div style="font-size:11px;color:#9ca3af;margin-top:1px">${r.note||''}　角色：${r.role === 'admin' ? '管理員' : r.role === 'full_viewer' ? '全站唯讀' : '帳務分析唯讀'}　${r.created_at?.slice(0,10)||''}</div>
+            <div style="font-size:11px;color:#9ca3af;margin-top:1px">${r.note||''}　角色：${r.role === 'admin' ? '管理員' : r.role === 'full_viewer' ? '全站唯讀' : r.role === 'course_viewer' ? '課程專區唯讀' : '帳務分析唯讀'}　${r.created_at?.slice(0,10)||''}</div>
           </div>
           <button onclick="_umDelete('${r.email.replace(/'/g,"\\'")}',this)" style="padding:4px 10px;border:1px solid #fca5a5;border-radius:6px;background:#fff;color:#dc2626;font-size:12px;cursor:pointer;white-space:nowrap">移除</button>
         </div>`).join('');
@@ -163,7 +166,8 @@
       const role            = roleRow?.role || '';
       const isFinanceViewer = role === VIEWER_ROLE;
       const isFullViewer    = role === FULL_VIEWER_ROLE;
-      const isViewer        = isFinanceViewer || isFullViewer;
+      const isCourseViewer  = role === COURSE_ROLE;
+      const isViewer        = isFinanceViewer || isFullViewer || isCourseViewer;
       const isAdmin         = role === ADMIN_ROLE || userEmail === ADMIN_EMAIL;
       if (!isAdmin && !isViewer) {
         await client.auth.signOut();
@@ -175,6 +179,13 @@
       if (isFinanceViewer && !path.includes(VIEWER_ALLOWED)) {
         const base = path.replace(/\/[^/]*$/, '');
         location.href = base + '/' + VIEWER_ALLOWED;
+        return;
+      }
+
+      // 課程專區唯讀：只能進 course-*.html
+      if (isCourseViewer && !/\/course-[^/]*\.html$/.test(path)) {
+        const base = path.replace(/\/[^/]*$/, '');
+        location.href = base + '/course-learning.html';
         return;
       }
 
