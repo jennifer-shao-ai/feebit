@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<script src="auth.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>課程學習專區 — 飛比特</title>
+<link rel="icon" href="favicon.svg">
+<style>
+:root{--bg:#faf6ee;--surface:#fff;--ink:#2b2622;--muted:#6f655b;--line:#e4dccd}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1916;--surface:#26221e;--ink:#f1ebe0;--muted:#b3a99c;--line:#3a342d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+a.back{color:var(--muted);font-size:14px;text-decoration:none}
+h1{font-size:28px;margin:8px 0 4px}p.sub{color:var(--muted);margin:0 0 24px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.c{display:block;background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:16px 18px;color:inherit;text-decoration:none}
+a.c:hover{border-color:var(--k)}.c b{font-size:18px}.c span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.c.soon{opacity:.55}
+.note{margin-top:28px;font-size:14px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px 16px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="index.html">← 回儀表板首頁</a>
+<h1>🎓 課程學習專區</h1>
+<p class="sub">雷蒙「超級 AI 個體」課程的重點筆記。每章有重點、對照飛比特現況、要安裝的東西與原文連結。</p>
+<div class="g">
+<a class="c" style="--k:#d9663b" href="course-ch1.html"><b>第一章　認識 Agent</b><span>1-1～1-5 ＋ 安裝清單</span></a>
+<a class="c" style="--k:#2f8f83" href="course-ch2.html"><b>第二章　讓 AI 學會你</b><span>2-1～2-5 ＋ 安裝清單</span></a>
+<div class="c soon" style="--k:#999"><b>第三章</b><span>整理中</span></div>
+<div class="c soon" style="--k:#999"><b>第四章</b><span>整理中</span></div>
+<div class="c soon" style="--k:#999"><b>第五章</b><span>整理中</span></div>
+<div class="c soon" style="--k:#999"><b>第六章</b><span>整理中</span></div>
+</div>
+<div class="note">原文連結是課程的私人 GitHub，需用有權限的帳號登入才打得開。每頁的「補充連結」只存在這台電腦的瀏覽器。</div>
+</main>
+</body>
+</html>
