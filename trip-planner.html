@@ -335,7 +335,7 @@ h1,h2,h3,h4{margin:0}
         </div>
         <p class="help" style="margin-top:10px">換手機/瀏覽器看不到資料？點「🔗 同步與分享」拿這趟旅程的代碼或連結，在其他裝置輸入／打開就會加入即時同步——你自己的裝置、或同行朋友都用同一組，沒有誰上傳誰下載、不會互相覆蓋。<br>
         照片會自動上傳雲端相簿（Firebase Storage），不會佔滿本機/資料庫空間；若 Storage 還沒在 Firebase 後台啟用，照片會先退回存本機，之後啟用了新上傳的就會自動走雲端。<br>加到主畫面：iPhone Safari 分享鍵→「加入主畫面」；Android Chrome 選單→「安裝應用程式」。</p>
-        <p class="help" style="margin-top:14px;text-align:center;color:var(--ink3)">旅程手冊 v2.20</p>
+        <p class="help" style="margin-top:14px;text-align:center;color:var(--ink3)">旅程手冊 v2.21</p>
       </div>
     </div>
   </section>
@@ -355,7 +355,7 @@ h1,h2,h3,h4{margin:0}
 
 <script>
 /* ============================================================
-   旅程手冊 · trip-planner.html  v2.20
+   旅程手冊 · trip-planner.html  v2.21
    單檔 PWA。資料存 localStorage；每個旅程一律有 room，開 App 即
    自動雲端同步（Firebase Realtime DB）。跨裝置用「雲端同步碼」。
    圖片走 Firebase Storage（trips/<room>/<uid>.jpg），資料庫只存網址；
@@ -666,6 +666,7 @@ h1,h2,h3,h4{margin:0}
         才顯示提醒、落在較遠月份不顯示、無法解析回傳 null（共 9 項）＋重跑
         排序邏輯（10月中注意排序位置不變）＋mergeTrip() 關鍵資料安全回歸
         測試全過，語法檢查通過。
+   v2.21：分帳「每人結算」與「誰欠誰」在多幣別時，加顯示原始幣別明細（如 ¥10,000 ＋ NT$1,000），台幣金額與算法不變。
    v2.20：Jennifer 回報「把沒確切日期或有其他備註的放進去，也沒有看到倒數
         天數」。根因：v2.19 雖然把兩種格式都解析出來了，但顯示邏輯還是有
         一道「太遠就整個不顯示」的門檻（精確日期限14天內、模糊月份限本月/
@@ -1671,6 +1672,34 @@ function renderMoney(){
   });
   const bal={}; Object.keys(paid).forEach(m=>bal[m]=Math.round(paid[m]-owe[m]));
 
+  // 原始幣別明細（只供顯示，不影響上面以結算單位算出的金額）：每人各幣別先付/分攤、兩人之間各幣別淨額
+  const mixed=curSet.length>1;
+  const paidCur={},oweCur={},pairCur={};
+  const addC=(o,k,c,v)=>{ (o[k]=o[k]||{}); o[k][c]=(o[k][c]||0)+v; };
+  if(mixed) exp.forEach(e=>{
+    const c=e.cur||'JPY', amtRaw=Number(e.amount)||0, payer=e.paidBy;
+    addC(paidCur,payer,c,amtRaw);
+    const parts=(e.splitWith&&e.splitWith.length)?e.splitWith:mem;
+    const shares=(e.splitMode==='custom'&&e.customSplits)
+      ? Object.entries(e.customSplits).map(([m,v])=>[m,Number(v)||0])
+      : parts.map(m=>[m,amtRaw/parts.length]);
+    shares.forEach(([m,v])=>{
+      addC(oweCur,m,c,v);
+      if(m!==payer){ pairCur[m]=pairCur[m]||{}; addC(pairCur[m],payer,c,v); }
+    });
+  });
+  const fmtCurMap=(o,sign)=>{
+    const parts=Object.entries(o||{}).filter(([,v])=>Math.round(v)!==0)
+      .map(([c,v])=>`${sign&&v>0?'+':''}${v<0?'-':''}${sym(c)}${Math.abs(Math.round(v)).toLocaleString()}`);
+    return parts.length?parts.join(' ＋ ').replace(/ ＋ -/g,' － '):'0';
+  };
+  // 兩人之間（from 欠 to）各幣別淨額：from 欠 to 的 − to 欠 from 的
+  const pairNetCur=(from,to)=>{
+    const r={}; const a=(pairCur[from]&&pairCur[from][to])||{}, b=(pairCur[to]&&pairCur[to][from])||{};
+    new Set([...Object.keys(a),...Object.keys(b)]).forEach(c=>r[c]=(a[c]||0)-(b[c]||0));
+    return r;
+  };
+
   document.getElementById('moneyHead').innerHTML+=`<div class="card card-pad">
     <div style="font-size:12px;color:#94a3b8;font-weight:700;margin-bottom:8px">每人結算（${uniSym}）</div>
     ${Object.keys(bal).map(m=>{
@@ -1678,7 +1707,7 @@ function renderMoney(){
       const tag=b>0?'該收回':b<0?'要付出':'剛好結清';
       return `<div style="display:flex;align-items:baseline;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)">
         <span style="font-weight:800;flex:0 0 68px">${esc(m)}</span>
-        <span style="font-size:12px;color:var(--ink3);flex:1">先付 ${fmtUni(paid[m]||0)} ・ 該分攤 ${fmtUni(owe[m]||0)}</span>
+        <span style="font-size:12px;color:var(--ink3);flex:1">先付 ${fmtUni(paid[m]||0)} ・ 該分攤 ${fmtUni(owe[m]||0)}${mixed?`<br><span style="font-size:11px;color:#94a3b8">原幣：先付 ${esc(fmtCurMap(paidCur[m]))} ・ 該分攤 ${esc(fmtCurMap(oweCur[m]))}</span>`:''}</span>
         <span style="font-weight:900" class="${cls==='pos'?'':'neg'}"><span style="color:${b>0?'#16a34a':b<0?'#dc2626':'#94a3b8'}">${b>0?'+':''}${fmtUni(b)}</span></span>
       </div>
       <div style="text-align:right;font-size:11px;color:var(--ink3);margin:-2px 0 4px">${tag}${showTwd&&b!==0?'　≈ '+fmtT(Math.abs(b)*rate(uni)):''}</div>`;
@@ -1692,7 +1721,7 @@ function renderMoney(){
     ${tx.length?tx.map(x=>{
       const paidOff=(t.paidOff||[]).some(p=>p.from===x.from&&p.to===x.to);
       return `<div class="settle-tx ${paidOff?'paid':''}">
-        <span class="flow">${esc(x.from)} → ${esc(x.to)}</span>
+        <span class="flow">${esc(x.from)} → ${esc(x.to)}${mixed?`<small style="display:block;font-size:11px;font-weight:500;color:#94a3b8">原幣：${esc(fmtCurMap(pairNetCur(x.from,x.to)))}</small>`:''}</span>
         <span class="amt">${fmtUni(x.amt)}${showTwd?`<small>≈ ${fmtT(x.amt*rate(uni))}</small>`:''}</span>
         <button class="mk" onclick="togglePaid('${esc(x.from)}','${esc(x.to)}',${x.amt})">${paidOff?'✓ 已還':'標記已還'}</button>
       </div>`;
