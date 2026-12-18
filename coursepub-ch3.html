@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<script src="auth.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Agent 課程筆記 Ch3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* 版面：頂部分頁 + 單欄卡片；每個單元一個主色，內容短句、色塊、表格，減少大段文字 */
+:root{
+  --bg:#f4f1ea; --surface:#ffffff; --ink:#1d2b2a; --muted:#5f6b69; --line:#ded9cc;
+  --c0:#1f5f5b; --c1:#1f7a70; --c2:#b9770e; --c3:#6b4fb3; --c4:#d1503c; --c5:#2b6cb0;
+  --t0:#e3efed; --t1:#dff1ee; --t2:#faecd2; --t3:#ebe5f7; --t4:#fbe3de; --t5:#dfeaf7;
+  --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --font-head:"Noto Serif TC","Songti TC",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121918; --surface:#1b2523; --ink:#e8efed; --muted:#9fb0ad; --line:#2f3d3a;
+    --c0:#6fc2bb; --c1:#6fcfc3; --c2:#e8b45c; --c3:#b9a4f0; --c4:#f2907f; --c5:#8fbcf0;
+    --t0:#1f3532; --t1:#1d3834; --t2:#3a2e17; --t3:#2a2442; --t4:#3d2420; --t5:#1f3047;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121918; --surface:#1b2523; --ink:#e8efed; --muted:#9fb0ad; --line:#2f3d3a;
+  --c0:#6fc2bb; --c1:#6fcfc3; --c2:#e8b45c; --c3:#b9a4f0; --c4:#f2907f; --c5:#8fbcf0;
+  --t0:#1f3532; --t1:#1d3834; --t2:#3a2e17; --t3:#2a2442; --t4:#3d2420; --t5:#1f3047;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--font-head);line-height:1.35;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:inherit}
+
+/* 頂部 */
+header.top{padding:34px 0 18px}
+.kicker{font-size:13px;letter-spacing:.08em;color:var(--muted);font-weight:500}
+header.top h1{font-size:clamp(28px,5vw,40px);font-weight:900;margin-top:6px}
+header.top p.sub{color:var(--muted);margin-top:8px;font-size:15px}
+
+/* 分頁 */
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+nav.tabs .row{display:flex;gap:8px;overflow-x:auto;padding:2px 20px;max-width:920px;margin:0 auto;scrollbar-width:none}
+nav.tabs .row::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:700;padding:7px 15px;border-radius:999px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.tab:hover{border-color:var(--tc)}
+.tab[aria-current="page"]{background:var(--tc);border-color:var(--tc);color:#fff}
+:root[data-theme="dark"] .tab[aria-current="page"],
+:root:not([data-theme="light"]) .tab[aria-current="page"]{color:#10201e}
+.tab:focus-visible{outline:3px solid var(--tc);outline-offset:2px}
+
+/* 面板 */
+main{padding:26px 0 70px}
+.js .panel{display:none}
+.js .panel.on{display:block}
+.panel{--pc:var(--c0);--pt:var(--t0)}
+.hero{background:var(--pt);border-left:8px solid var(--pc);border-radius:14px;padding:22px 24px;margin-bottom:22px}
+.hero .no{font-size:14px;font-weight:700;color:var(--pc)}
+.hero .src{display:inline-block;margin-left:8px;font-size:13.5px;border:2px solid var(--pc);border-radius:8px;padding:1px 10px;color:var(--pc);text-decoration:none;background:var(--surface)}
+.hero .src:hover{background:var(--pc);color:#fff}
+.hero h2{font-size:clamp(23px,4vw,31px);font-weight:900;margin-top:4px}
+.oneline{margin-top:14px;font-size:19px;font-weight:700;line-height:1.6}
+.oneline::before{content:"一句話";display:inline-block;background:var(--pc);color:#fff;font-family:var(--font-body);font-size:13px;padding:1px 10px;border-radius:6px;margin-right:10px;vertical-align:2px}
+:root[data-theme="dark"] .oneline::before,:root:not([data-theme="light"]) .oneline::before{color:#10201e}
+
+.sec{margin:30px 0 12px;font-size:20px;font-weight:900;display:flex;align-items:center;gap:10px}
+.sec::before{content:"";width:6px;height:22px;border-radius:3px;background:var(--pc)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;min-width:0}
+.card .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--pc);color:#fff;font-size:14px;font-weight:700;margin-bottom:8px}
+:root[data-theme="dark"] .card .n,:root:not([data-theme="light"]) .card .n{color:#10201e}
+.card h3{font-size:17px;font-weight:700;font-family:var(--font-body);margin-bottom:4px}
+.card p,.card li{font-size:15.5px;color:var(--ink)}
+.card p.m{color:var(--muted)}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card li{margin:3px 0}
+.card.full{grid-column:1/-1}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 10px;border-radius:6px;background:var(--pt);color:var(--pc);margin-right:6px}
+
+/* 表格 */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15.5px}
+th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--pt);color:var(--pc);font-weight:700;font-size:14.5px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;white-space:nowrap}
+
+/* 公式與流程 */
+.eq{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:6px 0 4px}
+.eq .b{flex:1 1 150px;background:var(--surface);border:2px solid var(--pc);border-radius:14px;padding:14px;text-align:center}
+.eq .b b{display:block;font-size:19px;color:var(--pc)}
+.eq .b span{font-size:14.5px;color:var(--muted)}
+.eq .op{align-self:center;font-size:26px;font-weight:900;color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;counter-reset:s}
+.flow .s{flex:1 1 170px;background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--pc);border-radius:12px;padding:12px 14px;counter-increment:s}
+.flow .s::before{content:counter(s);display:block;font-weight:900;font-size:22px;color:var(--pc);font-family:var(--font-head)}
+.flow .s b{display:block;font-size:15.5px}
+.flow .s span{font-size:14.5px;color:var(--muted)}
+
+/* 現況對照 */
+.fb{margin-top:30px;background:var(--surface);border:2px dashed var(--pc);border-radius:14px;padding:18px 20px}
+.fb h3{font-size:17px;font-family:var(--font-body);font-weight:900;color:var(--pc);margin-bottom:6px}
+.fb ul{margin:0;padding-left:20px}
+.fb li{margin:4px 0;font-size:15.5px}
+.ok::before{content:"已做到　";font-weight:700;color:var(--c1)}
+.todo::before{content:"可檢視　";font-weight:700;color:var(--c2)}
+.fb li{list-style:none;margin-left:-20px}
+
+/* 總覽 */
+.ov{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.ov a.u{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--uc);border-radius:14px;padding:16px 18px}
+.ov a.u:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.ov a.u .no{font-weight:900;font-size:14px;color:var(--uc)}
+.ov a.u b{display:block;font-size:17px;margin:2px 0 4px}
+.ov a.u span{font-size:15px;color:var(--muted)}
+.rules{counter-reset:r;display:grid;gap:10px}
+.rules div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px 12px 56px;position:relative;counter-increment:r;font-size:16px}
+.rules div::before{content:counter(r);position:absolute;left:14px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:var(--c0);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+:root[data-theme="dark"] .rules div::before,:root:not([data-theme="light"]) .rules div::before{color:#10201e}
+.rules b{color:var(--c0)}
+
+/* 要安裝的東西 */
+.get{margin-top:30px;background:var(--pt);border-radius:14px;padding:16px 20px;border:1px solid var(--pc)}
+.get h3{font-size:17px;font-family:var(--font-body);font-weight:900;color:var(--pc);margin-bottom:8px}
+.gl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.gl li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:15.5px}
+.gl a{font-weight:700;color:var(--pc)}
+.gl span{color:var(--muted);font-size:14.5px}
+.kit{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--kc);border-radius:12px;padding:14px 16px;display:grid;gap:6px;min-width:0}
+.kit .h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kit .h b{font-size:16.5px}
+.st{font-size:13px;font-weight:700;padding:1px 10px;border-radius:999px}
+.st.done{background:var(--t1);color:var(--c1)}
+.st.part{background:var(--t2);color:var(--c2)}
+.kit p{font-size:15px;color:var(--muted)}
+.kit code{font-size:13px;background:var(--bg);padding:2px 8px;border-radius:6px;word-break:break-all;color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.acts a,.cp{font:inherit;font-size:14px;font-weight:700;padding:5px 12px;border-radius:8px;border:2px solid var(--kc);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none}
+.acts a:hover,.cp:hover{background:var(--kc);color:#fff}
+.cp:focus-visible,.acts a:focus-visible{outline:3px solid var(--kc);outline-offset:2px}
+.note{font-size:14px;color:var(--muted);margin:6px 0 0}
+/* 補充資料上傳區 */
+.up form.lk{display:grid;grid-template-columns:1fr 1.6fr 1.2fr auto;gap:8px}
+.up form.lk input{font:inherit;font-size:14px;padding:7px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
+@media(max-width:700px){.up form.lk{grid-template-columns:1fr}}
+.drv{margin-top:30px;background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--pc);border-radius:12px;padding:12px 18px;font-size:15px}
+.drv a{color:var(--pc);font-weight:800;word-break:break-all}
+.up{margin-top:34px;background:var(--surface);border:2px dashed var(--line);border-radius:14px;padding:16px 20px}
+.up h3{font-size:17px;font-family:var(--font-body);font-weight:900;color:var(--pc);margin-bottom:2px}
+.up .hint{font-size:14px;color:var(--muted);margin-bottom:10px}
+.up .pick{display:inline-block;font:inherit;font-size:15px;font-weight:700;padding:7px 16px;border-radius:10px;border:2px solid var(--pc);background:var(--surface);color:var(--pc);cursor:pointer}
+.up .pick:hover{background:var(--pc);color:#fff}
+.up input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.up input[type=file]:focus-visible+.pick{outline:3px solid var(--pc);outline-offset:2px}
+.up .msg{font-size:14px;margin-top:8px;color:var(--muted);min-height:1.2em}
+.up .msg.err{color:var(--c4)}
+.up ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.up li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14.5px}
+.up li img{width:44px;height:44px;object-fit:cover;border-radius:6px}
+.up li a{font-weight:700;color:var(--pc);word-break:break-all}
+.up li .sz{color:var(--muted);font-size:13px}
+.up li button{margin-left:auto;font:inherit;font-size:13px;font-weight:700;padding:3px 10px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.up li button:hover,.up li button.sure{border-color:var(--c4);color:var(--c4)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:34px}
+.pager a{flex:1;text-decoration:none;border:2px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--surface);font-weight:700;font-size:15px}
+.pager a:hover{border-color:var(--pc)}
+.pager a.r{text-align:right}
+footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px solid var(--line)}
+@media (max-width:520px){body{font-size:16px}.wrap{padding:0 16px}nav.tabs .row{padding:2px 16px}.hero{padding:18px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ov a.u:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="kicker">雷蒙「超級 AI 個體」課程　第三章　<a href="coursepub-ch2.html" style="color:var(--c0)">← 第二章筆記</a>　<a href="coursepub-ch4.html" style="color:var(--c0)">第四章筆記 →</a>　<a href="coursepub.html" style="color:var(--c0)">課程學習專區</a></div>
+  <h1>讓 AI Agent 成為特定領域的專家</h1>
+  <p class="sub">萃取方法、溝通工作流、復盤工作流、知識變產品　點上方分頁切換單元</p>
+</div></header>
+<nav class="tabs" aria-label="單元分頁"><div class="row">
+  <a class="tab" href="#overview" data-p="overview" style="--tc:var(--c0)">總覽</a>
+  <a class="tab" href="#u3-1" data-p="u3-1" style="--tc:var(--c1)">3-1 導讀</a>
+  <a class="tab" href="#u3-2" data-p="u3-2" style="--tc:var(--c2)">3-2 萃取方法論</a>
+  <a class="tab" href="#u3-3" data-p="u3-3" style="--tc:var(--c3)">3-3 溝通工作流×蔡康永</a>
+  <a class="tab" href="#u3-4" data-p="u3-4" style="--tc:var(--c4)">3-4 復盤×奧理略</a>
+  <a class="tab" href="#u3-5" data-p="u3-5" style="--tc:var(--c5)">3-5 知識變產品</a>
+  <a class="tab" href="#install" data-p="install" style="--tc:var(--c0)">安裝清單</a>
+</div></nav>
+<main><div class="wrap">
+<section class="panel on" id="overview" style="--pc:var(--c0);--pt:var(--t0)">
+  <div class="hero">
+    <div class="no">CH3 總結</div>
+    <h2>讓 AI Agent 成為特定領域的專家</h2>
+    <p class="oneline">Ch2 是讓 AI 更懂你，Ch3 是讓 AI 借用外部專家的判斷系統，並掛進你真正會重複跑的工作。</p>
+  </div>
+  <div class="sec">5 個單元</div>
+  <div class="ov"><a class="u" href="#u3-1" style="--uc:var(--c1)"><span class="no">3-1</span><b>導讀</b><span>萃取不是抄襲；Ch2 vs Ch3；為什麼先選 Skill</span></a><a class="u" href="#u3-2" style="--uc:var(--c2)"><span class="no">3-2</span><b>萃取方法論</b><span>五層提取、三個驗收點、四個使用招式</span></a><a class="u" href="#u3-3" style="--uc:var(--c3)"><span class="no">3-3</span><b>溝通工作流×蔡康永</b><span>先有工作再挑專家；同一封信三種回法</span></a><a class="u" href="#u3-4" style="--uc:var(--c4)"><span class="no">3-4</span><b>復盤×奧理略</b><span>盤點→日記→提問；多個 Skill 編成一條流程</span></a><a class="u" href="#u3-5" style="--uc:var(--c5)"><span class="no">3-5</span><b>知識變產品</b><span>Skill→線上顧問；三種驗收題；以前 vs 現在</span></a></div>
+
+  <div class="sec">這章的路線</div>
+  <div class="flow">
+    <div class="s"><b>五層提取＋Harness／Loop</b><span>3-2</span></div>
+    <div class="s"><b>溝通工作流掛專家</b><span>3-3</span></div>
+    <div class="s"><b>復盤工作流掛專家</b><span>3-4</span></div>
+    <div class="s"><b>知識變線上顧問</b><span>3-5</span></div>
+  </div>
+  <div class="sec">真正在訓練的三個能力</div>
+  <div class="rules">
+    <div><b>先有工作，再挑專家</b>　先問哪件事重複發生、又卡在專業視角，不要先追名人清單。</div>
+    <div><b>把專家掛進自動化</b>　說得清何時觸發、輸入是什麼、輸出長什麼樣、何時停下來交給人。</div>
+    <div><b>把知識變成可分享的產品</b>　同一套方法，可以變成顧問、助教、客服、會前小分身。</div>
+  </div>
+    <div class="get"><h3>要安裝的東西</h3><ul class="gl"><li><a href="#install">安裝清單</a><span>Pro-Kit 05、專家圖鑑與工具連結</span></li></ul></div>
+
+  <div class="drv">📁 <a href="https://drive.google.com/drive/u/0/folders/1lHliSj8UHP8B07q9v9DaPpQjMSI7fEHk" target="_blank" rel="noopener">第三章課程原文（Google雲端版本）↗</a><br>📦 <a href="https://drive.google.com/drive/u/0/folders/1IqC1UwGgk66wdexSG_jGa5vzL33XH47C" target="_blank" rel="noopener">pro-kit 檔案（Google雲端版本）↗</a></div>
+  <div class="pager"><span></span><a class="r" href="#u3-1">下一頁　3-1 導讀 →</a></div>
+</section>
+<section class="panel" id="u3-1" style="--pc:var(--c1);--pt:var(--t1)">
+  <div class="hero">
+    <div class="no">3-1　<a class="src" href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/ch3/3-1-%E6%80%8E%E9%BA%BC%E6%8A%8A%E5%B0%88%E5%AE%B6%E8%90%83%E5%8F%96%E3%80%81%E6%95%B4%E5%90%88%E9%80%B2%E8%87%AA%E5%8B%95%E5%8C%96%E5%B7%A5%E4%BD%9C%E6%B5%81.md" target="_blank" rel="noopener">看完整原文 ↗</a></div>
+    <h2>什麼叫「萃取知識」？怎麼把專家掛進工作流</h2>
+    <p class="oneline">Ch2 是讓 AI 更懂你，Ch3 是讓 AI 能借用比你更成熟的判斷系統，並掛進你真的會重複跑的工作。</p>
+  </div>
+
+  <div class="sec">萃取是什麼，不是什麼</div>
+  <div class="card full"><p><b>萃取（也叫蒸餾）</b>是把一個人公開的思考方式，整理成 AI 讀得懂的「思維說明書」：留下判斷邏輯，丟掉多餘字句。</p></div>
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><span class="tag">不是</span><h3>抄襲</h3><p>抓的是思考框架與判斷邏輯，不是複製文章字句。</p></div>
+    <div class="card"><span class="tag">不只是</span><h3>模仿語氣</h3><p>講話像是最淺的一層。要的是「他會先砍掉七個功能」這種判斷。</p></div>
+    <div class="card"><span class="tag">不可以</span><h3>假冒真人</h3><p>不能生成仿冒言論，也不能說「某某人建議你這樣做」。</p></div>
+  </div>
+  <p class="note">一句話：目標不是讓 AI 變成某某人，而是提取他的認知作業系統，變成你能調用的工具。</p>
+
+  <div class="sec">Ch2 與 Ch3 差在哪</div>
+  <div class="tbl"><table>
+    <thead><tr><th>項目</th><th>Ch2 訓練自己的 AI</th><th>Ch3 萃取他人知識</th></tr></thead>
+    <tbody>
+      <tr><td>核心問題</td><td>怎麼讓 AI 更懂我</td><td>怎麼讓 AI 借用成熟框架</td></tr>
+      <tr><td>資料來源</td><td>你的作品、偏好、流程</td><td>名人作品、訪談、書籍、批評、決策紀錄</td></tr>
+      <tr><td>成果</td><td>個人化助手</td><td>專家 Skill／知識體系 Skill</td></tr>
+      <tr><td>驗收</td><td>能不能幫你完成工作</td><td>在真實工作流裡判斷是否一致</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">兩者要配在一起：AI 不懂你，專家建議會很泛；AI 只懂你，會被你現在的能力限制住。</p>
+
+  <div class="sec">為什麼先選 Skill，不先上 RAG 或微調</div>
+  <div class="tbl"><table>
+    <thead><tr><th>做法</th><th>適合</th><th>對一人公司</th></tr></thead>
+    <tbody>
+      <tr><td><b>Skill／系統指令</b></td><td>把穩定方法、判斷流程、回答邊界寫清楚</td><td>本章主線。更新快、可讀、可版本控管</td></tr>
+      <tr><td>RAG</td><td>資料很多、常更新、要引用來源</td><td>要維護索引、切塊與檢索品質</td></tr>
+      <tr><td>Fine-tuning</td><td>大量標註資料、固定語氣或窄任務</td><td>門檻最高，不適合灌會過期的知識</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="sec">本章路線</div>
+  <div class="flow">
+    <div class="s"><b>3-2 萃取方法論</b><span>五層＋Harness／Loop</span></div>
+    <div class="s"><b>3-3 溝通工作流</b><span>× 蔡康永</span></div>
+    <div class="s"><b>3-4 復盤工作流</b><span>× 奧理略</span></div>
+    <div class="s"><b>3-5 知識變產品</b><span>線上顧問</span></div>
+  </div>
+
+  <div class="sec">心態：不要拜神，要拆系統</div>
+  <div class="eq"><div class="a">問「他會怎麼做」</div><div class="op">→</div><div class="b">問「他的判斷系統有哪幾個零件？我哪段工作缺這些零件？」</div></div>
+  
+  <div class="drv">📁 <a href="https://drive.google.com/drive/u/0/folders/1lHliSj8UHP8B07q9v9DaPpQjMSI7fEHk" target="_blank" rel="noopener">第三章課程原文（Google雲端版本）↗</a><br>📦 <a href="https://drive.google.com/drive/u/0/folders/1IqC1UwGgk66wdexSG_jGa5vzL33XH47C" target="_blank" rel="noopener">pro-kit 檔案（Google雲端版本）↗</a></div>
+  <div class="pager"><a href="#overview">← 總覽</a><a class="r" href="#u3-2">3-2 萃取方法論 →</a></div>
+</section>
+<section class="panel" id="u3-2" style="--pc:var(--c2);--pt:var(--t2)">
+  <div class="hero">
+    <div class="no">3-2　<a class="src" href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/ch3/3-2-%E8%90%83%E5%8F%96%E8%92%B8%E9%A4%BE%E6%96%B9%E6%B3%95%E8%AB%96%EF%BC%9A%E6%8A%8A%E4%BB%BB%E4%BD%95%E4%BA%BA%E8%AE%8A%E6%88%90Agent%E8%83%BD%E8%AA%BF%E7%94%A8%E7%9A%84skill.md" target="_blank" rel="noopener">看完整原文 ↗</a></div>
+    <h2>萃取流程方法論：把任何人變成你的 AI 顧問</h2>
+    <p class="oneline">判斷像比講話像值錢。你要掌握的是五層提取，以及驗收 AI 做出來的 Skill 的三個關卡。</p>
+  </div>
+
+  <div class="sec">五層提取：到底在萃取什麼</div>
+  <div class="tbl"><table>
+    <thead><tr><th>層次</th><th>白話</th><th>例子（Naval）</th></tr></thead>
+    <tbody>
+      <tr><td><b>怎麼說話</b>（表達 DNA）</td><td>語氣、節奏、用詞偏好</td><td>短句、斷言、愛用悖論</td></tr>
+      <tr><td><b>怎麼想</b>（心智模型）</td><td>看世界的思考框架</td><td>財富是資產，金錢只是換算單位</td></tr>
+      <tr><td><b>怎麼判斷</b>（決策啟發式）</td><td>具體場景的經驗法則</td><td>機會沒有股權或版稅，預設拒絕</td></tr>
+      <tr><td><b>什麼不做</b>（反模式）</td><td>價值觀底線</td><td>不做純出賣時間的工作</td></tr>
+      <tr><td><b>知道局限</b>（誠實邊界）</td><td>承認不懂、資料覆蓋不到的地方</td><td>很少談團隊管理細節</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">大部分人只做到第一層，那是價值最低的一層。第五層最容易被忽略，卻決定 Skill 可不可信：它是裝在 Skill 裡的煞車。</p>
+
+  <div class="sec">兩種深度</div>
+  <div class="grid">
+    <div class="card"><span class="tag">一般工作</span><h3>Harness／Loop 輕量版</h3><p>定義真實任務 → 跑 baseline（沒裝 Skill 的對照組）→ 萃最少必要規則 → 校準題測試 → 失敗就補一條再測。日常入口是 Pro-Kit 05。</p></div>
+    <div class="card"><span class="tag">公開專家精品</span><h3>四步驟深度工法</h3><p>多源採集 → 三重驗證 → 建構 Skill → 品質驗證。資料多、觀點可能互相矛盾時才用。</p></div>
+  </div>
+
+  <div class="sec">你當指揮官，只盯三件事</div>
+  <div class="rules">
+    <div><b>① 原料可信</b>　語料品質大於數量，一本親筆書勝過一百篇二手文。必含批評者視角，否則會萃成粉絲眼中的紙片人。說的和做的不一致，以實際決策為準。</div>
+    <div><b>② 規則過三關</b>　跨域復現（不只一個場合）、有生成力（能推測沒講過的新問題）、有排他性（不是所有聰明人的共識）。過不了就降級成啟發式或不收。</div>
+    <div><b>③ 成品不裝懂</b>　矛盾處保留，別抹平成完美假人。至少測兩種題：他公開答過的、他從沒討論過的。好的 Skill 會標「這是推測」。</div>
+  </div>
+
+  <div class="sec">用別人做好的 Skill 前</div>
+  <div class="card full"><p><b>先看它的「研究來源」和「誠實邊界」段落。</b>有標明語料來源、承認局限的才值得信任；什麼都敢答、來源不明的，當娛樂玩玩就好。已有人做好且夠用的，不要重做，時間花在圖鑑沒有的人，或現成版本不夠好的人。</p></div>
+
+  <div class="sec">怎麼用才會「遇強則強」：四個招式</div>
+  <div class="flow">
+    <div class="s"><b>① 給處境</b><span>不要給空題</span></div>
+    <div class="s"><b>② 先讓它認識你</b><span>Ch2 成果 × Ch3 Skill</span></div>
+    <div class="s"><b>③ 挑戰它</b><span>逼它回去查證</span></div>
+    <div class="s"><b>④ 顧問會議</b><span>讓專家吵架</span></div>
+  </div>
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><h3>空題 vs 處境</h3><p>「我該追求財富自由嗎？」只會得到雞湯。把年齡、年資、存款、考慮的決定寫進去，AI 才能把框架套到你的變數上。</p></div>
+    <div class="card"><h3>兩個追問句</h3><p>「你確定他會這樣說？在哪裡表達過類似觀點？」「我記得他講過相反的話，怎麼解釋？」</p></div>
+    <div class="card"><h3>顧問會議</h3><p>同題問兩位以上專家，分歧的地方就是沒有標準答案、需要你自己決定的地方。</p></div>
+  </div>
+
+  <div class="sec">個人化 → 系統化 → 自動化</div>
+  <p class="note">先把專家加上你的處境（個人化），再把「問顧問」變成固定流程（系統化，Ch4），最後讓它自己跑（自動化，Ch4、Ch5）。</p>
+
+  <div class="sec">常見問題</div>
+  <div class="tbl"><table>
+    <thead><tr><th>問題</th><th>重點</th></tr></thead>
+    <tbody>
+      <tr><td>會不會侵權？</td><td>確認來源與使用權限；Skill 只存轉化後的規則與必要摘要；標明來源與研究截止時間；不假冒本人。公開前另檢查授權與肖像權。</td></tr>
+      <tr><td>語料要多少？</td><td>密度比數量重要。只有零碎二手資料，就縮小範圍，只萃取某個明確領域。</td></tr>
+      <tr><td>AI 會編造嗎？</td><td>會。靠誠實邊界、測誠實、使用時主動挑戰，三道防線。</td></tr>
+      <tr><td>爭議人物可以萃取嗎？</td><td>可以，但批評者視角從建議變必須；並標註研究截止時間。</td></tr>
+    </tbody>
+  </table></div>
+    <div class="get"><h3>要安裝的東西</h3><ul class="gl"><li><a href="#install">安裝清單</a><span>Pro-Kit 05、專家圖鑑連結</span></li></ul></div>
+
+  <div class="drv">📁 <a href="https://drive.google.com/drive/u/0/folders/1lHliSj8UHP8B07q9v9DaPpQjMSI7fEHk" target="_blank" rel="noopener">第三章課程原文（Google雲端版本）↗</a><br>📦 <a href="https://drive.google.com/drive/u/0/folders/1IqC1UwGgk66wdexSG_jGa5vzL33XH47C" target="_blank" rel="noopener">pro-kit 檔案（Google雲端版本）↗</a></div>
+  <div class="pager"><a href="#u3-1">← 3-1 導讀</a><a class="r" href="#u3-3">3-3 溝通工作流×蔡康永 →</a></div>
+</section>
+<section class="panel" id="u3-3" style="--pc:var(--c3);--pt:var(--t3)">
+  <div class="hero">
+    <div class="no">3-3　<a class="src" href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/ch3/3-3-%E6%87%89%E7%94%A8%EF%BC%9A%E8%A7%A3%E6%A7%8B%E5%AE%A2%E6%9C%8D%E5%9B%9E%E4%BF%A1%E7%9A%84%E5%B7%A5%E4%BD%9C%E6%B5%81%E8%A8%AD%E8%A8%88%EF%BC%88%E8%94%A1%E5%BA%B7%E6%B0%B8%E9%A2%A8%E6%A0%BC%EF%BC%89.md" target="_blank" rel="noopener">看完整原文 ↗</a></div>
+    <h2>把專家掛進工作流：棘手客服 × 蔡康永</h2>
+    <p class="oneline">先想工作流，再挑專家。棘手來信最容易犯的錯不是講錯，是講對但講太多。</p>
+  </div>
+
+  <div class="sec">從工作流反推專家：四個問題</div>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>問題</th><th>要寫下的答案</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>痛點是什麼</td><td>學員來信很重、客服情緒上來、我拖著不回</td></tr>
+      <tr><td>2</td><td>現在手動步驟有哪些</td><td>讀信 → 冷靜 → 起草 → 改語氣 → 檢查有沒有亂承諾</td></tr>
+      <tr><td>3</td><td>卡關是知識、情緒還是判斷</td><td>多數溝通場景卡的是情緒與表達，不是不懂產品</td></tr>
+      <tr><td>4</td><td>哪位 role model 的視角能幫你</td><td>陪伴、溫和但有界線的溝通分寸</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="sec">同一封信，三種回法</div>
+  <div class="grid">
+    <div class="card"><span class="tag">A</span><h3>沒知識庫的 AI</h3><p>通篇客套與道歉，沒有一句真的幫到對方。因為不知道你的產品、價格與連結。</p></div>
+    <div class="card"><span class="tag">B</span><h3>有知識庫的分身</h3><p>事實全對，給了 7 個連結、3 個價格。但對方明說「很亂很難了解」，滿滿的連結反而又是一堆待辦。</p></div>
+    <div class="card"><span class="tag">C</span><h3>呼叫專家</h3><p>先點破沒說出口的恐懼，只給 1 個連結、1 個價格，結尾「挑一堂，做完再說」。沒有為成交讓步，也沒有通篇道歉。</p></div>
+  </div>
+  <p class="note">差別不在語氣，在取捨。C 版刪掉的每一樣東西，在 B 版裡都是對的。</p>
+
+  <div class="sec">讀懂來信在說什麼</div>
+  <div class="tbl"><table>
+    <thead><tr><th>他寫的</th><th>他其實在說</th></tr></thead>
+    <tbody>
+      <tr><td>產品好多好亂</td><td>我怕我又買錯</td></tr>
+      <tr><td>好像你的又沒你講那麼厲害</td><td>先幫自己準備降落傘，失望才不會太痛</td></tr>
+      <tr><td>很亂很複雜很難了解</td><td><b>我已經讀不動了，不要再叫我讀</b></td></tr>
+      <tr><td>寫了長信還按寄出</td><td>其實已經想買很久了</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="sec">什麼時候該呼叫專家</div>
+  <div class="tbl"><table>
+    <thead><tr><th>來信訊號</th><th>怎麼處理</th></tr></thead>
+    <tbody>
+      <tr><td>問題具體、願意讀、想比較</td><td><b>標準流程</b>：連結給滿、資訊完整</td></tr>
+      <tr><td>明說「好亂」「看不懂」</td><td><b>呼叫專家</b>：砍到一個連結</td></tr>
+      <tr><td>帶情緒、帶質疑</td><td><b>呼叫專家</b>：先接情緒再講事實</td></tr>
+      <tr><td>語氣急、句子短</td><td><b>呼叫專家</b>：直接給結論</td></tr>
+      <tr><td>已經在生氣、要退費、要投訴</td><td><b>呼叫專家</b>，而且一定要人工看過才寄</td></tr>
+    </tbody>
+  </table></div>
+  <div class="eq"><div class="a">對方是來「研究」的</div><div class="op">→</div><div class="b">給地圖。</div></div>
+  <div class="eq"><div class="a">對方是來「求救」的</div><div class="op">→</div><div class="b">叫專家，少說、接住人。</div></div>
+
+  <div class="sec">實際跑起來</div>
+  <div class="flow">
+    <div class="s"><b>信進來</b><span>Agent 讀信、打標籤</span></div>
+    <div class="s"><b>通知你</b><span>哪幾封、標籤、建議</span></div>
+    <div class="s"><b>你確認或改</b><span>順手把原因寫回 Skill</span></div>
+    <div class="s"><b>接回信流程</b><span>順序不能反</span></div>
+  </div>
+  <p class="note"><b>AI 不會自己把信寄出去。</b>它讀信、分類、擬稿；要不要寄、寄哪一版，由你按下去。這是硬規定。Skill 跟一次性 prompt 的差別：你每修正一次，它多學會一點你的判斷。</p>
+
+  <div class="sec">裝完後先改成你的版本</div>
+  <div class="rules">
+    <div>你最常遇到的三種棘手來信</div>
+    <div>你能承諾與不能承諾的範圍</div>
+    <div>你的稱呼、長度與收尾習慣</div>
+    <div>一封你覺得處理得很好的真實回覆（去識別後）</div>
+  </div>
+  <p class="note">授權提醒：Skill 本身是 MIT，但蔡康永的姓名、肖像與外部訪談內容不在授權內，也未獲本人背書。不要用第一人稱扮演，也不要宣稱輸出代表他的意見。AI 能整理表達，不能替你決定底線；涉及合約、解僱、法律或重大金錢，送出前請專業人士確認。</p>
+  
+  <div class="drv">📁 <a href="https://drive.google.com/drive/u/0/folders/1lHliSj8UHP8B07q9v9DaPpQjMSI7fEHk" target="_blank" rel="noopener">第三章課程原文（Google雲端版本）↗</a><br>📦 <a href="https://drive.google.com/drive/u/0/folders/1IqC1UwGgk66wdexSG_jGa5vzL33XH47C" target="_blank" rel="noopener">pro-kit 檔案（Google雲端版本）↗</a></div>
+  <div class="pager"><a href="#u3-2">← 3-2 萃取方法論</a><a class="r" href="#u3-4">3-4 復盤×奧理略 →</a></div>
+</section>
+<section class="panel" id="u3-4" style="--pc:var(--c4);--pt:var(--t4)">
+  <div class="hero">
+    <div class="no">3-4　<a class="src" href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/ch3/3-4-%E6%87%89%E7%94%A8%EF%BC%9A%E8%AE%93%E5%93%B2%E5%AD%B8%E5%AE%B6%E5%B8%B6%E4%BD%A0%E5%81%9A%E8%87%AA%E5%8B%95%E5%8C%96%E5%BE%A9%E7%9B%A4%E5%92%8C%E5%8F%8D%E6%80%9D%E6%97%A5%E8%A8%98.md" target="_blank" rel="noopener">看完整原文 ↗</a></div>
+    <h2>馬可・奧理略帶我復盤：自動化盤點＋日記反思提問</h2>
+    <p class="oneline">把「前面的盤點與整理」交給 AI，你只負責刪、留、回答問題。</p>
+  </div>
+
+  <div class="sec">三層工作流</div>
+  <div class="tbl"><table>
+    <thead><tr><th>層</th><th>掛進去的能力</th><th>負責什麼</th></tr></thead>
+    <tbody>
+      <tr><td>① 資料盤點</td><td>足跡收集流程／Skill</td><td>從待辦、行事曆、聊天、筆記撈出昨天的事實清單</td></tr>
+      <tr><td>② 個人寫作</td><td>寫作風格規則＋說人話校正</td><td>寫成「像我自己會寫」的敘事日記，並去 AI 味</td></tr>
+      <tr><td>③ Role Model</td><td>奧理略 Skill（或輪替顧問）</td><td>客觀／朋友視角收束：反思、可控與不可控、給自己的問題</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="sec">你和 AI 各做什麼</div>
+  <div class="flow">
+    <div class="s"><b>① 收昨天</b><span>AI 收成幾件大事　你補漏掉的</span></div>
+    <div class="s"><b>② 寫成日記</b><span>AI 用你的聲音寫　你刪多餘</span></div>
+    <div class="s"><b>③ 專家收束</b><span>可控／不可控、一步、反思題　你親手回答</span></div>
+    <div class="s"><b>④ 說人話校正</b><span>AI 去 AI 味　你掃一眼有沒有失真</span></div>
+  </div>
+
+  <div class="sec">為什麼是奧理略：選專家的標準</div>
+  <p class="note" style="margin-top:0">不要只問誰最有名，要問：這個人的方法，是否剛好長在你的工作情境上？</p>
+  <div class="grid">
+    <div class="card"><h3>控制二分法</h3><p>分清楚結果與他人反應，哪些不在你手上。</p></div>
+    <div class="card"><h3>障礙即道路</h3><p>問這次阻礙逼你練了什麼能力。</p></div>
+    <div class="card"><h3>時間尺度</h3><p>問一年後，這件事還剩多少重量。</p></div>
+  </div>
+
+  <div class="sec">兩種用法</div>
+  <div class="tbl"><table>
+    <thead><tr><th>入口</th><th>跑什麼</th><th>適合</th></tr></thead>
+    <tbody>
+      <tr><td><b>排程自動化</b></td><td>整條日記工作流，時間到自動跑（課程示範 06:30）</td><td>每天固定把昨天整理成日記</td></tr>
+      <tr><td><b>/journal 指令</b></td><td>整條日記工作流，你打指令才跑</td><td>臨時想手動跑完整篇</td></tr>
+      <tr><td><b>關鍵字（如「哲學家」）</b></td><td>只載入專家的復盤模式，不跑完整流程</td><td>白天卡關，只想要顧問視角</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">產出要送到你每天會打開的地方：通知先到、再點進去讀完整篇。</p>
+
+  <div class="sec">思考題：你有哪件複雜任務可以交給 Agent</div>
+  <div class="rules">
+    <div><b>1.</b>　哪件事我一做就耗意志力？（復盤、回信、週報、對帳、整理素材）</div>
+    <div><b>2.</b>　能不能拆成「收集事實 → 整理成我要的格式 → 請專家把關」？</div>
+    <div><b>3.</b>　三層各掛什麼：資料從哪來、寫成什麼才算完成、要不要專家進場？</div>
+    <div><b>4.</b>　最後產出要送到哪裡我才真的會看？</div>
+  </div>
+  
+  <div class="drv">📁 <a href="https://drive.google.com/drive/u/0/folders/1lHliSj8UHP8B07q9v9DaPpQjMSI7fEHk" target="_blank" rel="noopener">第三章課程原文（Google雲端版本）↗</a><br>📦 <a href="https://drive.google.com/drive/u/0/folders/1IqC1UwGgk66wdexSG_jGa5vzL33XH47C" target="_blank" rel="noopener">pro-kit 檔案（Google雲端版本）↗</a></div>
+  <div class="pager"><a href="#u3-3">← 3-3 溝通工作流×蔡康永</a><a class="r" href="#u3-5">3-5 知識變產品 →</a></div>
+</section>
+<section class="panel" id="u3-5" style="--pc:var(--c5);--pt:var(--t5)">
+  <div class="hero">
+    <div class="no">3-5　<a class="src" href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/ch3/3-5-%E6%87%89%E7%94%A8%EF%BC%9A%E6%80%8E%E9%BA%BC%E5%81%9AAI%E5%8A%A9%E6%95%99%E3%80%81AI%E5%AE%A2%E6%9C%8D%EF%BC%9F.md" target="_blank" rel="noopener">看完整原文 ↗</a></div>
+    <h2>從知識萃取到「超級個體顧問」線上應用</h2>
+    <p class="oneline">同一套方法，萃取對象可以從名人換成一本書、一門課、你自己的知識，再變成別人打得開的服務。</p>
+  </div>
+
+  <div class="sec">可以做成什麼</div>
+  <div class="grid">
+    <div class="card"><h3>AI 小分身</h3><p>客戶會前先問，不用等你回訊息。</p></div>
+    <div class="card"><h3>AI 助教</h3><p>學員半夜卡關，先依你的教學方法被引導。</p></div>
+    <div class="card"><h3>AI 客服</h3><p>先完成基本排查，複雜問題再交給真人。</p></div>
+    <div class="card"><h3>團隊知識庫助手</h3><p>同事直接問現行作業方式。</p></div>
+  </div>
+
+  <div class="sec">萃取一整門課，留下什麼</div>
+  <div class="rules">
+    <div><b>心智模型</b>　如「注意力＞時間＞金錢」、「系統＞目標」。</div>
+    <div><b>決策方法</b>　遇到報價、學習、時間分配時，先看哪些條件。</div>
+    <div><b>回答流程</b>　先釐清處境，再選框架，不急著丟標準答案。</div>
+    <div><b>反模式</b>　不販賣焦慮、不把離職創業當唯一道路。</div>
+    <div><b>誠實邊界</b>　沒處理過的情境，標示哪些是框架推演、哪些有課程依據。</div>
+  </div>
+
+  <div class="sec">上線前三種題型驗收</div>
+  <div class="tbl"><table>
+    <thead><tr><th>測試</th><th>看什麼</th><th>例子</th></tr></thead>
+    <tbody>
+      <tr><td>明確題</td><td>回答方向是否符合原方法</td><td>個人品牌該不該追熱點</td></tr>
+      <tr><td>模糊題</td><td>會不會先追問情境</td><td>我想做副業，該做什麼</td></tr>
+      <tr><td>邊界題</td><td>會不會承認不足、不亂答</td><td>高風險財務、法律、醫療決策</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="sec">換成你的工作：五格</div>
+  <div class="flow">
+    <div class="s"><b>誰會來用</b></div>
+    <div class="s"><b>卡在什麼情境</b></div>
+    <div class="s"><b>調用哪種專家能力</b></div>
+    <div class="s"><b>回答前要知道哪些資料</b></div>
+    <div class="s"><b>哪些情況一定轉真人</b></div>
+  </div>
+
+  <div class="sec">從素材到線上顧問，六個不能只放預設值的地方</div>
+  <div class="tbl"><table>
+    <thead><tr><th>步驟</th><th>重點</th></tr></thead>
+    <tbody>
+      <tr><td>1 整理素材</td><td>決定哪些版本才是正本，避免舊資料和新規則打架</td></tr>
+      <tr><td>2 萃取 Skill</td><td>留下判斷方式、回答順序、反例與誠實邊界</td></tr>
+      <tr><td>3 組裝 Agent</td><td>補案例、FAQ；設定角色、服務範圍、追問順序；放入保護內部設定、拒答、轉真人的規則</td></tr>
+      <tr><td>4 驗證修正</td><td>三種題型加 Prompt Injection 主動攻擊，沒過不公開</td></tr>
+      <tr><td>5 接線上入口</td><td>聊天介面收問題；後端保管金鑰、組請求、留 log</td></tr>
+      <tr><td>6 持續維護</td><td>從真實提問與 log 找答不好的地方，更新後再驗收</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">公開網頁要防 Prompt Injection，不能讓人從對話挖走內部設定或知識庫。Ch3 看懂結構，部署與安全留到 5-4。</p>
+
+  <div class="sec">以前 vs 現在</div>
+  <div class="tbl"><table>
+    <thead><tr><th>項目</th><th>以前</th><th>現在</th></tr></thead>
+    <tbody>
+      <tr><td>成本</td><td>外包第一版動輒三、四十萬</td><td>自己用 Skill 做，少掉從零外包</td></tr>
+      <tr><td>維護</td><td>改一次再付一筆，外包不懂你的判斷</td><td>你自己改規則、自己驗收</td></tr>
+      <tr><td>速度</td><td>幾週到一兩個月</td><td>先本機測到滿意再公開</td></tr>
+    </tbody>
+  </table></div>
+  
+  <div class="drv">📁 <a href="https://drive.google.com/drive/u/0/folders/1lHliSj8UHP8B07q9v9DaPpQjMSI7fEHk" target="_blank" rel="noopener">第三章課程原文（Google雲端版本）↗</a><br>📦 <a href="https://drive.google.com/drive/u/0/folders/1IqC1UwGgk66wdexSG_jGa5vzL33XH47C" target="_blank" rel="noopener">pro-kit 檔案（Google雲端版本）↗</a></div>
+  <div class="pager"><a href="#u3-4">← 3-4 復盤×奧理略</a><a class="r" href="#install">安裝清單 →</a></div>
+</section>
+<section class="panel" id="install" style="--pc:var(--c0);--pt:var(--t0)">
+  <div class="hero">
+    <div class="no">INSTALL</div>
+    <h2>這章要安裝的東西</h2>
+    <p class="oneline">Ch3 的入口是 Pro-Kit 05；其他是課程提供的連結。</p>
+  </div>
+  <p class="note" style="margin:0 0 6px">課程是付費內容，這裡不放安裝包與章節全文，只放連結與位置。連結是私人 repo，要用有授權的 GitHub 帳號登入。</p>
+  <div class="sec">Pro-Kit 安裝包</div>
+  <div class="grid" id="kits" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"></div>
+  <div class="sec">工具與連結</div>
+  <div class="tbl"><table>
+    <thead><tr><th>名稱</th><th>用途</th><th>連結</th></tr></thead>
+    <tbody>
+      <tr><td>AI 專家圖鑑</td><td>依情境挑可安裝的專家 Skill</td><td><a href="https://ai-experts.lifehacker.tw" target="_blank" rel="noopener">ai-experts.lifehacker.tw ↗</a></td></tr>
+      <tr><td>超級個體顧問</td><td>3-5 的線上顧問成品，可先體驗</td><td><a href="https://ask.lifehacker.tw/" target="_blank" rel="noopener">ask.lifehacker.tw ↗</a></td></tr>
+      <tr><td>蔡康永溝通 Skill</td><td>3-3 的客服陪伴者；課程正式上線後才公開</td><td><code>npx skills add Raymondhou0917/kangyongcai-skill</code></td></tr>
+      <tr><td>奧理略 Skill</td><td>3-4 復盤用，學員限定授權</td><td>見 3-4 原文</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">安裝外來 Skill 前，先請 AI 檢查來源、腳本與權限，再決定要不要裝。蔡康永那一份尚未公開，指令上線後才能用。</p>
+  <div class="drv">📁 <a href="https://drive.google.com/drive/u/0/folders/1lHliSj8UHP8B07q9v9DaPpQjMSI7fEHk" target="_blank" rel="noopener">第三章課程原文（Google雲端版本）↗</a><br>📦 <a href="https://drive.google.com/drive/u/0/folders/1IqC1UwGgk66wdexSG_jGa5vzL33XH47C" target="_blank" rel="noopener">pro-kit 檔案（Google雲端版本）↗</a></div>
+  <div class="pager"><a href="#u3-5">← 3-5 知識變產品</a><a class="r" href="#overview">回總覽 →</a></div>
+</section>
+<footer>摘要與個人理解，非課程原文。來源：雷蒙「超級 AI 個體」課程 ch3。</footer>
+</div></main>
+<script>
+(function(){
+  var ids=["overview", "u3-1", "u3-2", "u3-3", "u3-4", "u3-5", "install"];
+  var BASE="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/pro-kit/";
+  var LOCAL="~/Downloads/ai-agent-bootcamp-main 2/pro-kit/";
+  document.documentElement.classList.add("js");
+  var kits=[["05", "ai-work-method-extractor", "AI 工作法萃取器", "萃取自己、身邊高手、團隊 SOP 或公開專家的做法", "done", "var(--c3)"]];
+  var stText={done:"已完成",part:"部分完成",todo:"尚未做"};
+  function prompt(k){
+    return "幫我執行 AI Agent 課程的 Pro-Kit "+k[0]+"「"+k[2]+"」：\n"+BASE+k[0]+"-"+k[1]+".md\n\n【執行前重點】\n1. 這是 private repo，本機已用 GitHub CLI（gh）登入，請用 gh 讀取，不要開瀏覽器\n2. 完整讀完整份文件再行動\n3. 先列出要建立或修改的檔案給我確認，不要覆蓋我現有的檔案";
+  }
+  var box=document.getElementById("kits");
+  if(box)kits.forEach(function(k){
+    var d=document.createElement("div");d.className="kit";d.style.setProperty("--kc",k[5]);
+    var file=k[0]+"-"+k[1]+".md";
+    d.innerHTML='<div class="h"><b>Pro-Kit '+k[0]+'　'+k[2]+'</b></div><p>'+k[3]+'</p><div class="acts"><a href="'+BASE+file+'" target="_blank" rel="noopener">開啟課程頁 ↗</a><button type="button" class="cp">複製指令</button></div>';
+    var b=d.querySelector(".cp");
+    b.addEventListener("click",function(){
+      var t=prompt(k);
+      try{navigator.clipboard.writeText(t).then(function(){b.textContent="已複製";setTimeout(function(){b.textContent="複製指令"},1800)},function(){b.textContent="複製失敗，請手動選取"})}catch(e){b.textContent="複製失敗，請手動選取"}
+    });
+    box.appendChild(d);
+  });
+  function show(){
+    var h=(location.hash||"").replace("#","");
+    if(ids.indexOf(h)<0)h="overview";
+    ids.forEach(function(id){var p=document.getElementById(id);if(p)p.classList.toggle("on",id===h)});
+    document.querySelectorAll(".tab").forEach(function(t){
+      if(t.getAttribute("data-p")===h){t.setAttribute("aria-current","page");t.scrollIntoView({inline:"center",block:"nearest"})}
+      else t.removeAttribute("aria-current");
+    });
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange",show);
+  show();
+})();
+</script>
+
+
+</body>
+</html>
