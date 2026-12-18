@@ -634,6 +634,18 @@ function copyCmd() {
   });
 }
 
+// 從側邊欄分類進來（?cat=財務帳務）：只顯示該分類，不顯示分類按鈕
+(function(){
+  const urlCat = new URLSearchParams(location.search).get('cat');
+  if (urlCat && CATS.includes(urlCat)) {
+    activeFilter = urlCat;
+    chipsEl.style.display = 'none';
+    const tt = document.querySelector('.topbar-title'); if (tt) tt.textContent = '技能樹 › ' + urlCat;
+    const bd = document.querySelector('.topbar-badge');
+    if (bd) { bd.innerHTML = '<a href="skill-tree.html" style="color:inherit;text-decoration:underline">看全部分類</a>'; }
+    document.title = urlCat + ' · 技能樹';
+  }
+})();
 render();
 </script>
 <script>
