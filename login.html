@@ -54,14 +54,24 @@ const db = supabase.createClient(SB_URL, SB_KEY);
 
 const params = new URLSearchParams(location.search);
 const nextUrl = params.get('next') || 'index.html';
+
+// 課程專區唯讀帳號：登入後直接進對外版課程頁，不先經過首頁
+async function goNext(email){
+  let dest = nextUrl;
+  try{
+    const {data:r} = await db.from('user_roles').select('role').eq('email', email).maybeSingle();
+    if(r && r.role === 'course_viewer') dest = 'coursepub.html';
+  }catch(e){}
+  location.href = dest;
+}
 if (params.get('denied')) { document.getElementById('err-msg').textContent = '此帳號沒有使用權限，請聯絡管理員'; }
 
 // 若已登入直接跳轉
-db.auth.getSession().then(({data:{session}})=>{ if(session) location.href=nextUrl; });
+db.auth.getSession().then(({data:{session}})=>{ if(session) goNext(session.user.email); });
 
 // 處理 Magic Link 回調（#access_token 在 URL hash 中）
 if(location.hash.includes('access_token')){
-  db.auth.getSession().then(({data:{session}})=>{ if(session) location.href=nextUrl; });
+  db.auth.getSession().then(({data:{session}})=>{ if(session) goNext(session.user.email); });
 }
 
 async function signIn(){
@@ -74,7 +84,7 @@ async function signIn(){
   btn.disabled=true; btn.textContent='登入中...';
   const{error}=await db.auth.signInWithPassword({email,password});
   if(error){errEl.textContent='登入失敗：'+(error.message==='Invalid login credentials'?'帳號或密碼錯誤':error.message); btn.disabled=false; btn.textContent='登入'; return;}
-  location.href=nextUrl;
+  goNext(email);
 }
 
 async function sendMagicLink(){
