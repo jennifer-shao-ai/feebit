@@ -50,7 +50,7 @@
         </div>
         <div style="margin-bottom:20px;padding:12px 14px;background:#f0fdf4;border-radius:8px;font-size:12px;color:#15803d;line-height:1.6">
           <strong>帳務分析唯讀</strong>：只能查看帳務分析頁面，無法存取其他工具。<br>
-          <strong>課程專區唯讀</strong>：只能看課程學習專區（course-*.html），無法存取其他工具。<br>
+          <strong>課程專區唯讀</strong>：只能看課程學習專區對外版（coursepub*.html），無法存取其他工具。<br>
           <strong>全站唯讀</strong>：可瀏覽所有工具，但無法編輯／上傳／同步任何資料，也看不到用戶權限管理。<br>
           <strong>管理員</strong>：完整權限。<br>不在列表中的帳號無法使用工具（你的主帳號除外）。
         </div>
@@ -182,10 +182,10 @@
         return;
       }
 
-      // 課程專區唯讀：只能進 course-*.html
-      if (isCourseViewer && !/\/course-[^/]*\.html$/.test(path)) {
+      // 課程專區唯讀：只能進 coursepub*.html（對外版，不含飛比特現況）
+      if (isCourseViewer && !/\/coursepub[^/]*\.html$/.test(path)) {
         const base = path.replace(/\/[^/]*$/, '');
-        location.href = base + '/course-learning.html';
+        location.href = base + '/coursepub.html';
         return;
       }
 
