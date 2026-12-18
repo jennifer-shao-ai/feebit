@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<script src="auth.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Agent 課程筆記 Ch4 — 飛比特</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* 版面：頂部分頁 + 單欄卡片；每個單元一個主色，內容短句、色塊、表格，減少大段文字 */
+:root{
+  --bg:#f4f1ea; --surface:#ffffff; --ink:#1d2b2a; --muted:#5f6b69; --line:#ded9cc;
+  --c0:#1f5f5b; --c1:#1f7a70; --c2:#b9770e; --c3:#6b4fb3; --c4:#d1503c; --c5:#2b6cb0;
+  --t0:#e3efed; --t1:#dff1ee; --t2:#faecd2; --t3:#ebe5f7; --t4:#fbe3de; --t5:#dfeaf7;
+  --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --font-head:"Noto Serif TC","Songti TC",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121918; --surface:#1b2523; --ink:#e8efed; --muted:#9fb0ad; --line:#2f3d3a;
+    --c0:#6fc2bb; --c1:#6fcfc3; --c2:#e8b45c; --c3:#b9a4f0; --c4:#f2907f; --c5:#8fbcf0;
+    --t0:#1f3532; --t1:#1d3834; --t2:#3a2e17; --t3:#2a2442; --t4:#3d2420; --t5:#1f3047;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121918; --surface:#1b2523; --ink:#e8efed; --muted:#9fb0ad; --line:#2f3d3a;
+  --c0:#6fc2bb; --c1:#6fcfc3; --c2:#e8b45c; --c3:#b9a4f0; --c4:#f2907f; --c5:#8fbcf0;
+  --t0:#1f3532; --t1:#1d3834; --t2:#3a2e17; --t3:#2a2442; --t4:#3d2420; --t5:#1f3047;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--font-head);line-height:1.35;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:inherit}
+
+/* 頂部 */
+header.top{padding:34px 0 18px}
+.kicker{font-size:13px;letter-spacing:.08em;color:var(--muted);font-weight:500}
+header.top h1{font-size:clamp(28px,5vw,40px);font-weight:900;margin-top:6px}
+header.top p.sub{color:var(--muted);margin-top:8px;font-size:15px}
+
+/* 分頁 */
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+nav.tabs .row{display:flex;gap:8px;overflow-x:auto;padding:2px 20px;max-width:920px;margin:0 auto;scrollbar-width:none}
+nav.tabs .row::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:700;padding:7px 15px;border-radius:999px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.tab:hover{border-color:var(--tc)}
+.tab[aria-current="page"]{background:var(--tc);border-color:var(--tc);color:#fff}
+:root[data-theme="dark"] .tab[aria-current="page"],
+:root:not([data-theme="light"]) .tab[aria-current="page"]{color:#10201e}
+.tab:focus-visible{outline:3px solid var(--tc);outline-offset:2px}
+
+/* 面板 */
+main{padding:26px 0 70px}
+.js .panel{display:none}
+.js .panel.on{display:block}
+.panel{--pc:var(--c0);--pt:var(--t0)}
+.hero{background:var(--pt);border-left:8px solid var(--pc);border-radius:14px;padding:22px 24px;margin-bottom:22px}
+.hero .no{font-size:14px;font-weight:700;color:var(--pc)}
+.hero .src{display:inline-block;margin-left:8px;font-size:13.5px;border:2px solid var(--pc);border-radius:8px;padding:1px 10px;color:var(--pc);text-decoration:none;background:var(--surface)}
+.hero .src:hover{background:var(--pc);color:#fff}
+.hero h2{font-size:clamp(23px,4vw,31px);font-weight:900;margin-top:4px}
+.oneline{margin-top:14px;font-size:19px;font-weight:700;line-height:1.6}
+.oneline::before{content:"一句話";display:inline-block;background:var(--pc);color:#fff;font-family:var(--font-body);font-size:13px;padding:1px 10px;border-radius:6px;margin-right:10px;vertical-align:2px}
+:root[data-theme="dark"] .oneline::before,:root:not([data-theme="light"]) .oneline::before{color:#10201e}
+
+.sec{margin:30px 0 12px;font-size:20px;font-weight:900;display:flex;align-items:center;gap:10px}
+.sec::before{content:"";width:6px;height:22px;border-radius:3px;background:var(--pc)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;min-width:0}
+.card .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--pc);color:#fff;font-size:14px;font-weight:700;margin-bottom:8px}
+:root[data-theme="dark"] .card .n,:root:not([data-theme="light"]) .card .n{color:#10201e}
+.card h3{font-size:17px;font-weight:700;font-family:var(--font-body);margin-bottom:4px}
+.card p,.card li{font-size:15.5px;color:var(--ink)}
+.card p.m{color:var(--muted)}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card li{margin:3px 0}
+.card.full{grid-column:1/-1}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 10px;border-radius:6px;background:var(--pt);color:var(--pc);margin-right:6px}
+
+/* 表格 */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15.5px}
+th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--pt);color:var(--pc);font-weight:700;font-size:14.5px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;white-space:nowrap}
+
+/* 公式與流程 */
+.eq{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:6px 0 4px}
+.eq .b{flex:1 1 150px;background:var(--surface);border:2px solid var(--pc);border-radius:14px;padding:14px;text-align:center}
+.eq .b b{display:block;font-size:19px;color:var(--pc)}
+.eq .b span{font-size:14.5px;color:var(--muted)}
+.eq .op{align-self:center;font-size:26px;font-weight:900;color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;counter-reset:s}
+.flow .s{flex:1 1 170px;background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--pc);border-radius:12px;padding:12px 14px;counter-increment:s}
+.flow .s::before{content:counter(s);display:block;font-weight:900;font-size:22px;color:var(--pc);font-family:var(--font-head)}
+.flow .s b{display:block;font-size:15.5px}
+.flow .s span{font-size:14.5px;color:var(--muted)}
+
+/* 對照飛比特 */
+.fb{margin-top:30px;background:var(--surface);border:2px dashed var(--pc);border-radius:14px;padding:18px 20px}
+.fb h3{font-size:17px;font-family:var(--font-body);font-weight:900;color:var(--pc);margin-bottom:6px}
+.fb ul{margin:0;padding-left:20px}
+.fb li{margin:4px 0;font-size:15.5px}
+.ok::before{content:"已做到　";font-weight:700;color:var(--c1)}
+.todo::before{content:"可檢視　";font-weight:700;color:var(--c2)}
+.fb li{list-style:none;margin-left:-20px}
+
+/* 總覽 */
+.ov{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.ov a.u{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--uc);border-radius:14px;padding:16px 18px}
+.ov a.u:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.ov a.u .no{font-weight:900;font-size:14px;color:var(--uc)}
+.ov a.u b{display:block;font-size:17px;margin:2px 0 4px}
+.ov a.u span{font-size:15px;color:var(--muted)}
+.rules{counter-reset:r;display:grid;gap:10px}
+.rules div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px 12px 56px;position:relative;counter-increment:r;font-size:16px}
+.rules div::before{content:counter(r);position:absolute;left:14px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:var(--c0);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+:root[data-theme="dark"] .rules div::before,:root:not([data-theme="light"]) .rules div::before{color:#10201e}
+.rules b{color:var(--c0)}
+
+/* 要安裝的東西 */
+.get{margin-top:30px;background:var(--pt);border-radius:14px;padding:16px 20px;border:1px solid var(--pc)}
+.get h3{font-size:17px;font-family:var(--font-body);font-weight:900;color:var(--pc);margin-bottom:8px}
+.gl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.gl li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:15.5px}
+.gl a{font-weight:700;color:var(--pc)}
+.gl span{color:var(--muted);font-size:14.5px}
+.kit{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--kc);border-radius:12px;padding:14px 16px;display:grid;gap:6px;min-width:0}
+.kit .h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kit .h b{font-size:16.5px}
+.st{font-size:13px;font-weight:700;padding:1px 10px;border-radius:999px}
+.st.done{background:var(--t1);color:var(--c1)}
+.st.part{background:var(--t2);color:var(--c2)}
+.kit p{font-size:15px;color:var(--muted)}
+.kit code{font-size:13px;background:var(--bg);padding:2px 8px;border-radius:6px;word-break:break-all;color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.acts a,.cp{font:inherit;font-size:14px;font-weight:700;padding:5px 12px;border-radius:8px;border:2px solid var(--kc);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none}
+.acts a:hover,.cp:hover{background:var(--kc);color:#fff}
+.cp:focus-visible,.acts a:focus-visible{outline:3px solid var(--kc);outline-offset:2px}
+.note{font-size:14px;color:var(--muted);margin:6px 0 0}
+/* 補充資料上傳區 */
+.up form.lk{display:grid;grid-template-columns:1fr 1.6fr 1.2fr auto;gap:8px}
+.up form.lk input{font:inherit;font-size:14px;padding:7px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
+@media(max-width:700px){.up form.lk{grid-template-columns:1fr}}
+.up{margin-top:34px;background:var(--surface);border:2px dashed var(--line);border-radius:14px;padding:16px 20px}
+.up h3{font-size:17px;font-family:var(--font-body);font-weight:900;color:var(--pc);margin-bottom:2px}
+.up .hint{font-size:14px;color:var(--muted);margin-bottom:10px}
+.up .pick{display:inline-block;font:inherit;font-size:15px;font-weight:700;padding:7px 16px;border-radius:10px;border:2px solid var(--pc);background:var(--surface);color:var(--pc);cursor:pointer}
+.up .pick:hover{background:var(--pc);color:#fff}
+.up input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.up input[type=file]:focus-visible+.pick{outline:3px solid var(--pc);outline-offset:2px}
+.up .msg{font-size:14px;margin-top:8px;color:var(--muted);min-height:1.2em}
+.up .msg.err{color:var(--c4)}
+.up ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.up li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14.5px}
+.up li img{width:44px;height:44px;object-fit:cover;border-radius:6px}
+.up li a{font-weight:700;color:var(--pc);word-break:break-all}
+.up li .sz{color:var(--muted);font-size:13px}
+.up li button{margin-left:auto;font:inherit;font-size:13px;font-weight:700;padding:3px 10px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.up li button:hover,.up li button.sure{border-color:var(--c4);color:var(--c4)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:34px}
+.pager a{flex:1;text-decoration:none;border:2px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--surface);font-weight:700;font-size:15px}
+.pager a:hover{border-color:var(--pc)}
+.pager a.r{text-align:right}
+footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px solid var(--line)}
+@media (max-width:520px){body{font-size:16px}.wrap{padding:0 16px}nav.tabs .row{padding:2px 16px}.hero{padding:18px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ov a.u:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="kicker">雷蒙「超級 AI 個體」課程　第四章　<a href="course-ch3.html" style="color:var(--c0)">← 第三章筆記</a>　<a href="course-ch5.html" style="color:var(--c0)">第五章筆記 →</a>　<a href="course-learning.html" style="color:var(--c0)">課程學習專區</a></div>
+  <h1>把工作交出去：從個人化到系統化</h1>
+  <p class="sub">一頁報告、個人 Wiki、業務工作流、行政工具、n8n 24h 自動化　點上方分頁切換單元</p>
+</div></header>
+<nav class="tabs" aria-label="單元分頁"><div class="row">
+  <a class="tab" href="#overview" data-p="overview" style="--tc:var(--c0)">總覽</a>
+  <a class="tab" href="#u4-1" data-p="u4-1" style="--tc:var(--c1)">4-1 導讀</a>
+  <a class="tab" href="#u4-2" data-p="u4-2" style="--tc:var(--c2)">4-2 一頁報告</a>
+  <a class="tab" href="#u4-3" data-p="u4-3" style="--tc:var(--c3)">4-3 個人 Wiki</a>
+  <a class="tab" href="#u4-4" data-p="u4-4" style="--tc:var(--c4)">4-4 業務工作流</a>
+  <a class="tab" href="#u4-5" data-p="u4-5" style="--tc:var(--c5)">4-5 行政工具系統</a>
+  <a class="tab" href="#u4-6" data-p="u4-6" style="--tc:var(--c1)">4-6 n8n 24h</a>
+  <a class="tab" href="#install" data-p="install" style="--tc:var(--c0)">安裝清單</a>
+</div></nav>
+<main><div class="wrap">
+<section class="panel on" id="overview" style="--pc:var(--c0);--pt:var(--t0)">
+  <div class="hero">
+    <div class="no">CH4 總結</div>
+    <h2>把工作交出去：從個人化到系統化</h2>
+    <p class="oneline">前三章做個人化，Ch4 開始做系統化：人管頭尾，AI 管中間，流程自己跑。</p>
+  </div>
+  <div class="sec">6 個單元</div>
+  <div class="ov"><a class="u" href="#u4-1" style="--uc:var(--c1)"><span class="no">4-1</span><b>導讀</b><span>會用 AI vs 有 AI 工作系統；人只管頭尾</span></a><a class="u" href="#u4-2" style="--uc:var(--c2)"><span class="no">4-2</span><b>一頁報告</b><span>report-page Skill；提案／成果兩種骨架</span></a><a class="u" href="#u4-3" style="--uc:var(--c3)"><span class="no">4-3</span><b>個人 Wiki</b><span>Wisdom 層；visibility；每週自己長</span></a><a class="u" href="#u4-4" style="--uc:var(--c4)"><span class="no">4-4</span><b>業務工作流</b><span>Gmail 標籤→AI→Notion CRM→草稿</span></a><a class="u" href="#u4-5" style="--uc:var(--c5)"><span class="no">4-5</span><b>行政工具系統</b><span>報價單、勞報單、合約；發票；6 道護城河</span></a><a class="u" href="#u4-6" style="--uc:var(--c1)"><span class="no">4-6</span><b>n8n 24h</b><span>本機 vs 雲端；API vs MCP；黃金三步</span></a></div>
+
+  <div class="sec">這章的路線</div>
+  <div class="flow">
+    <div class="s"><b>讓產出看得見</b><span>4-2 一頁報告</span></div>
+    <div class="s"><b>讓 AI 認識你</b><span>4-3 個人 Wiki</span></div>
+    <div class="s"><b>業務流程交出去</b><span>4-4 信件與 CRM</span></div>
+    <div class="s"><b>行政工具與發票</b><span>4-5</span></div>
+    <div class="s"><b>搬上雲端 24h</b><span>4-6 n8n</span></div>
+  </div>
+  <div class="sec">真正在訓練的三個能力</div>
+  <div class="rules">
+    <div><b>把工作拆成 Trigger 到 Outcome</b>　你負責講清楚何時開始、要什麼結果，中間讓 AI 搞定。</div>
+    <div><b>設計煞車</b>　只追加不覆蓋、寄出前人看過、先用假資料測，才敢交車鑰匙。</div>
+    <div><b>從工具操作員變成系統設計者</b>　認知決定自動化的上限。</div>
+  </div>
+  <div class="fb">
+    <h3>對照飛比特現況</h3>
+    <ul>
+      <li class="ok">n8n（Railway）、Ragic 排程總表、錯誤總管、每日待辦、儀表板行政工具都已在運作</li>
+      <li class="ok">金流、寄信、成本資料的紅線已寫進專案規則</li>
+      <li class="todo">還沒有 Wisdom 層的個人 Wiki；一頁報告骨架可套到廠商比價與廣告取捨</li>
+      <li class="todo">用「6 道護城河」逐項檢查儀表板，並確認所有排程都登記在 Asana</li>
+    </ul>
+  </div>
+  <div class="get"><h3>要安裝的東西</h3><ul class="gl"><li><a href="#install">安裝清單</a><span>Pro-Kit 06、07、課程 Skill 與工具連結</span></li></ul></div>
+
+  <div class="pager"><span></span><a class="r" href="#u4-1">下一頁　4-1 導讀 →</a></div>
+</section>
+<section class="panel" id="u4-1" style="--pc:var(--c1);--pt:var(--t1)">
+  <div class="hero">
+    <div class="no">4-1　<a class="src" href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/ch4/4-1-%E6%8A%8A%E5%B7%A5%E4%BD%9C%E4%BA%A4%E5%87%BA%E5%8E%BB%EF%BC%8C%E5%BE%9E%E5%80%8B%E4%BA%BA%E5%8C%96%E5%88%B0%E7%B3%BB%E7%B5%B1%E5%8C%96.md" target="_blank" rel="noopener">看完整原文 ↗</a></div>
+    <h2>把工作交出去：從個人化到系統化</h2>
+    <p class="oneline">能自動化到什麼程度，取決於你對自己工作流程的理解有多深。</p>
+  </div>
+
+  <div class="sec">前三章在做個人化，Ch4 開始做系統化</div>
+  <div class="flow">
+    <div class="s"><b>Ch1</b><span>裝好 Agent、Vault、工作規則</span></div>
+    <div class="s"><b>Ch2</b><span>三層記憶，懂你的語氣與判斷</span></div>
+    <div class="s"><b>Ch3</b><span>萃取專家，掛進工作流</span></div>
+    <div class="s"><b>Ch4</b><span>系統化：工作需求一出現，Agent 自己知道資料在哪、流程怎麼走</span></div>
+  </div>
+  <div class="card full" style="margin-top:14px"><p><b>認知決定成果。</b>現在的模型什麼都能做一點，但做得好不好，看你對自己這門工作理解多深。只有你找得出最該自動化的那件事，因為「好」的標準來自你的認知。</p></div>
+
+  <div class="sec">系統化不等於全自動：人管頭尾</div>
+  <div class="tbl"><table>
+    <thead><tr><th>階段</th><th>誰負責</th><th>做什麼</th></tr></thead>
+    <tbody>
+      <tr><td><b>開始</b></td><td>你</td><td>判斷值不值得做、定義問題與合格標準</td></tr>
+      <tr><td><b>中間</b></td><td>AI</td><td>收集、整理、分類、草擬、比對、提醒</td></tr>
+      <tr><td><b>最後</b></td><td>你</td><td>驗收、取捨，決定是否寄出、合作、上線或付錢</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">你從執行者，變成系統設計者與品質把關者。</p>
+
+  <div class="sec">本章路線</div>
+  <div class="tbl"><table>
+    <thead><tr><th>單元</th><th>主題</th><th>練什麼</th></tr></thead>
+    <tbody>
+      <tr><td>4-2</td><td>一頁報告 Skill</td><td>提案／成果兩種骨架，真渲染取代形容詞</td></tr>
+      <tr><td>4-3</td><td>個人 Wiki</td><td>DIKW 的 Wisdom 層，不用自己維護第二大腦</td></tr>
+      <tr><td>4-4</td><td>業務工作流</td><td>來信判斷、Notion CRM 建檔、自動產草稿</td></tr>
+      <tr><td>4-5</td><td>行政工具系統</td><td>報價單、勞報單、合約、發票</td></tr>
+      <tr><td>4-6</td><td>n8n 24h 自動化</td><td>本機 vs 雲端、AI 寫 workflow</td></tr>
+    </tbody>
+  </table></div>
+  <div class="fb">
+    <h3>對照飛比特現況</h3>
+    <ul>
+      <li class="ok">已經是系統化：n8n 在 Railway 跑排程、Ragic 排程總表、錯誤總管、daily-review 每日待辦</li>
+      <li class="ok">頭尾由人管：專案規則已寫「寄信、發布、付款、金流先問 Jennifer」</li>
+      <li class="todo">盤點哪些流程還在靠記憶或手動：寫出「誰觸發、誰驗收」兩欄</li>
+    </ul>
+  </div>
+
+  <div class="pager"><a href="#overview">← 總覽</a><a class="r" href="#u4-2">4-2 一頁報告 →</a></div>
+</section>
+<section class="panel" id="u4-2" style="--pc:var(--c2);--pt:var(--t2)">
+  <div class="hero">
+    <div class="no">4-2　<a class="src" href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/ch4/4-2-%E6%8F%90%E6%A1%88%E5%A0%B1%E5%91%8ASkill%EF%BC%9A%E4%B8%8D%E7%94%A8%E5%86%8D%E7%9C%8B%E6%BB%BF%E6%BB%BF%E6%96%87%E5%AD%97%EF%BC%8C%E8%AE%93AI%E7%94%A8%E8%A6%96%E8%A6%BA%E5%8C%96%E7%B6%B2%E9%A0%81%E5%81%9A%E5%A0%B1%E5%91%8A.md" target="_blank" rel="noopener">看完整原文 ↗</a></div>
+    <h2>提案報告 Skill：讓 AI 用視覺化網頁做報告</h2>
+    <p class="oneline">AI 查到資料只是第一關，怎麼把資料交到你手上才是第二關。</p>
+  </div>
+
+  <div class="sec">研究要連過兩道關卡</div>
+  <div class="grid">
+    <div class="card"><span class="tag">第一關</span><h3>資料與推論正確</h3><p>來源找對了嗎？數字是真的嗎？結論有沒有跳太快？</p></div>
+    <div class="card"><span class="tag">第二關</span><h3>整理成能快速判斷的格式</h3><p>重點看得見嗎？方案能比較嗎？證據找得到嗎？</p></div>
+  </div>
+  <p class="note">長相類的問題，形容詞不能拿來比較。「A 比較清爽、B 有呼吸感」沒辦法做決定，要把兩個畫面並排放出來。</p>
+
+  <div class="sec">report-page 規定 AI 交報告要做到</div>
+  <div class="tbl"><table>
+    <thead><tr><th>規格</th><th>為什麼</th></tr></thead>
+    <tbody>
+      <tr><td>一份 HTML 就能帶走</td><td>樣式與字型都包在檔案裡，點兩下就開</td></tr>
+      <tr><td>直接做出實際畫面</td><td>要比較長相就並排放，用眼睛判斷</td></tr>
+      <tr><td>數值要真的量</td><td>畫面結果可能跟設定值不同，放實測值</td></tr>
+      <tr><td>深淺色都能讀，要有切換鍵</td><td>不能只準備兩套顏色卻沒按鈕</td></tr>
+      <tr><td>每個方案都寫取捨</td><td>只列好處代表還沒想清楚</td></tr>
+      <tr><td>最後有可複製的成品</td><td>報告不能只有分析</td></tr>
+      <tr><td>有結構的資料畫出形狀</td><td>步驟畫流程、比例畫長條、時間畫時間軸</td></tr>
+      <tr><td>文字可以點著改</td><td>改五個字比叫 AI 改快</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="sec">兩種骨架</div>
+  <div class="grid">
+    <div class="card"><span class="tag">A 提案報告：你要「選」</span><h3>查完資料要做決定時</h3><p>① 決策摘要表（項目／狀態／一句話結論，狀態四種：定案、要你決定、先停、已上線）② 逐項對照，現況卡寫問題、方案卡寫代價 ③ 判準與實測數據 ④ 可直接複製的成品。</p></div>
+    <div class="card"><span class="tag">B 成果報告：你要「驗收」</span><h3>AI 一口氣改了很多時</h3><p>① 結論摘要表（項目／改成什麼／實測）② 每項前後對照，有數字放數字 ③ 踩到的坑與怎麼修，包含 AI 自己出的錯 ④ 還原方式 ⑤ 待辦與待你決定。</p></div>
+  </div>
+
+  <div class="sec">跑一次後的四項驗收</div>
+  <div class="rules">
+    <div><b>三十秒內能不能決定？</b>　摘要表要是讓你讀完全篇才懂，就是沒寫好。</div>
+    <div><b>每個方案有沒有寫代價？</b>　只有好處就退回重寫。</div>
+    <div><b>有結構的東西有沒有畫出來？</b>　整段文字就是偷懶。</div>
+    <div><b>深淺色切換鍵有沒有？</b>　兩種色都要能讀。</div>
+  </div>
+  <p class="note">適用：工具比價、廠商評估、改版前對照、一次改很多東西要交代。不適用：文章、電子報、貼文、回信這類草稿，寫成 .md 就好。選修：存檔小工具可點文字直接改（⌘E 編輯、⌘S 存檔）；搭配 diagram-design 可畫向量架構圖。</p>
+  <div class="fb">
+    <h3>對照飛比特現況</h3>
+    <ul>
+      <li class="ok">本機已有 /report-and-verification（四種回報狀態）；這一份課程筆記本身就是「一頁網頁報告」的做法</li>
+      <li class="todo">下次廠商比價、廣告方案取捨，要求 AI 用「提案報告」骨架交（含代價與實測）</li>
+      <li class="todo">成本與毛利數字的報告只存本機 HTML，不上雲端（成本資料只走內網）</li>
+    </ul>
+  </div>
+  <div class="get"><h3>要安裝的東西</h3><ul class="gl"><li><a href="#install">安裝清單</a><span>report-page Skill 連結</span></li></ul></div>
+
+  <div class="pager"><a href="#u4-1">← 4-1 導讀</a><a class="r" href="#u4-3">4-3 個人 Wiki →</a></div>
+</section>
+<section class="panel" id="u4-3" style="--pc:var(--c3);--pt:var(--t3)">
+  <div class="hero">
+    <div class="no">4-3　<a class="src" href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/ch4/4-3-AI%E7%9F%A5%E8%AD%98%E7%AE%A1%E7%90%86%EF%BC%9A%E6%88%91%E6%80%8E%E9%BA%BC%E6%89%93%E9%80%A0%E7%9C%81%E5%8A%9B%E3%80%81%E6%9B%B4%E8%81%B0%E6%98%8E%E7%9A%84%E5%80%8B%E4%BA%BAWiki.md" target="_blank" rel="noopener">看完整原文 ↗</a></div>
+    <h2>AI 知識管理：打造省力、更聰明的個人 Wiki</h2>
+    <p class="oneline">寫作 Skill 管「怎麼表達」，個人 Wiki 管「有哪些可查背景與判斷脈絡」。</p>
+  </div>
+
+  <div class="sec">寫作 Skill 和個人 Wiki 不是同一件事</div>
+  <div class="tbl"><table>
+    <thead><tr><th>維度</th><th>2-3 個人寫作 Skill</th><th>4-3 個人 Wiki</th></tr></thead>
+    <tbody>
+      <tr><td>DIKW 層次</td><td>Knowledge</td><td><b>Wisdom</b></td></tr>
+      <tr><td>人稱</td><td>第一人稱助理</td><td>第三人稱、中立可考據的百科</td></tr>
+      <tr><td>回答</td><td>我會怎麼寫這段</td><td>我是誰、我為什麼這樣選</td></tr>
+      <tr><td>內容</td><td>語氣規則、禁用詞、結構</td><td>人生階段、重大決定、信念、行為模式</td></tr>
+      <tr><td>誰讀</td><td>你的 AI</td><td>你的 AI 與想認識你的人</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">兩者互相餵養：寫作 Skill 讓 AI 說話像你，Wiki 讓 AI 知道你為什麼這樣判斷，開新對話也不用重講人生背景。</p>
+
+  <div class="sec">Karpathy 喜歡個人 Wiki 的三個理由</div>
+  <div class="grid">
+    <div class="card"><h3>明確</h3><p>AI 記住什麼，打開資料夾就看得到，不是黑箱。</p></div>
+    <div class="card"><h3>你擁有它</h3><p>在你自己的電腦上，不鎖在某家 AI 公司。</p></div>
+    <div class="card"><h3>可以互通</h3><p>就是 Markdown 加圖片，換 AI 也不用重來。</p></div>
+  </div>
+
+  <div class="sec">雷蒙改了三次才做對</div>
+  <div class="rules">
+    <div><b>① 不要一開始做太大</b>　第一版只要讓你看出哪裡要調整就夠了。</div>
+    <div><b>② 隱私看來源，不看題材</b>　已由本人公開、一般人看得到的標 public；日記、私訊、Email、團隊文件、付費內容標 private；混到 private 來源，整篇預設 private。</div>
+    <div><b>③ 從一次建置變成每週復盤進化</b>　低風險（修連結、補已公開來源）事先授權 AI 自己做；高風險（新增重大條目、改論點、改 visibility、涉及私人素材或在世他人評價）先列清單等你確認。寧缺勿濫。</div>
+  </div>
+
+  <div class="sec">做第一批的五步</div>
+  <div class="flow">
+    <div class="s"><b>1 安裝</b><span>personal-wiki Skill</span></div>
+    <div class="s"><b>2 只給 2～3 份素材</b><span>公開的附網址</span></div>
+    <div class="s"><b>3 先看萃取報告再說「確認」</b><span>分類像不像你、來源公私判對沒</span></div>
+    <div class="s"><b>4 打開本機預覽</b><span>公開網址留到 Ch5</span></div>
+    <div class="s"><b>5 跑 status 與 cleanup</b><span>先不急著設每週自動化</span></div>
+  </div>
+  <div class="fb">
+    <h3>對照飛比特現況</h3>
+    <ul>
+      <li class="ok">已有 Vault（Jennifer-Agent）、MEMORY.md、daily log，等於 Knowledge 與紀錄層</li>
+      <li class="ok">已有「未確認不覆寫」的規則（NEVER 整段覆蓋既有資料）</li>
+      <li class="todo">還沒有 Wisdom 層：把「為什麼這樣選」的重大決策（選品、定價、廠商）整理成第三人稱條目</li>
+      <li class="todo">成本、客戶個資一律標 private，且不放雲端</li>
+    </ul>
+  </div>
+  <div class="get"><h3>要安裝的東西</h3><ul class="gl"><li><a href="#install">安裝清單</a><span>personal-wiki Skill 連結</span></li></ul></div>
+
+  <div class="pager"><a href="#u4-2">← 4-2 一頁報告</a><a class="r" href="#u4-4">4-4 業務工作流 →</a></div>
+</section>
+<section class="panel" id="u4-4" style="--pc:var(--c4);--pt:var(--t4)">
+  <div class="hero">
+    <div class="no">4-4　<a class="src" href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/ch4/4-4-%E6%A5%AD%E5%8B%99%E5%B7%A5%E4%BD%9C%E6%B5%81%EF%BC%9A%E4%BF%A1%E4%BB%B6%E8%88%87%E5%BB%A0%E5%95%86%E5%AE%A2%E6%88%B6%E8%B3%87%E6%96%99%E5%BA%AB%E8%87%AA%E5%8B%95%E5%8C%96.md" target="_blank" rel="noopener">看完整原文 ↗</a></div>
+    <h2>業務工作流：信件與廠商／客戶資料庫自動化</h2>
+    <p class="oneline">不用自己操作工具，而是讓 AI 去使用工具。你是老闆，不是工具的操作員。</p>
+  </div>
+
+  <div class="sec">兩個痛點</div>
+  <div class="grid">
+    <div class="card"><span class="tag">痛點 1</span><h3>商業記憶斷層</h3><p>同一品牌 3 月來信、5 月換窗口、8 月再問檔期，因為找不到紀錄，每次都像新客戶從零摸索。</p></div>
+    <div class="card"><span class="tag">痛點 2</span><h3>跨工具切換成本</h3><p>AI 省的不只是打字，是跨工具資料彙整與商業記憶。</p></div>
+  </div>
+
+  <div class="sec">雷蒙每天 8 點的流水線</div>
+  <div class="flow">
+    <div class="s"><b>你打 Gmail 標籤</b><span>3 秒，決定要不要接</span></div>
+    <div class="s"><b>AI 排程掃標籤</b><span>讀信</span></div>
+    <div class="s"><b>Notion CRM 建檔</b><span>查重、更新屬性、追加紀錄</span></div>
+    <div class="s"><b>讀報價與 Sales Kit</b><span>產出 Gmail 草稿</span></div>
+    <div class="s"><b>你看一眼再寄</b><span>驗收</span></div>
+  </div>
+  <p class="note">人負責決策與驗收，AI 負責讀信、查庫、建檔、查報價、寫草稿。</p>
+
+  <div class="sec">三個關鍵動作</div>
+  <div class="tbl"><table>
+    <thead><tr><th>動作</th><th>設計重點</th></tr></thead>
+    <tbody>
+      <tr><td>① Gmail 標籤即指令</td><td>狀態標籤授權 AI 接管（每 2 小時掃一次）；待辦標籤決定怎麼處理（婉拒、納入品牌庫…）</td></tr>
+      <tr><td>② Notion CRM 自動建檔</td><td><b>一品牌一筆，歷史記錄進頁面</b>：先查重；屬性放結構化資料；頁面內文追加每次互動摘要</td></tr>
+      <tr><td>③ 讀報價，產出草稿</td><td>肯定與感謝 → 明確說明現況 → 主動提供替代方案（如電子報版位）；不硬接做不到的承諾</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Notion 當管理中臺的好處：資料庫屬性給 AI 快速記錄，頁面內文保留非結構化脈絡，人看表格、看板、個別頁面都直觀。</p>
+
+  <div class="sec">教 AI 你的流程：兩個設計點</div>
+  <div class="grid">
+    <div class="card"><span class="tag">Trigger 觸發點</span><h3>你希望 AI 何時參與</h3><p>手機勾 Gmail 標籤、每天早上固定掃收件匣，或收到特定主旨的表單通知。挑干擾最少的。</p></div>
+    <div class="card"><span class="tag">Validation 煞車</span><h3>怎麼安全驗收</h3><p>資料庫「只追加、不覆蓋」，避免誤刪舊備忘；寄出前一定人看過草稿。有好煞車才敢交車鑰匙。</p></div>
+  </div>
+  <p class="note">兩條路線：A 口述與對話引導（Claude Code）；B Record & Replay 示範（Codex）。</p>
+  <div class="fb">
+    <h3>對照飛比特現況</h3>
+    <ul>
+      <li class="ok">已有 /jmail、/cs-reply、Gmail 與 Notion 連線，草稿不自動寄出</li>
+      <li class="ok">廠商往來有 Notion「Feebit 知識庫」可當 CRM</li>
+      <li class="todo">設計一組標籤當指令：例如「廠商報價待回」「客服升級」，讓 AI 定時掃並建草稿</li>
+      <li class="todo">廠商資料庫採「一廠商一筆、歷史進頁面」，每次往來只追加不覆蓋</li>
+      <li class="todo">定好商業談判底線寫進 Skill：不主動讓利、等對方先出牌</li>
+    </ul>
+  </div>
+
+  <div class="pager"><a href="#u4-3">← 4-3 個人 Wiki</a><a class="r" href="#u4-5">4-5 行政工具系統 →</a></div>
+</section>
+<section class="panel" id="u4-5" style="--pc:var(--c5);--pt:var(--t5)">
+  <div class="hero">
+    <div class="no">4-5　<a class="src" href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/ch4/4-5-%E8%A1%8C%E6%94%BF%E5%B7%A5%E5%85%B7%E7%B3%BB%E7%B5%B1%EF%BC%9A%E4%B8%80%E7%AB%99%E5%BC%8F%E5%A0%B1%E5%83%B9%E5%96%AE%E3%80%81%E5%8B%9E%E5%A0%B1%E5%96%AE%E3%80%81%E5%90%88%E7%B4%84%E8%88%87%E7%99%BC%E7%A5%A8.md" target="_blank" rel="noopener">看完整原文 ↗</a></div>
+    <h2>行政工具系統：報價單、勞報單、合約與發票</h2>
+    <p class="oneline">把 AI 當成你的外包工程團隊：老闆不讀每一行程式，只把關業務邏輯是否正確。</p>
+  </div>
+
+  <div class="sec">痛點：協作拼裝車</div>
+  <div class="flow">
+    <div class="s"><b>Canva</b><span>排版、Logo、印章</span></div>
+    <div class="s"><b>Word</b><span>擬條款，常漏改客戶名</span></div>
+    <div class="s"><b>Sheets</b><span>算稅算錯一格</span></div>
+    <div class="s"><b>Docs</b><span>線上修訂越改越亂</span></div>
+    <div class="s"><b>Gmail</b><span>轉 PDF 寄出</span></div>
+  </div>
+
+  <div class="sec">學員禮包：單檔 HTML 行政小工具</div>
+  <div class="tbl"><table>
+    <thead><tr><th>模組</th><th>功能</th></tr></thead>
+    <tbody>
+      <tr><td>報價單／請款單</td><td>雙模式切換、5% 營業稅與折讓自動試算、匯款帳戶帶入、A4 列印成 PDF</td></tr>
+      <tr><td>勞務報酬單</td><td>9A／9B／50／92 所得分類；單筆達 20,000 元預扣 10%（50 為 5%）、扣 2.11% 補充保費；算出實領淨額</td></tr>
+      <tr><td>外包專案合約</td><td>內建 6 大條款（驗收 7 日、修改 2 次、智財權移轉等），條文點擊即可修改</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">資料存在你瀏覽器的 localStorage，不需後端；首次 30 秒輸入公司名稱、統編、負責人與匯款帳號，之後全站通用。</p>
+
+  <div class="sec">老闆怎麼跟「外包工程團隊」協作</div>
+  <div class="rules">
+    <div>不需要看懂每一行程式碼，你的價值在「業務邏輯的正確性」與驗收。</div>
+    <div>用業務語言下修改：「印章往左移 20px」「金額加千分位逗號」。</div>
+    <div>AI 同時是工程師、視覺設計師、資料庫總管、前線業務。</div>
+  </div>
+
+  <div class="sec">最後一哩路：查發票、開發票</div>
+  <p class="note" style="margin-top:0">開源工具 paid-tw/einvoice 封裝了 ezPay、綠界等電子發票。對 AI 說一句「查發票」，AI 讀指令、算稅、送出開立；作廢要手動確認按鈕。</p>
+
+  <div class="sec">從本機 Demo 走向正式產品：6 道護城河</div>
+  <div class="tbl"><table>
+    <thead><tr><th>關卡</th><th>常犯盲區</th></tr></thead>
+    <tbody>
+      <tr><td>① 雲端部署</td><td>以為 localhost 別人打得開，電腦一關就消失</td></tr>
+      <tr><td>② 秘密管理</td><td>把 API Key、資料庫密碼寫在前端 HTML</td></tr>
+      <tr><td>③ 身份驗證</td><td>內部工具沒設密碼，或以為藏按鈕就是權限管理</td></tr>
+      <tr><td>④ 金流對帳</td><td>輕信前端回傳的「付款成功」；發票隨意亂開</td></tr>
+      <tr><td>⑤ 成本風控</td><td>公開 AI 工具被爬蟲狂刷，隔天收到大額 API 帳單</td></tr>
+      <tr><td>⑥ 災難復原</td><td>線上出 bug 亂改越改越爛；資料庫重啟資料清空</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">出事後，法律與財務責任由人承擔，AI 不會幫你付帳單或打官司。</p>
+  <div class="fb">
+    <h3>對照飛比特現況</h3>
+    <ul>
+      <li class="ok">儀表板已有多個行政工具：請款與傳票、發票套印、銀行帳務轉換，且用登入保護</li>
+      <li class="ok">電子發票流程有 n8n 與 Ragic 對接；金鑰由 Jennifer 自己建、自己貼</li>
+      <li class="ok">專案規則已有金流與成本資料的紅線，對應 ②④</li>
+      <li class="todo">用 6 道護城河逐項檢查儀表板：特別是 ②金鑰在前端、⑥備份還原</li>
+      <li class="todo">勞報單的稅率與扣繳門檻，請會計師對一次再正式使用</li>
+    </ul>
+  </div>
+  <div class="get"><h3>要安裝的東西</h3><ul class="gl"><li><a href="#install">安裝清單</a><span>contract-tools Skill、einvoice 連結</span></li></ul></div>
+
+  <div class="pager"><a href="#u4-4">← 4-4 業務工作流</a><a class="r" href="#u4-6">4-6 n8n 24h →</a></div>
+</section>
+<section class="panel" id="u4-6" style="--pc:var(--c1);--pt:var(--t1)">
+  <div class="hero">
+    <div class="no">4-6　<a class="src" href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/ch4/4-6-AI-Agent%E5%AF%ABn8n%E8%87%AA%E5%8B%95%E5%8C%96%E5%B7%A5%E4%BD%9C%E6%B5%81.md" target="_blank" rel="noopener">看完整原文 ↗</a></div>
+    <h2>AI Agent 寫 n8n workflow（自動化的自動化）</h2>
+    <p class="oneline">重要業務要掛在不可中斷的獨立主機；你只管清楚 Trigger 到 Outcome，中間讓 AI 搞定。</p>
+  </div>
+
+  <div class="sec">本機自動化 vs 雲端 n8n</div>
+  <div class="tbl"><table>
+    <thead><tr><th>角色</th><th>代表</th><th>定位</th></tr></thead>
+    <tbody>
+      <tr><td>資料中控台</td><td>Notion</td><td>Single Source of Truth，團隊協作與共同資料</td></tr>
+      <tr><td>全天候自動化</td><td>n8n（雲端獨立主機）</td><td>24/7 執行引擎，不可中斷</td></tr>
+      <tr><td>本機排程</td><td>Claude Code Routines、Codex 排程</td><td>需要本機 AI 主動觸發的任務</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">雷蒙每天有 650+ 任務在雲端 n8n 跑。本機電腦一關、網路一斷就下班；重要業務放獨立主機，才不會因為重開機錯過訂單。</p>
+
+  <div class="sec">開發方式的演進</div>
+  <div class="grid">
+    <div class="card"><span class="tag">以前</span><h3>截圖貼 ChatGPT 試錯</h3><p>看到紅字 → 截圖 → 問 ChatGPT → 複製貼回 n8n → 再錯再截，常耗一週。</p></div>
+    <div class="card"><span class="tag">現在</span><h3>Agent 直接查與改</h3><p>手機交辦，AI 查 n8n、改節點、重測，約 3 分鐘修好。</p></div>
+  </div>
+
+  <div class="sec">n8n API 與 n8n MCP 差在哪</div>
+  <div class="tbl"><table>
+    <thead><tr><th>維度</th><th>n8n API</th><th>n8n MCP</th></tr></thead>
+    <tbody>
+      <tr><td>角色</td><td>工廠維護與管線接口（造水管、改代碼）</td><td>AI 的操作雙手（按開關、調用）</td></tr>
+      <tr><td>使用者</td><td>腳本、備份工具、Webhook</td><td>AI Agent</td></tr>
+      <tr><td>串接</td><td>後台生成 API Key，請求帶 X-N8N-API-KEY</td><td>自然語言驅動的 Tool Call</td></tr>
+      <tr><td>比喻</td><td>販賣機的電路板與維修後台</td><td>站在販賣機前幫你按按鈕</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">建議：先給 AI 你的 API Key 就好，MCP 不急著裝，避免吃光 Context。要裝 MCP 就選 CLI 版（能摸本機檔案、能「查 n8n → 改本地程式 → 測試 → 提交」一條龍），WEB 版適合出門隨手查。</p>
+
+  <div class="sec">案例：迷你課學員自動驗證與開通</div>
+  <div class="flow">
+    <div class="s"><b>學員填表</b><span>Email、訂單編號、GitHub 帳號</span></div>
+    <div class="s"><b>比對訂單</b><span>確認有付費</span></div>
+    <div class="s"><b>發 GitHub 邀請</b><span>給專屬 Repo 權限</span></div>
+    <div class="s"><b>回覆並標記已處理</b></div>
+  </div>
+  <p class="note">雷蒙沒寫任何後端程式，跟 AI 對話約 15 分鐘就產出並驗證 workflow。你只要掌握 Trigger 與 Outcome。</p>
+
+  <div class="sec">指揮 AI 寫 n8n 的黃金三步</div>
+  <div class="grid">
+    <div class="card"><span class="tag">Step 1</span><h3>先寫規格</h3><p>確認 6 要素：觸發條件、輸入資料、判斷規則、目的地、錯誤處理、安全限制。不要急著產 JSON。</p></div>
+    <div class="card"><span class="tag">Step 2</span><h3>防禦式 Prompt</h3><p>告訴 AI「先不要產 JSON」，先針對 7 點向你提問確認規格，確認完才產出帶中文命名與註解的 workflow。</p></div>
+    <div class="card"><span class="tag">Step 3</span><h3>匯入前安全檢查</h3><p>憑證放 Credentials 不寫死；無刪除操作；個資不進公開頻道；防無窮迴圈；先用假資料測。</p></div>
+  </div>
+  <p class="note">自動化最危險的地方，是錯誤會被自動放大且高速重複。</p>
+  <div class="fb">
+    <h3>對照飛比特現況</h3>
+    <ul>
+      <li class="ok">n8n 已部署在 Railway 並固定版本；已有 /n8n-change（改前備份、列差異、附版本文字、上線核對）</li>
+      <li class="ok">錯誤總管已建，錯誤一律通知；自動化只用 feebit.automation 帳號</li>
+      <li class="ok">已遵守「不在網頁裡打內部 /rest API」，改用公開 API 加 API key</li>
+      <li class="todo">新流程都先寫 6 要素規格，再讓 AI 產；上線前跑 Step 3 檢查清單</li>
+      <li class="todo">本機排程與 n8n 的分工，確認每個重要流程歸屬哪邊，並同步 Asana 的 AI 排程</li>
+    </ul>
+  </div>
+
+  <div class="pager"><a href="#u4-5">← 4-5 行政工具系統</a><a class="r" href="#install">安裝清單 →</a></div>
+</section>
+<section class="panel" id="install" style="--pc:var(--c0);--pt:var(--t0)">
+  <div class="hero">
+    <div class="no">INSTALL</div>
+    <h2>這章要安裝的東西</h2>
+    <p class="oneline">Ch4 用到 Pro-Kit 06、07，以及課程 skills 資料夾裡的幾個 Skill。</p>
+  </div>
+  <p class="note" style="margin:0 0 6px">課程是付費內容，這裡不放安裝包與章節全文，只放連結與位置。連結是私人 repo，要用有授權的 GitHub 帳號登入。</p>
+  <div class="sec">Pro-Kit 安裝包</div>
+  <div class="grid" id="kits" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"></div>
+  <div class="sec">Skill 與工具</div>
+  <div class="tbl"><table>
+    <thead><tr><th>名稱</th><th>用途</th><th>連結</th></tr></thead>
+    <tbody>
+      <tr><td>report-page</td><td>4-2 一頁視覺化報告</td><td><a href="https://github.com/lifehacker-tw/ai-agent-bootcamp/tree/main/skills/report-page" target="_blank" rel="noopener">課程 Skill ↗</a></td></tr>
+      <tr><td>personal-wiki</td><td>4-3 個人 Wiki</td><td><a href="https://github.com/lifehacker-tw/ai-agent-bootcamp/tree/main/skills/personal-wiki" target="_blank" rel="noopener">課程 Skill ↗</a></td></tr>
+      <tr><td>contract-tools</td><td>4-5 行政小工具套組（報價、勞報、合約）</td><td><a href="https://github.com/lifehacker-tw/ai-agent-bootcamp/tree/main/skills/contract-tools" target="_blank" rel="noopener">課程 Skill ↗</a></td></tr>
+      <tr><td>weekly-review</td><td>每週復盤</td><td><a href="https://github.com/lifehacker-tw/ai-agent-bootcamp/tree/main/skills/weekly-review" target="_blank" rel="noopener">課程 Skill ↗</a></td></tr>
+      <tr><td>paid-tw/einvoice</td><td>4-5 開源電子發票插件（ezPay、綠界等）</td><td>見 4-5 原文</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">安裝外來 Skill 前，先請 AI 檢查來源、腳本與權限，再決定要不要裝。n8n 的 API Key 由你自己建、自己貼，不要交給 AI 代管。</p>
+  <div class="pager"><a href="#u4-6">← 4-6 n8n 24h</a><a class="r" href="#overview">回總覽 →</a></div>
+</section>
+<footer>摘要與個人理解，非課程原文。來源：雷蒙「超級 AI 個體」課程 ch4。</footer>
+</div></main>
+<script>
+(function(){
+  var ids=["overview", "u4-1", "u4-2", "u4-3", "u4-4", "u4-5", "u4-6", "install"];
+  var BASE="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/pro-kit/";
+  var LOCAL="~/Downloads/ai-agent-bootcamp-main 2/pro-kit/";
+  document.documentElement.classList.add("js");
+  var kits=[["06", "tool-integration", "外部工具整合包", "把 Gmail、Notion 等外部工具接給 AI 使用，4-4 用", "done", "var(--c3)"], ["07", "weekly-review", "每週復盤", "4-3 把每週復盤變成 Wiki 更新入口", "done", "var(--c4)"]];
+  var stText={done:"已完成",part:"部分完成",todo:"尚未做"};
+  function prompt(k){
+    return "幫我執行 AI Agent 課程的 Pro-Kit "+k[0]+"「"+k[2]+"」：\n"+BASE+k[0]+"-"+k[1]+".md\n\n【執行前重點】\n1. 這是 private repo，本機已用 GitHub CLI（gh）登入，請用 gh 讀取，不要開瀏覽器\n2. 完整讀完整份文件再行動\n3. 先列出要建立或修改的檔案給我確認，不要覆蓋我現有的檔案";
+  }
+  var box=document.getElementById("kits");
+  if(box)kits.forEach(function(k){
+    var d=document.createElement("div");d.className="kit";d.style.setProperty("--kc",k[5]);
+    var file=k[0]+"-"+k[1]+".md";
+    d.innerHTML='<div class="h"><b>Pro-Kit '+k[0]+'　'+k[2]+'</b><span class="st '+k[4]+'">'+stText[k[4]]+'</span></div><p>'+k[3]+'</p><code>'+LOCAL+file+'</code><div class="acts"><a href="'+BASE+file+'" target="_blank" rel="noopener">開啟課程頁 ↗</a><button type="button" class="cp">複製指令</button></div>';
+    var b=d.querySelector(".cp");
+    b.addEventListener("click",function(){
+      var t=prompt(k);
+      try{navigator.clipboard.writeText(t).then(function(){b.textContent="已複製";setTimeout(function(){b.textContent="複製指令"},1800)},function(){b.textContent="複製失敗，請手動選取"})}catch(e){b.textContent="複製失敗，請手動選取"}
+    });
+    box.appendChild(d);
+  });
+  function show(){
+    var h=(location.hash||"").replace("#","");
+    if(ids.indexOf(h)<0)h="overview";
+    ids.forEach(function(id){var p=document.getElementById(id);if(p)p.classList.toggle("on",id===h)});
+    document.querySelectorAll(".tab").forEach(function(t){
+      if(t.getAttribute("data-p")===h){t.setAttribute("aria-current","page");t.scrollIntoView({inline:"center",block:"nearest"})}
+      else t.removeAttribute("aria-current");
+    });
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange",show);
+  show();
+})();
+</script>
+
+<script>
+(function(){
+  var KEY="feebit-course-links-v1",CH="ch4";
+  var all={};try{all=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){all={}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(all))}catch(e){}}
+  document.querySelectorAll(".panel").forEach(function(p){
+    var id=CH+"/"+p.id,d=document.createElement("section");d.className="up";
+    d.innerHTML='<h3>我的補充連結</h3><p class="hint">這一頁想補充的資料，貼上 Google Drive、Notion 或網頁連結（https 開頭）。資料只存在這台電腦的這個瀏覽器，不會上傳到雲端。</p><form class="lk"><input name="t" placeholder="標題" maxlength="80" required><input name="u" type="url" placeholder="https://…" required><input name="n" placeholder="備註（選填）" maxlength="200"><button class="pick" type="submit">新增</button></form><div class="msg" role="status"></div><ul></ul>';
+    var pager=p.querySelector(".pager");if(pager)p.insertBefore(d,pager);else p.appendChild(d);
+    var ul=d.querySelector("ul"),msg=d.querySelector(".msg"),form=d.querySelector("form");
+    function render(){
+      ul.textContent="";
+      (all[id]||[]).forEach(function(r,i){
+        var li=document.createElement("li"),a=document.createElement("a");
+        a.href=r.u;a.target="_blank";a.rel="noopener";a.textContent=r.t;li.appendChild(a);
+        if(r.n){var s=document.createElement("span");s.className="sz";s.textContent=r.n;li.appendChild(s)}
+        var b=document.createElement("button");b.type="button";b.textContent="刪除";
+        b.addEventListener("click",function(){
+          if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="確定刪除？";setTimeout(function(){b.classList.remove("sure");b.textContent="刪除"},4000);return}
+          all[id].splice(i,1);save();render();msg.textContent="已刪除";msg.className="msg";
+        });
+        li.appendChild(b);ul.appendChild(li);
+      });
+    }
+    form.addEventListener("submit",function(e){
+      e.preventDefault();
+      var u=form.u.value.trim();
+      if(!/^https:\/\//i.test(u)){msg.textContent="連結要以 https:// 開頭。";msg.className="msg err";return}
+      (all[id]=all[id]||[]).push({t:form.t.value.trim(),u:u,n:form.n.value.trim()});
+      save();form.reset();render();msg.textContent="已新增";msg.className="msg";
+    });
+    render();
+  });
+})();
+</script>
+
+</body>
+</html>
