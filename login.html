@@ -54,6 +54,7 @@ const db = supabase.createClient(SB_URL, SB_KEY);
 
 const params = new URLSearchParams(location.search);
 const nextUrl = params.get('next') || 'index.html';
+if (params.get('denied')) { document.getElementById('err-msg').textContent = '此帳號沒有使用權限，請聯絡管理員'; }
 
 // 若已登入直接跳轉
 db.auth.getSession().then(({data:{session}})=>{ if(session) location.href=nextUrl; });
@@ -81,7 +82,7 @@ async function sendMagicLink(){
   const errEl=document.getElementById('err-msg');
   errEl.textContent='';
   if(!email){errEl.textContent='請先填寫電子信箱';return;}
-  const{error}=await db.auth.signInWithOtp({email, options:{emailRedirectTo: location.href.split('?')[0]+'?next='+encodeURIComponent(nextUrl)}});
+  const{error}=await db.auth.signInWithOtp({email, options:{shouldCreateUser:false, emailRedirectTo: location.href.split('?')[0]+'?next='+encodeURIComponent(nextUrl)}});
   if(error){errEl.textContent='寄送失敗：'+error.message;return;}
   document.getElementById('magic-msg').style.display='block';
 }

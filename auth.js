@@ -7,6 +7,7 @@
   const VIEWER_ROLE      = 'finance_viewer';
   const VIEWER_ALLOWED   = 'finance-dashboard.html';
   const FULL_VIEWER_ROLE = 'full_viewer';
+  const ADMIN_ROLE       = 'admin';
   const ADMIN_EMAIL      = 'esuse.adobe@gmail.com';
 
   const path = location.pathname;
@@ -49,7 +50,7 @@
         <div style="margin-bottom:20px;padding:12px 14px;background:#f0fdf4;border-radius:8px;font-size:12px;color:#15803d;line-height:1.6">
           <strong>帳務分析唯讀</strong>：只能查看帳務分析頁面，無法存取其他工具。<br>
           <strong>全站唯讀</strong>：可瀏覽所有工具，但無法編輯／上傳／同步任何資料，也看不到用戶權限管理。<br>
-          不在列表中的帳號（包含你）預設擁有完整權限。
+          <strong>管理員</strong>：完整權限。<br>不在列表中的帳號無法使用工具（你的主帳號除外）。
         </div>
         <div style="margin-bottom:16px">
           <div style="font-size:12px;font-weight:600;color:#374151;margin-bottom:8px">新增用戶</div>
@@ -58,6 +59,7 @@
             <input id="_um_note" type="text" placeholder="備註（選填）" style="width:100px;padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px">
             <select id="_um_role" style="padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px">
               <option value="finance_viewer">帳務分析唯讀</option>
+              <option value="admin">管理員</option>
               <option value="full_viewer">全站唯讀</option>
             </select>
             <button id="_um_add" onclick="_umAdd()" style="padding:8px 16px;background:#2563eb;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">＋ 新增</button>
@@ -82,7 +84,7 @@
         <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #f3f4f6;border-radius:8px;margin-bottom:6px">
           <div style="flex:1;min-width:0">
             <div style="font-size:13px;font-weight:600;color:#1f2937;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.email}</div>
-            <div style="font-size:11px;color:#9ca3af;margin-top:1px">${r.note||''}　角色：${r.role === 'full_viewer' ? '全站唯讀' : '帳務分析唯讀'}　${r.created_at?.slice(0,10)||''}</div>
+            <div style="font-size:11px;color:#9ca3af;margin-top:1px">${r.note||''}　角色：${r.role === 'admin' ? '管理員' : r.role === 'full_viewer' ? '全站唯讀' : '帳務分析唯讀'}　${r.created_at?.slice(0,10)||''}</div>
           </div>
           <button onclick="_umDelete('${r.email.replace(/'/g,"\\'")}',this)" style="padding:4px 10px;border:1px solid #fca5a5;border-radius:6px;background:#fff;color:#dc2626;font-size:12px;cursor:pointer;white-space:nowrap">移除</button>
         </div>`).join('');
@@ -155,13 +157,19 @@
 
       const userEmail = session.user?.email || '';
 
-      // 查 user_roles 表取得角色（找不到 = 完整管理員）
-      const { data: roleRow } = await client.from('user_roles').select('role').eq('email', userEmail).maybeSingle();
+      // 查 user_roles 表取得角色（找不到 = 沒權限，登出並回登入頁）
+      const { data: roleRow, error: roleErr } = await client.from('user_roles').select('role').eq('email', userEmail).maybeSingle();
+      if (roleErr) throw roleErr;
       const role            = roleRow?.role || '';
       const isFinanceViewer = role === VIEWER_ROLE;
       const isFullViewer    = role === FULL_VIEWER_ROLE;
       const isViewer        = isFinanceViewer || isFullViewer;
-      const isAdmin         = !isViewer;
+      const isAdmin         = role === ADMIN_ROLE || userEmail === ADMIN_EMAIL;
+      if (!isAdmin && !isViewer) {
+        await client.auth.signOut();
+        location.href = loginUrl().split('?')[0] + '?denied=1';
+        return;
+      }
 
       // 帳務分析唯讀：只能進 finance-dashboard.html；全站唯讀：不限頁面
       if (isFinanceViewer && !path.includes(VIEWER_ALLOWED)) {
@@ -211,8 +219,10 @@
       else showUI();
 
     } catch (e) {
+      // 驗證出錯時不顯示頁面，登出並回登入頁（避免出錯就放行）
       console.error('[auth.js]', e);
-      document.documentElement.style.visibility = '';
+      try { await window._authClient?.auth.signOut(); } catch (_) {}
+      location.href = loginUrl().split('?')[0] + '?denied=1';
     }
   }
 
