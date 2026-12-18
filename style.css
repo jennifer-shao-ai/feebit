@@ -162,3 +162,21 @@ select:focus, input[type="text"]:focus { border-color: var(--primary); }
 .tool-card-link { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius); font-size: 13px; font-weight: 500; color: var(--gray-800); text-decoration: none; transition: all 0.15s; margin-top: auto; align-self: flex-start; }
 .tool-card-link:hover { background: var(--primary); color: white; border-color: var(--primary); }
 
+/* ── THEME 2026-12：暖米底＋深青綠主色（與課程專區一致）。要還原，刪掉這整段即可 ── */
+:root {
+  --primary: #1f7a70 !important; --primary-light: #dff1ee !important; --primary-dark: #1f5f5b !important;
+  --success: #2f855a; --warning: #b9770e; --danger: #d1503c;
+  --gray-50: #faf8f3; --gray-100: #f4f1ea; --gray-200: #e4dfd2; --gray-300: #d4cdbb;
+  --gray-400: #a29a88; --gray-500: #7a7364; --gray-600: #5f6b69; --gray-700: #3b4a48; --gray-800: #1d2b2a;
+  --sidebar-bg: #12302d; --radius: 12px;
+}
+body { font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; -webkit-font-smoothing: antialiased; }
+.sidebar-logo .brand { font-family: 'Noto Serif TC', 'Songti TC', serif; font-size: 17px; }
+.sidebar-label { color: rgba(255,255,255,0.45); }
+.nav-item { border-radius: 8px; }
+.nav-item.active { background: #1f7a70; box-shadow: inset 3px 0 0 #e8b45c; }
+.topbar { background: #fffdf8; border-bottom: 1px solid var(--gray-200); }
+.topbar-title { font-family: 'Noto Serif TC', 'Songti TC', serif; font-size: 17px; font-weight: 700; }
+.topbar-badge { background: var(--primary-light); color: var(--primary-dark); font-weight: 600; }
+.home-card, .st-stat-card { border: 1px solid var(--gray-200); box-shadow: 0 1px 2px rgba(29,43,42,.06); }
+.home-card:hover { border-color: var(--primary); box-shadow: 0 6px 18px rgba(31,122,112,.14); }
