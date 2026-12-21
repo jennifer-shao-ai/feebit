@@ -10,7 +10,7 @@
 <style>
 .sortable-th{cursor:pointer;user-select:none;white-space:nowrap}.sortable-th:hover{background:var(--gray-100)}.sortable-th .sort-arrow{font-size:10px;color:var(--gray-400);margin-left:3px}
 .step-bar{display:flex;align-items:center;gap:0;margin-bottom:24px}
-.step-bar .step{display:flex;align-items:center;gap:8px;padding:10px 20px;border-radius:var(--radius);font-size:13px;font-weight:600;color:var(--gray-400);background:white;border:1px solid var(--gray-200);flex:1;justify-content:center;position:relative}
+.step-bar .step{display:flex;align-items:center;gap:8px;padding:10px 20px;border-radius:var(--radius);font-size:13px;font-weight:600;color:var(--gray-400);background:var(--surface);border:1px solid var(--gray-200);flex:1;justify-content:center;position:relative}
 .step-bar .step.active{background:var(--primary);color:white;border-color:var(--primary)}
 .step-bar .step.done{background:#dcfce7;color:var(--success);border-color:#bbf7d0}
 .step-bar .step-arrow{font-size:18px;color:var(--gray-400);flex-shrink:0;margin:0 4px}
@@ -20,21 +20,21 @@
 .badge-series{background:#ede9fe;color:#6d28d9}
 .badge-combo-single{background:#fef3c7;color:#d97706}
 .badge-combo-series{background:#fce7f3;color:#9d174d}
-.accordion-card{background:white;border-radius:var(--radius);border:1px solid var(--gray-200);margin-bottom:12px;overflow:hidden}
+.accordion-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--gray-200);margin-bottom:12px;overflow:hidden}
 .accordion-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;font-weight:600;font-size:14px;user-select:none}
 .accordion-header:hover{background:var(--gray-50)}
 .accordion-body{display:none;border-top:1px solid var(--gray-200)}
 .accordion-body.open{display:block}
 .sub-tabs{display:flex;gap:0;border-bottom:1px solid var(--gray-200);background:var(--gray-50);overflow-x:auto}
 .sub-tab{padding:8px 16px;font-size:13px;font-weight:500;color:var(--gray-600);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;background:none;border-top:none;border-left:none;border-right:none;transition:all 0.15s}
-.sub-tab.active{color:var(--primary);border-bottom-color:var(--primary);background:white}
+.sub-tab.active{color:var(--primary);border-bottom-color:var(--primary);background:var(--surface)}
 .sub-tab:hover:not(.active){background:var(--gray-100)}
 .sub-tab-pane{display:none;padding:16px}
 .sub-tab-pane.active{display:block}
 .form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
 .form-group-inline{display:flex;flex-direction:column;gap:4px}
 .form-group-inline label{font-size:12px;font-weight:600;color:var(--gray-600)}
-.form-group-inline input,.form-group-inline select,.form-group-inline textarea{padding:7px 10px;border:1px solid var(--gray-200);border-radius:6px;font-size:13px;outline:none;transition:border-color 0.15s;background:white;width:100%}
+.form-group-inline input,.form-group-inline select,.form-group-inline textarea{padding:7px 10px;border:1px solid var(--gray-200);border-radius:6px;font-size:13px;outline:none;transition:border-color 0.15s;background:var(--surface);width:100%}
 .form-group-inline input:focus,.form-group-inline select:focus,.form-group-inline textarea:focus{border-color:var(--primary)}
 .form-group-inline input.error,.form-group-inline select.error{border-color:var(--danger)}
 .form-group-inline textarea{resize:vertical;min-height:60px}
@@ -57,10 +57,10 @@
 .combination-row{display:grid;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--gray-100)}
 .combination-row:last-child{border-bottom:none}
 .step-actions{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--gray-200)}
-.preview-product{background:white;border:1px solid var(--gray-200);border-radius:var(--radius);padding:14px 16px;margin-bottom:8px}
+.preview-product{background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--radius);padding:14px 16px;margin-bottom:8px}
 .preview-product .pname{font-weight:600;font-size:14px;margin-bottom:6px}
 .preview-product .pmeta{display:flex;gap:12px;font-size:12px;color:var(--gray-600);flex-wrap:wrap}
-.export-group{background:white;border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.export-group{background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px;margin-bottom:12px}
 .export-group h3{font-size:14px;font-weight:600;margin-bottom:10px}
 .error-msg{font-size:11px;color:var(--danger);margin-top:2px}
 .ragic-key-row{display:flex;gap:8px;align-items:flex-end;margin-bottom:16px}
@@ -84,7 +84,7 @@ select[multiple]{padding:4px}
 .expiry-badge.expired{background:#fee2e2;color:#b91c1c}
 .expiry-badge.soon{background:#ffedd5;color:#c2410c}
 .expiry-badge.warn{background:#fef9c3;color:#a16207}
-#validation-panel{background:white;border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+#validation-panel{background:var(--surface);border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px;margin-bottom:16px}
 #validation-panel .val-header{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
 #validation-panel .val-product{margin-bottom:10px}
 #validation-panel .val-product-name{font-size:13px;font-weight:600;margin-bottom:4px}
@@ -95,18 +95,18 @@ select[multiple]{padding:4px}
 .ing-lib-row{display:flex;gap:6px;align-items:center;margin-bottom:8px;padding:6px 8px;background:var(--gray-50);border-radius:6px}
 .ing-lib-row input[type=text]{flex:1;padding:4px 8px;border:1px solid var(--gray-200);border-radius:4px;font-size:12px;outline:none}
 .ing-lib-row input[type=text]:focus{border-color:var(--primary)}
-.ing-lib-dropdown{position:absolute;background:white;border:1px solid var(--gray-200);border-radius:4px;max-height:160px;overflow-y:auto;z-index:100;min-width:220px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.ing-lib-dropdown{position:absolute;background:var(--surface);border:1px solid var(--gray-200);border-radius:4px;max-height:160px;overflow-y:auto;z-index:100;min-width:220px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
 .ing-lib-dropdown .ing-lib-opt{padding:5px 10px;font-size:12px;cursor:pointer;border-bottom:1px solid var(--gray-100)}
 .ing-lib-dropdown .ing-lib-opt:hover{background:var(--primary);color:white}
 .cp-wrap{display:flex;flex-direction:column;gap:4px}
 .cp-pins{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.cp-pin{padding:3px 8px;border:1px solid var(--gray-200);border-radius:4px;background:white;font-size:12px;cursor:pointer;color:var(--gray-700);white-space:nowrap;transition:all .15s}
+.cp-pin{padding:3px 8px;border:1px solid var(--gray-200);border-radius:4px;background:var(--surface);font-size:12px;cursor:pointer;color:var(--gray-700);white-space:nowrap;transition:all .15s}
 .cp-pin:hover{background:var(--gray-100)}
 .cp-pin.on{background:var(--primary);color:white;border-color:var(--primary)}
 .cp-other-wrap{position:relative;flex:1;min-width:100px}
 .cp-inp{width:100%;padding:4px 8px;border:1px solid var(--gray-200);border-radius:4px;font-size:12px;outline:none;box-sizing:border-box}
 .cp-inp:focus{border-color:var(--primary)}
-.cp-dd{position:absolute;top:100%;left:0;right:0;background:white;border:1px solid var(--gray-200);border-radius:4px;max-height:160px;overflow-y:auto;z-index:300;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.cp-dd{position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--gray-200);border-radius:4px;max-height:160px;overflow-y:auto;z-index:300;box-shadow:0 4px 12px rgba(0,0,0,.1)}
 .cp-dd-opt{padding:5px 10px;font-size:12px;cursor:pointer;border-bottom:1px solid var(--gray-100)}
 .cp-dd-opt:hover,.cp-dd-opt:active{background:var(--primary);color:white}
 .btn-save-ing{background:none;border:1px solid var(--gray-200);border-radius:4px;cursor:pointer;padding:2px 6px;font-size:12px;color:var(--gray-600);transition:all .15s;margin-left:2px}
@@ -225,32 +225,32 @@ select[multiple]{padding:4px}
         <div class="card" style="margin-top:16px;background:var(--gray-50);border:1px solid var(--gray-200)">
           <div style="font-size:13px;font-weight:700;color:var(--gray-800);margin-bottom:12px">模板類型說明</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-            <div style="background:white;border-radius:var(--radius);padding:12px;border-left:3px solid #2563eb">
-              <div style="font-weight:700;font-size:13px;color:#1d4ed8;margin-bottom:4px">非組合式｜單一產品</div>
+            <div style="background:var(--surface);border-radius:var(--radius);padding:12px;border-left:3px solid #2563eb">
+              <div style="font-weight:700;font-size:13px;color:#8fbcf0;margin-bottom:4px">非組合式｜單一產品</div>
               <div style="font-size:12px;color:var(--gray-600);line-height:1.6">
                 同一個登錄編號，只有一款配方（無色號差異）。<br>
                 <strong>例：</strong>保濕乳液、洗面乳、化妝水<br>
                 👉 最常用的類型
               </div>
             </div>
-            <div style="background:white;border-radius:var(--radius);padding:12px;border-left:3px solid #7c3aed">
-              <div style="font-weight:700;font-size:13px;color:#6d28d9;margin-bottom:4px">非組合式｜系列產品</div>
+            <div style="background:var(--surface);border-radius:var(--radius);padding:12px;border-left:3px solid #7c3aed">
+              <div style="font-weight:700;font-size:13px;color:#c4b5fd;margin-bottom:4px">非組合式｜系列產品</div>
               <div style="font-size:12px;color:var(--gray-600);line-height:1.6">
                 同一個登錄編號，但有多個色號或型號，每個色號成分配方可能不同。<br>
                 <strong>例：</strong>氣墊粉底（#21 象牙色、#23 自然色）、眼影盤各色號<br>
                 👉 彩妝類最常用
               </div>
             </div>
-            <div style="background:white;border-radius:var(--radius);padding:12px;border-left:3px solid #d97706">
-              <div style="font-weight:700;font-size:13px;color:#b45309;margin-bottom:4px">組合式｜單一產品</div>
+            <div style="background:var(--surface);border-radius:var(--radius);padding:12px;border-left:3px solid #d97706">
+              <div style="font-weight:700;font-size:13px;color:#e0b25a;margin-bottom:4px">組合式｜單一產品</div>
               <div style="font-size:12px;color:var(--gray-600);line-height:1.6">
                 禮盒或套組，包含多個不同品項（不同劑型/用途/種類），用同一個登錄編號一起申報。<br>
                 <strong>例：</strong>保濕禮盒（化妝水＋乳液＋面膜）<br>
                 👉 需分別填每個品項的劑型、用途、種類
               </div>
             </div>
-            <div style="background:white;border-radius:var(--radius);padding:12px;border-left:3px solid #9d174d">
-              <div style="font-weight:700;font-size:13px;color:#9d174d;margin-bottom:4px">組合式｜系列產品</div>
+            <div style="background:var(--surface);border-radius:var(--radius);padding:12px;border-left:3px solid #9d174d">
+              <div style="font-weight:700;font-size:13px;color:#f0a8c4;margin-bottom:4px">組合式｜系列產品</div>
               <div style="font-size:12px;color:var(--gray-600);line-height:1.6">
                 禮盒套組，且同時有多個色號版本。<br>
                 <strong>例：</strong>唇妝禮盒（口紅＋唇線筆），且有多個色系版本<br>
