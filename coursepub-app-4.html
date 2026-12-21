@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<script src="auth.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多台電腦與跨 Agent 環境設定指南 — 飛比特</title>
+<link rel="icon" href="favicon.svg">
+<style>
+:root{--bg:#faf6ee;--surface:#fff;--ink:#2b2622;--muted:#6f655b;--line:#e4dccd}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1916;--surface:#26221e;--ink:#f1ebe0;--muted:#b3a99c;--line:#3a342d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+a.back{color:var(--muted);font-size:14px;text-decoration:none}
+h1{font-size:28px;margin:8px 0 4px}p.sub{color:var(--muted);margin:0 0 24px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.c{display:block;background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:16px 18px;color:inherit;text-decoration:none}
+a.c:hover{border-color:var(--k)}.c b{font-size:18px}.c span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.c.soon{opacity:.55}
+.note{margin-top:28px;font-size:14px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px 16px}
+</style>
+<style>
+h2{font-size:20px;margin:28px 0 10px}
+.lk{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.lk a{display:inline-block;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 16px;color:inherit;text-decoration:none;font-size:15px;font-weight:700}
+.lk a:hover{border-color:var(--k)}
+.mo{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:18px 22px;margin:16px 0}
+.mo h3{margin:0 0 2px;font-size:19px}.mo .d{color:var(--muted);font-size:14px;margin-bottom:8px}
+.mo ul{margin:8px 0 12px;padding-left:20px}.mo li{margin:5px 0}
+.mo .lk{margin:10px 0 0}
+.step{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 18px;margin:10px 0}
+.step b{color:var(--k)}
+</style>
+<style>.ol{margin:6px 0 0;padding-left:0;list-style:none}.ol li{padding:9px 0;border-top:1px solid var(--line)}.ol li:first-child{border-top:0}.ol b{display:block}.ol span{color:var(--muted);font-size:14px}.box{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:14px 20px;margin:14px 0}</style>
+</head>
+<body style="--k:#d9663b">
+<main>
+<a class="back" href="coursepub-appendix.html">← 回附錄總覽</a>
+<h1>多台電腦與跨 Agent 環境設定指南</h1>
+<p class="sub">附錄・一、開始之前：帳號、教材、環境（重點整理，非課程原文）</p>
+<div class="box"><b>一句話</b><br>家用／公司雙機、換筆電時，AI 分身的記憶怎麼帶走<br><span style="color:var(--muted)">什麼時候翻開它：你有第二台電腦，或想用雲端硬碟同步時</span></div>
+<h2>大綱與重點</h2>
+<ul class="ol"><li><b>核心認知：帳號只是「門禁卡」，Vault 才是「AI 員工的辦公室」</b><span>要理解多電腦與多工具怎麼配合，第一步先分清兩件事： 1. AI 訂閱帳號（Claude Pro / ChatGPT Plus 等） ： - 這像一張 「門禁…</span></li><li><b>一、多裝置同步的四大常見錯誤</b><span>當學員意識到「要把資料夾帶到另一台電腦」時，直覺做法往往都是踩坑的開始：</span></li><li><b>二、雷蒙建議的最佳做法：GitHub 管版本，備份工具管復原</b><span>要解決多裝置同步問題，最穩定的做法不是把所有東西塞進同一個地方，而是讓每種工具只負責它擅長的事： - GitHub Private Repo ：作為「已確認…</span></li><li><b>三、常見錯誤怎麼做？（避坑與急救指南）</b><span>如果你過去已經不小心踩了雷，或者在請 AI 同步時遇到狀況，請直接用以下的人話指令對 AI 說：</span></li><li><b>四、同一台電腦跨 Agent 雙棲（Claude Code + Codex）</b><span>很多學員在熟悉了 Claude Code 後，想接著體驗 Codex，常會疑惑： 「資料夾要另外開一個，還是選同一個？</span></li><li><b>五、當 Agent 健忘或讀取受阻時——「主管帶員工」思維</b><span>在多裝置或日常協作中，你可能會遇到類似情況： 「我明明在昨天的對話中教過 AI 怎麼讀取我的私有 GitHub 連結，它當下也說記住了；為什麼今天換了一台電…</span></li></ul>
+<div class="lk"><a href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/appendix/%E5%A4%9A%E5%8F%B0%E9%9B%BB%E8%85%A6%E8%88%87%E8%B7%A8Agent%E7%92%B0%E5%A2%83%E8%A8%AD%E5%AE%9A%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">📖 看完整原文（GitHub，需有授權帳號）↗</a><a href="https://drive.google.com/drive/u/0/folders/1CYScrQpyYYuthgrzXLmNGlqPpCB7g5ia" target="_blank" rel="noopener">📁 附錄（Google 雲端版本）↗</a></div>
+
+</main>
+</body>
+</html>
