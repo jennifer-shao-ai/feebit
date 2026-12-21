@@ -447,11 +447,12 @@ footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px soli
     <div class="card"><span class="tag">要留白</span><ul><li>具體步驟</li><li>用什麼方法</li></ul><p class="m" style="margin-top:6px">結尾補一句：「有更好的做法，提出來討論。」</p></div>
   </div>
 
-  <div class="sec">三個好習慣</div>
+  <div class="sec">四個好習慣</div>
   <div class="grid">
     <div class="card"><span class="n">1</span><h3>討論與執行分兩個對話</h3><p>先討論並產出 plan.md，再開新對話讀它來執行。更省額度、更準。</p></div>
     <div class="card"><span class="n">2</span><h3>背景講不完就用說的</h3><p>語音輸入能多給一倍背景。</p></div>
     <div class="card"><span class="n">3</span><h3>約定「完成要附證據」</h3><p>卡住可以誠實說卡住。課程的 Pro-Kit 11 就是這個。</p></div>
+    <div class="card"><span class="n">4</span><h3>計畫跟著更新，停下來先對清單</h3><p>plan.md 做完一步就打勾，中途改方向請 AI 改寫。較新的模型常做到一半就停下回報，這不等於做完，回一句「對照 plan.md，哪些做完了、哪些還沒？沒做的接著做」。</p></div>
   </div>
 
     <div class="get"><h3>對應的安裝包</h3><ul class="gl">
@@ -470,47 +471,42 @@ footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px soli
   </div>
   <p style="margin-bottom:6px;color:var(--muted);font-size:15px">這是按需回來看的加值單元，沒有外出需求可以先跳過。</p>
 
-  <div class="sec">四種方案</div>
+    <div class="sec">兩個官方做法</div>
   <div class="tbl"><table>
     <thead><tr><th>方案</th><th>配哪個</th><th>特色</th><th>前提</th></tr></thead>
     <tbody>
-      <tr><td>A 手機 ChatGPT App</td><td>Codex</td><td>最順，手機看得到完整歷史</td><td>電腦開著 ChatGPT 桌面版，掃 QR code 配對</td></tr>
-      <tr><td>B Remote Control</td><td>Claude Code</td><td>官方原生、免裝工具</td><td>用 claude.ai 帳號登入；電腦不睡眠；終端機常駐一行指令</td></tr>
-      <tr><td>C HappyCoder</td><td>兩者皆可</td><td>進階：語音、即時接力</td><td>Node 18 以上，安裝 happy-cli</td></tr>
+      <tr><td>A ChatGPT 手機版</td><td>Codex</td><td>官方，選主機後開始或接續工作</td><td>電腦開著 ChatGPT，第一次用手機配對</td></tr>
+      <tr><td>B Claude 手機版</td><td>Claude Code</td><td>官方，用 Remote Control 接回家裡的電腦</td><td>開啟本機對話的遠端功能，或在桌面版開放「新任務」設定</td></tr>
+      <tr><td>C Happy（進階選配）</td><td>兩者皆可</td><td>第三方，整合終端機操作</td><td>有特別需求再看，已能用官方 App 的可跳過</td></tr>
       <tr><td>D Discord／Telegram</td><td>皆可</td><td>全家或團隊群組共用</td><td>自己接一個機器人</td></tr>
     </tbody>
   </table></div>
-
-  <div class="sec">Claude 的三個重點</div>
+  <div class="sec">A：Codex 三步配對</div>
   <div class="grid">
-    <div class="card"><span class="n">1</span><h3>以對話為單位</h3><p>手機只看得到「有開遠端」的對話。舊對話要在裡面打 /rc。</p></div>
-    <div class="card"><span class="n">2</span><h3>手機開新任務要常駐服務</h3><p>電腦先跑 claude remote-control，那個終端機分頁不能關。</p></div>
-    <div class="card"><span class="n">3</span><h3>雲端任務不碰你的電腦</h3><p>手機直接開的任務跑在雲端，讀不到你的檔案與設定。</p></div>
+    <div class="card"><span class="n">1</span><h3>電腦端打開設定</h3><p>ChatGPT 桌面 App → Settings → Connections → Control this Mac or PC，選 Set up 或 Add。</p></div>
+    <div class="card"><span class="n">2</span><h3>手機掃 QR code</h3><p>確認同一個帳號和工作區，依畫面驗證。配對碼只給自己的手機掃。</p></div>
+    <div class="card"><span class="n">3</span><h3>手機開 Codex</h3><p>選剛配對的電腦，接續原本的對話，或選專案開新任務。</p></div>
   </div>
-
-  <div class="sec">斷線會怎樣</div>
-  <div class="tbl"><table>
-    <thead><tr><th>情況</th><th>結果</th></tr></thead>
-    <tbody>
-      <tr><td>電腦睡著或臨時斷網</td><td>自動重連，醒來接回去</td></tr>
-      <tr><td>常駐服務持續斷網</td><td>約 10 分鐘後結束，要重新啟動</td></tr>
-      <tr><td>/rc 互動對話持續斷網</td><td>不逾時，網路回來自動接上</td></tr>
-    </tbody>
-  </table></div>
-
+  <div class="sec">B：Claude 先看你想做哪件事</div>
+  <div class="grid">
+    <div class="card"><span class="tag">接續</span><h3>接著做電腦上那份工作</h3><p>在桌面版 Code 選專案與對話，輸入 /remote-control（簡寫 /rc）授權，再從手機 Code 清單找有電腦圖示的那一段。</p></div>
+    <div class="card"><span class="tag">新任務</span><h3>人在外面才交代新工作</h3><p>桌面版設定裡的 Sessions with no folder，預設關閉，確認是自己的裝置再開。這種新任務不一定知道你的專案在哪。</p></div>
+  </div>
+  <p class="note">進階選用：想在指定專案資料夾從手機開新任務，或平常就用終端機，才需要啟動 claude remote-control；一般不必。手機上只開一般雲端對話，不會自動選中家裡那份檔案。</p>
+  <div class="sec">第一次試，用你認得的檔案</div>
+  <div class="card full"><p>先在家裡電腦打開分身資料夾，再從手機接續，說「只讀這份專案的 README，告訴我第一個小標題和下一步，先別改檔」。對得上就知道接對專案；讀不到，先看主機和資料夾，別急著放大權限。</p></div>
   <div class="sec">連不上，先檢查</div>
   <div class="grid">
-    <div class="card"><h3>在家目錄開的</h3><p>要在專案資料夾開，並接受信任提示。</p></div>
-    <div class="card"><h3>用 API key 登入</h3><p>不支援，要用 /login 走帳號登入。</p></div>
-    <div class="card"><h3>設過環境變數</h3><p>ANTHROPIC_BASE_URL 要取消；DISABLE_TELEMETRY 也會讓功能失效。</p></div>
-    <div class="card"><h3>公司帳號</h3><p>Team／Enterprise 要請管理員先開啟。</p></div>
+    <div class="card"><h3>電腦狀態</h3><p>要保持清醒、連網，桌面 App 開著。</p></div>
+    <div class="card"><h3>帳號與工作區</h3><p>手機和電腦要登入同一組；公司帳號可能由管理員控制。</p></div>
+    <div class="card"><h3>遠端有沒有開</h3><p>重新登入後連不上，先回 Connections 確認遠端連線還開著；那段本機對話也要開遠端。</p></div>
+    <div class="card"><h3>登入方式</h3><p>用 API 金鑰登入的 CLI 不能直接走這個訂閱功能。</p></div>
   </div>
-  <div class="card full" style="margin-top:14px"><h3><span class="tag">隱私</span>檔案有沒有外流</h3><p>電腦只送出 HTTPS，不開對外連接埠，檔案與執行留在本機。但對話紀錄會存在 Anthropic 伺服器上。</p></div>
-
-    <div class="get"><h3>要用到的東西</h3><ul class="gl">
+  <div class="card full" style="margin-top:14px"><h3><span class="tag">安全</span>別為了連線放寬權限</h3><p>不要為了連線關掉公司政策或安全設定；只為了接手對話，不必另開整台電腦的操作權限。截圖前先遮住 QR code、配對碼與網址中的憑證和個資。</p></div>
+<div class="get"><h3>要用到的東西</h3><ul class="gl">
     <li><a href="https://learn.chatgpt.com/docs/remote-connections" target="_blank" rel="noopener">Codex 遠端連線說明 ↗</a><span>方案 A，用 ChatGPT 桌面版配對</span></li>
     <li><a href="https://code.claude.com/docs/en/remote-control" target="_blank" rel="noopener">Claude Remote Control 說明 ↗</a><span>方案 B，Claude 官方文件</span></li>
-    <li><a href="https://happy.engineering/" target="_blank" rel="noopener">HappyCoder ↗</a><span>方案 C，進階用</span></li>
+    <li><a href="https://happy.engineering/" target="_blank" rel="noopener">Happy ↗</a><span>方案 C，進階選配（官方套件名稱為 happy）</span></li>
     <li><a href="https://youtu.be/B-MJGPejk4E" target="_blank" rel="noopener">Discord 機器人教學影片 ↗</a><span>方案 D</span></li>
   </ul></div>
   <div class="drv">📁 <a href="https://drive.google.com/drive/u/0/folders/13fLAuxq2HqFnAtr2LkShEFLhcJ61Wvaw" target="_blank" rel="noopener">第一章課程原文（Google雲端版本）↗</a><br>📦 <a href="https://drive.google.com/drive/u/0/folders/1IqC1UwGgk66wdexSG_jGa5vzL33XH47C" target="_blank" rel="noopener">pro-kit 檔案（Google雲端版本）↗</a></div>
@@ -526,6 +522,7 @@ footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px soli
   </div>
   <p class="note" style="margin:0 0 6px">課程是付費內容，所以這裡不放安裝包與章節全文，只放連結與位置；每個單元標題旁有「看完整原文」連結。進度是 2026-10-21 盤點的結果，之後有裝的話可能已經變了。連結是私人 repo，要用有授權的 GitHub 帳號登入才打得開。</p>
 
+  <div class="card full" style="margin:0 0 14px"><h3><span class="tag">12/21 新版</span>Pro-Kit 更新（12/14 前後）</h3><ul><li>00 v2.13：Mac 安裝包 1.2.2，修正部分電腦卡在 GitHub CLI；已能讀講義就不用重裝，先檢查你正在用的工具，新手不用先裝 Node</li><li>01 v2.19：有舊設定時，AI 會拿你常做的一件事對照現況與課程做法再給方案，看過才改</li><li>02 v2.2：跨 AI Agent 通用適配，只設定實際安裝的工具</li><li>06 v2.14：安裝前先查工具來源與版本，憑證在本機安全位置輸入</li><li>12 v1.9：改為跨 AI Agent 多棲健檢，用同一件工作比較接手前後差別</li><li>原本只用 Claude Code 或 Codex 的老學員不用重跑</li></ul></div>
   <div class="sec">Pro-Kit 安裝包</div>
   <div class="grid" id="kits" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"></div>
 
@@ -545,14 +542,14 @@ footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px soli
   <div class="pager"><a href="#u1-5">← 1-5 手機</a><a class="r" href="#overview">回總覽 →</a></div>
 </section>
 
-<footer>摘要與個人理解，非課程原文。來源：雷蒙「超級 AI 個體」課程 ch1。文字版筆記在 200_Reference/notes/。</footer>
+<footer>摘要與個人理解，非課程原文。來源：雷蒙「超級 AI 個體」課程 ch1。文字版筆記在 200_Reference/notes/。內容最後同步：2026-12-21 對照課程 v1.6.2。</footer>
 </div></main>
 
 <script>
 (function(){
   var ids=["overview","u1-1","u1-2","u1-3","u1-4","u1-5","install"];
   var BASE="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/pro-kit/";
-  var LOCAL="~/Downloads/ai-agent-bootcamp-main 2/pro-kit/";
+  var LOCAL="~/Downloads/ai-agent-bootcamp-main 3-20261221/pro-kit/";
   var kits=[
     ["00","env-setup","AI 基礎環境安裝","裝好 git、Claude Code／Codex，登入 GitHub","done","var(--c1)"],
     ["01","agent-folder-setup","AI 分身起始助手","先訪談再建資料夾與規則檔","done","var(--c1)"],
