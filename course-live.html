@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<script src="auth.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>直播精華筆記 — 飛比特</title>
+<link rel="icon" href="favicon.svg">
+<style>
+:root{--bg:#faf6ee;--surface:#fff;--ink:#2b2622;--muted:#6f655b;--line:#e4dccd}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1916;--surface:#26221e;--ink:#f1ebe0;--muted:#b3a99c;--line:#3a342d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+a.back{color:var(--muted);font-size:14px;text-decoration:none}
+h1{font-size:28px;margin:8px 0 4px}p.sub{color:var(--muted);margin:0 0 24px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.c{display:block;background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:16px 18px;color:inherit;text-decoration:none}
+a.c:hover{border-color:var(--k)}.c b{font-size:18px}.c span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.c.soon{opacity:.55}
+.note{margin-top:28px;font-size:14px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px 16px}
+</style>
+<style>
+h2{font-size:20px;margin:28px 0 10px}
+.lk{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.lk a{display:inline-block;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 16px;color:inherit;text-decoration:none;font-size:15px;font-weight:700}
+.lk a:hover{border-color:var(--k)}
+.mo{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:18px 22px;margin:16px 0}
+.mo h3{margin:0 0 2px;font-size:19px}.mo .d{color:var(--muted);font-size:14px;margin-bottom:8px}
+.mo ul{margin:8px 0 12px;padding-left:20px}.mo li{margin:5px 0}
+.mo .lk{margin:10px 0 0}
+.step{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 18px;margin:10px 0}
+.step b{color:var(--k)}
+</style>
+</head>
+<body style="--k:#d9663b">
+<main>
+<a class="back" href="course-learning.html">← 回課程首頁</a>
+<h1>🎙️ 直播精華筆記</h1>
+<p class="sub">雷蒙「超級 AI 個體」每月主題直播的重點整理（摘要與個人理解，非課程原文）。</p>
+<div class="lk"><a href="https://drive.google.com/drive/u/0/folders/1gMIBEnSJb8yBaYSS6TTUn4z7XZu5BOfs" target="_blank" rel="noopener">📁 直播精華筆記（Google 雲端版本）↗</a></div>
+<div class="mo" style="--k:#d9663b"><h3>9 月主題直播</h3><div class="d">2026-09-16　AI Agent 住在哪、模型怎麼選、拆解互動學習站</div><ul><li>AI 員工的本體就是電腦裡的一個資料夾（Vault）：知識、記憶、規則、技能都在裡面，換工具、換電腦、換模型都能接上，備份好就等於救得回來</li><li>模型不用每次開最強：日常文書、整理用快的模型，複雜寫程式、盤點大計畫才用高階模型，分開用可以省額度又更有效率</li><li>AI 越用越笨，多半是對話太長、腦容量滿了：不同主題開不同對話、像帶員工一樣一次交代少一點，必要時用 Hook 每則訊息自動補提醒</li><li>拆解互動學習站：沒寫一行程式，靠登入驗證、部署、GitHub 看板三個難點，跟 AI 來回討論做出來</li><li>要換 Agent 接手，先叫舊的把進度寫成交接文件；入門推薦桌面版，之後再慢慢接觸終端機</li><li>作品投稿：讓 AI 寫初稿，你負責最後一哩，把卡在哪、怎麼解寫出來最有價值</li></ul><div class="lk"><a href="https://www.youtube.com/live/ehQYio1rM4E" target="_blank" rel="noopener">回放（YouTube） ↗</a><a href="https://ai.lifehacker.tw/reports/20260916-live/" target="_blank" rel="noopener">線上講義 ↗</a></div></div>
+<div class="mo" style="--k:#2f8f83"><h3>10 月主題直播</h3><div class="d">2026-10-24　黑色十月資安、作品放哪裡、Jev 與常駐 Agent</div><ul><li>資安事件變多是因為 AI 讓找漏洞的成本崩掉；沒有 100% 安全，重點是出事時損失有上限，做好換金鑰、盤點、不搶第一波三件事</li><li>作品放哪裡讓 AI 判斷：只有網頁放 Cloudflare Pages，要一點後端先試 Workers，24 小時常駐服務用 Railway，進階才自租 VPS</li><li>拆解學員作品：看到一點要想到三點，把 before／after、踩坑寫出來的作品最有價值</li><li>Jev：只回一個數字、只做選擇題的 AI，大部分人現在用不到，門檻設多少要跑一輪再決定</li><li>常駐 Agent 會主動找你，但你的 Vault 才是本體；指令要講清楚「處理」是什麼意思，不用替 Agent 分一堆角色</li><li>Skill 寫大方向與原則比寫死每個步驟更省 token、AI 也做得更好</li><li>課後三選一：上線資安體檢、用判斷卡試 Jev、把作品投稿到作品圖鑑</li></ul><div class="lk"><a href="https://www.youtube.com/live/1qODMBfCQEk" target="_blank" rel="noopener">回放（YouTube） ↗</a><a href="https://shifu.tw/Course/CoursePlay?courseId=31c4df21-4526-4984-9961-716d4f4a4f25&unitId=a9b838b7-2772-4088-af10-afd8d1d67f06" target="_blank" rel="noopener">課程平台回放 ↗</a><a href="https://ai.lifehacker.tw/reports/20261024-live/" target="_blank" rel="noopener">線上講義 ↗</a></div></div>
+<div class="mo" style="--k:#7a5cc4"><h3>11 月主題直播</h3><div class="d">2026-11-28　出書讓 AI 扛麻煩事、AI 剪輯與動畫、別讓 AI 猜</div><ul><li>課程教材放 GitHub，是因為 AI 最會讀、又能每月更新；讀不懂就讓自己的 AI 用你的程度解說</li><li>只在中間那一格加 AI，公司不會變快；要先跟 AI 交出成果、每個人當一條線的負責人，改工作流程才有用</li><li>出書案例：封面 AI 畫到 70 分人修到 95 分、地圖目錄先出 5 版、三個 Agent 分角度校稿、用 Mockup 與配色模擬再決定</li><li>換到自己的工作上四種情境：對方給檔案（整理成 P0 必改、P1 建議改）、意見很多、人力不足、資訊一直在變</li><li>AI 剪輯：讓剪輯師自己扛一個頻道，先定角色表情卡；12 月起可用 Pro-Kit 13 AI 剪輯工作台</li><li>跟 AI 溝通別讓它猜：直接給參考檔而不是形容詞，先出分鏡表再做整支</li><li>新書宣傳片現場示範：把做好的網站當素材、講清楚界線、像導演一樣講</li><li>工具準備：剪影片用 Claude Opus 5.5 或 Gemini 4 Neon，搭配 Remotion；聲音克隆與訂閱方案讓 AI 查比較表</li></ul><div class="lk"><a href="https://shifu.tw/Course/CoursePlay?courseId=31c4df21-4526-4984-9961-716d4f4a4f25&unitId=2dccd57f-eec4-4b5f-a781-b43e6aae6b42" target="_blank" rel="noopener">課程平台回放 ↗</a><a href="https://ai.lifehacker.tw/reports/20261128-live/" target="_blank" rel="noopener">線上講義 ↗</a></div></div>
+<div class="note">每場筆記只留直播才聽得到的比喻、案例和現場示範；完整內容請看上方雲端資料夾裡的精華筆記。</div>
+</main>
+</body>
+</html>
