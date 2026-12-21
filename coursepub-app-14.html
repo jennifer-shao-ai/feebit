@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<script src="auth.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 怎麼走到 Agent？五個階段一次看懂 — 飛比特</title>
+<link rel="icon" href="favicon.svg">
+<style>
+:root{--bg:#faf6ee;--surface:#fff;--ink:#2b2622;--muted:#6f655b;--line:#e4dccd}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1916;--surface:#26221e;--ink:#f1ebe0;--muted:#b3a99c;--line:#3a342d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+a.back{color:var(--muted);font-size:14px;text-decoration:none}
+h1{font-size:28px;margin:8px 0 4px}p.sub{color:var(--muted);margin:0 0 24px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.c{display:block;background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:16px 18px;color:inherit;text-decoration:none}
+a.c:hover{border-color:var(--k)}.c b{font-size:18px}.c span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.c.soon{opacity:.55}
+.note{margin-top:28px;font-size:14px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px 16px}
+</style>
+<style>
+h2{font-size:20px;margin:28px 0 10px}
+.lk{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.lk a{display:inline-block;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 16px;color:inherit;text-decoration:none;font-size:15px;font-weight:700}
+.lk a:hover{border-color:var(--k)}
+.mo{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:18px 22px;margin:16px 0}
+.mo h3{margin:0 0 2px;font-size:19px}.mo .d{color:var(--muted);font-size:14px;margin-bottom:8px}
+.mo ul{margin:8px 0 12px;padding-left:20px}.mo li{margin:5px 0}
+.mo .lk{margin:10px 0 0}
+.step{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 18px;margin:10px 0}
+.step b{color:var(--k)}
+</style>
+<style>.ol{margin:6px 0 0;padding-left:0;list-style:none}.ol li{padding:9px 0;border-top:1px solid var(--line)}.ol li:first-child{border-top:0}.ol b{display:block}.ol span{color:var(--muted);font-size:14px}.box{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:14px 20px;margin:14px 0}</style>
+</head>
+<body style="--k:#7a5cc4">
+<main>
+<a class="back" href="coursepub-appendix.html">← 回附錄總覽</a>
+<h1>AI 怎麼走到 Agent？五個階段一次看懂</h1>
+<p class="sub">附錄・三、看懂原理與架構（隨時回來查）（重點整理，非課程原文）</p>
+<div class="box"><b>一句話</b><br>AI／ML／DL／LLM／Agent 的層級關係與 Harness 比喻<br><span style="color:var(--muted)">什麼時候翻開它：想搞懂「Agent 不是更厲害的 LLM」到底什麼意思</span></div>
+<h2>大綱與重點</h2>
+<ul class="ol"><li><b>先抓住一句話</b><span>AI 的發展不是一堆名詞硬背，而是一段「上一代撞牆，下一代接棒」的故事。</span></li><li><b>一張表看懂五個時代</b><span>每一代技術都在回答同一個問題：上一代哪裡不夠用？</span></li><li><b>想知道每一站怎麼來的？展開看完整脈絡</b><span>下面是給想追根究底的同學看的背景。</span></li><li><b>回到本課：Agent 不是更厲害的 LLM</b><span>再把重點收束一次。 LLM（ 大型語言模型 ）像是一顆很強的大腦，但預設狀態下，它主要是「你問，它答」。</span></li><li><b>三行對照：最快速版</b><span>一句話總結 ： LLM 是會理解和產生文字的大腦； Agent 則是把這個大腦接上工具，再加上一整套讓它可靠運作的 Harness，讓它能完成多步驟任務的系…</span></li><li><b>想更完整了解？免費的延伸閱讀</b><span>這篇只給你最核心的地圖。如果你想再往下挖，這幾個是查證過、品質不錯的免費資源： Agent／Harness 工程實踐 （跟這門課最直接相關）： - AI A…</span></li></ul>
+<div class="lk"><a href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/appendix/AI%E6%80%8E%E9%BA%BC%E8%B5%B0%E5%88%B0Agent%E3%80%81%E4%BA%94%E5%80%8B%E9%9A%8E%E6%AE%B5%E4%B8%80%E6%AC%A1%E7%9C%8B%E6%87%82.md" target="_blank" rel="noopener">📖 看完整原文（GitHub，需有授權帳號）↗</a><a href="https://drive.google.com/drive/u/0/folders/1CYScrQpyYYuthgrzXLmNGlqPpCB7g5ia" target="_blank" rel="noopener">📁 附錄（Google 雲端版本）↗</a></div>
+
+</main>
+</body>
+</html>
