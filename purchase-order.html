@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.min.css">
 <style>
-.upload-zone{border:2px dashed var(--gray-300);border-radius:var(--radius);padding:28px 24px;text-align:center;cursor:pointer;transition:all .2s;background:#fff}
+.upload-zone{border:2px dashed var(--gray-300);border-radius:var(--radius);padding:28px 24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface)}
 .upload-zone.drag-over{border-color:var(--primary);background:var(--primary-light)}
 .upload-zone .uz-icon{font-size:36px;margin-bottom:6px}
 .upload-zone p{color:var(--gray-600);font-size:13px;margin-top:4px}
@@ -53,7 +53,7 @@
 /* 新增商品 modal */
 .np-modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;align-items:center;justify-content:center}
 .np-modal-bg.show{display:flex}
-.np-modal{background:#fff;border-radius:10px;padding:24px;width:420px;max-width:90vw;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.np-modal{background:var(--surface);border-radius:10px;padding:24px;width:420px;max-width:90vw;box-shadow:0 8px 32px rgba(0,0,0,.2)}
 .np-modal h3{font-size:15px;font-weight:700;margin-bottom:16px}
 .np-row{margin-bottom:10px}
 .np-row label{display:block;font-size:11px;font-weight:600;color:var(--gray-600);margin-bottom:3px}
@@ -85,7 +85,7 @@
 @keyframes spin{to{transform:rotate(360deg)}}
 .loading-msg{color:#fff;font-size:14px;font-weight:600}
 
-#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--gray-800);color:#fff;padding:11px 20px;border-radius:8px;font-size:13px;z-index:1000;transition:transform .25s;white-space:nowrap;pointer-events:none}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--primary);color:#fff;padding:11px 20px;border-radius:8px;font-size:13px;z-index:1000;transition:transform .25s;white-space:nowrap;pointer-events:none}
 #toast.show{transform:translateX(-50%) translateY(0)}
 #toast.success{background:var(--success)}
 #toast.error{background:var(--danger)}
