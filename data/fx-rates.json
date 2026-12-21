@@ -1,75 +1,75 @@
 {
  "source": "彰化銀行外幣即期匯率牌告",
  "url": "https://ae.chb.com.tw/accessible/faces/login/CERates_View",
- "updated": "2026/12/21 15:06:18",
- "fetchedAt": "2026-12-21T07:06:28.458Z",
+ "updated": "2026/12/21 16:55:18",
+ "fetchedAt": "2026-12-21T17:49:58.879Z",
  "note": "即期買入／賣出；cashBuy／cashSell 是現鈔。韓元彰銀牌告沒有，需手動。",
  "rates": {
   "USD": {
-   "buy": 32.99,
-   "sell": 33.09,
-   "cashBuy": 32.74,
-   "cashSell": 33.31
+   "buy": 33.002,
+   "sell": 33.102,
+   "cashBuy": 32.752,
+   "cashSell": 33.322
   },
   "GBP": {
-   "buy": 41.998,
-   "sell": 42.398
+   "buy": 41.978,
+   "sell": 42.378
   },
   "AUD": {
-   "buy": 21.282,
-   "sell": 21.482
+   "buy": 21.298,
+   "sell": 21.498
   },
   "HKD": {
-   "buy": 4.193,
-   "sell": 4.243,
-   "cashBuy": 4.108,
-   "cashSell": 4.268
+   "buy": 4.195,
+   "sell": 4.245,
+   "cashBuy": 4.11,
+   "cashSell": 4.27
   },
   "SGD": {
-   "buy": 25.268,
-   "sell": 25.468
+   "buy": 25.272,
+   "sell": 25.472
   },
   "CAD": {
-   "buy": 22.823,
-   "sell": 23.023
+   "buy": 22.83,
+   "sell": 23.03
   },
   "CHF": {
-   "buy": 37.937,
-   "sell": 38.197
+   "buy": 37.911,
+   "sell": 38.171
   },
   "ZAR": {
    "buy": 1.812,
    "sell": 1.912
   },
   "SEK": {
-   "buy": 3.085,
-   "sell": 3.185
+   "buy": 3.084,
+   "sell": 3.184
   },
   "JPY": {
-   "buy": 0.2021,
-   "sell": 0.2061,
-   "cashBuy": 0.1996,
-   "cashSell": 0.2076
+   "buy": 0.2023,
+   "sell": 0.2063,
+   "cashBuy": 0.1998,
+   "cashSell": 0.2078
   },
   "THB": {
-   "buy": 0.9514,
-   "sell": 0.9914
+   "buy": 0.9506,
+   "sell": 0.9906
   },
   "EUR": {
-   "buy": 35.077,
-   "sell": 35.477,
-   "cashBuy": 34.677,
-   "cashSell": 35.777
+   "buy": 35.075,
+   "sell": 35.475,
+   "cashBuy": 34.675,
+   "cashSell": 35.775
   },
   "NZD": {
-   "buy": 17.598,
-   "sell": 17.798
+   "buy": 17.606,
+   "sell": 17.806
   },
   "CNY": {
-   "buy": 4.9012,
-   "sell": 4.9452,
-   "cashBuy": 4.8232,
-   "cashSell": 5.0232
+   "buy": 4.9009,
+   "sell": 4.9449,
+   "cashBuy": 4.8229,
+   "cashSell": 5.0229
   }
  }
 }
