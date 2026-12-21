@@ -945,7 +945,7 @@ function renderTable(){
     h+=`<tr><td colspan="${span}" style="padding:6px 10px;font-size:10px;font-weight:600;color:var(--gray-500);letter-spacing:.5px;background:var(--gray-50);text-transform:uppercase">各帳戶收支</td></tr>`;
     acctNames.forEach(acct=>{
       let aI=0,aE=0;
-      h+=`<tr style="background:#fafafa"><td style="padding-left:14px;font-size:12px;color:var(--gray-700)">${acct}</td>`;
+      h+=`<tr style="background:var(--gray-50)"><td style="padding-left:14px;font-size:12px;color:var(--gray-700)">${acct}</td>`;
       months.forEach(m=>{
         const a=acctMo[acct][m]||{i:0,e:0};
         aI+=a.i; aE+=a.e;
