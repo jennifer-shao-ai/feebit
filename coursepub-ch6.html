@@ -277,6 +277,17 @@ footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px soli
       <tr><td><b>❌ 固定 Agent Team</b></td><td>你手動開一堆部門</td><td>不建議</td></tr>
     </tbody>
   </table></div>
+  <div class="sec">思考強度：調高，不等於開到最高</div>
+  <div class="card full"><p>現在的旗艦模型（Claude 5 系列、GPT-6 系列，最新名稱以產品現況地圖為準）都內建<b>思考強度</b>：調高時會自己多想幾條路、規劃步驟、回頭檢查，所以不必手動指揮「切成 5 個小員工」。但越高越慢、額度燒越快。</p></div>
+  <div class="tbl"><table>
+    <thead><tr><th>你的狀況</th><th>建議設定</th></tr></thead>
+    <tbody>
+      <tr><td>Claude Max／Ultra（約 USD 100／200 方案）</td><td><b>Opus 5.5 ＋ high</b>：夠快、品質穩，日常幾乎都夠用</td></tr>
+      <tr><td>Claude Pro（約 USD 20 方案）</td><td><b>Opus 5.5 ＋ medium</b>：更省額度</td></tr>
+      <tr><td>什麼時候開 xhigh、max</td><td>只在 high 真的卡關、且確定多想有幫助時</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Claude Code 用 /effort high 或 /effort medium 切換；Codex 在 /model 選單選推理強度。另外：Claude Code 派出去的子代理會讀規則檔，但看不到主對話內容、也不帶內建自動記憶（只有 fork 會繼承），所以每次都必須遵守的事要寫進規則檔，不能只靠記憶。</p>
   <p class="note">主流團隊方向一致：Anthropic 建議從最簡單的單一 prompt 或 workflow 開始；OpenAI 由 root agent 動態建立 subagents；Cognition（Devin）直接寫過《Don't Build Multi-Agents》。先守住 context，不要亂拆部門。</p>
 
   <div class="sec">真正需要多 Agent 的兩個健康場景</div>
@@ -390,6 +401,13 @@ footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px soli
     <div><b>③ 互動測驗站（ai.lifehacker.tw）</b>　網站是互動式考卷，不是講義；進度成果看板；2027 年目標有企業案例故事。</div>
   </div>
 
+  <div class="sec">OpenHour 助教申請</div>
+  <div class="rules">
+    <div><b>申請方式</b>　在課程 Discord 輸入 /ai助教團隊申請，TA Bot 會回你專屬表單連結（只有你自己看得到）。</div>
+    <div><b>已填過課程表單的同學</b>　連結會打開你先前填的那份、資料已帶入，捲到第一頁最下方打開「我想申請 OpenHour 助教的資格」開關，按下一步填完助教題再送出。</div>
+    <div><b>資格</b>　先不限 Premium 會員，所有課程學員都可以申請，讓每週都有 OpenHour。</div>
+  </div>
+
   <div class="sec">給自己的下一步</div>
   <div class="eq"><div class="a">執行門檻降到最低</div><div class="op">→</div><div class="b">什麼才更重要？你的專業判斷、個人品味、親自前行的獨特經驗。</div></div>
   <p class="note">AI 真正送你的禮物是「深度工作的時間」。把工作交給 AI，把時間留給生活。</p>
@@ -419,13 +437,13 @@ footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px soli
   <div class="drv">📁 <a href="https://drive.google.com/drive/u/0/folders/1kmVRYt54Npj3oVllITq8PJG5ZY4HpEYV" target="_blank" rel="noopener">第六章課程原文（Google雲端版本）↗</a><br>📦 <a href="https://drive.google.com/drive/u/0/folders/1IqC1UwGgk66wdexSG_jGa5vzL33XH47C" target="_blank" rel="noopener">pro-kit 檔案（Google雲端版本）↗</a></div>
   <div class="pager"><a href="#u6-4">← 6-4 課程收尾</a><a class="r" href="#overview">回總覽 →</a></div>
 </section>
-<footer>摘要與個人理解，非課程原文。來源：雷蒙「超級 AI 個體」課程 ch6。</footer>
+<footer>摘要與個人理解，非課程原文。來源：雷蒙「超級 AI 個體」課程 ch6。內容最後同步：2026-12-21 對照課程 v1.6.2。</footer>
 </div></main>
 <script>
 (function(){
   var ids=["overview", "u6-1", "u6-2", "u6-3", "u6-4", "install"];
   var BASE="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/pro-kit/";
-  var LOCAL="~/Downloads/ai-agent-bootcamp-main 2/pro-kit/";
+  var LOCAL="~/Downloads/ai-agent-bootcamp-main 3-20261221/pro-kit/";
   document.documentElement.classList.add("js");
   var kits=[["07", "weekly-review", "每週復盤", "6-3 專用：一行指令產出 AI 分身週報", "done", "var(--c3)"]];
   var stText={done:"已完成",part:"部分完成",todo:"尚未做"};
