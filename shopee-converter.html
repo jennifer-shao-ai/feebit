@@ -7,12 +7,12 @@
 <link rel="icon" href="favicon.svg">
 <style>
 :root {
-  --primary: #2563eb; --primary-light: #dbeafe; --primary-dark: #1d4ed8;
+    
   --success: #16a34a; --warning: #d97706; --danger: #dc2626;
-  --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb;
-  --gray-300: #d1d5db; --gray-400: #9ca3af; --gray-500: #6b7280;
-  --gray-600: #4b5563; --gray-700: #374151; --gray-800: #1f2937;
-  --sidebar-bg: #0f172a; --sidebar-w: 220px; --radius: 8px;
+    
+    
+    
+   --sidebar-w: 220px; --radius: 8px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif; background: var(--gray-100); color: var(--gray-800); min-height: 100vh; display: flex; }
@@ -43,13 +43,13 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft
 
 /* ── MAIN ── */
 #main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
-.topbar { background: white; border-bottom: 1px solid var(--gray-200); padding: 0 24px; height: 52px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+.topbar { background: var(--surface); border-bottom: 1px solid var(--gray-200); padding: 0 24px; height: 52px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
 .topbar-title { font-size: 15px; font-weight: 600; }
 .topbar-badge { background: var(--primary); color: white; padding: 2px 8px; border-radius: 12px; font-size: 11px; }
 .page { padding: 24px; flex: 1; max-width: 960px; }
 
 /* ── CARDS ── */
-.card { background: white; border-radius: var(--radius); padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px; }
+.card { background: var(--surface); border-radius: var(--radius); padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px; }
 .card-title { font-size: 14px; font-weight: 600; margin-bottom: 14px; color: var(--gray-800); display: flex; align-items: center; gap: 8px; }
 
 /* ── FORM ── */
@@ -82,11 +82,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft
 .btn-primary:hover { background: var(--primary-dark); }
 .btn-success { background: var(--success); color: white; }
 .btn-success:hover { background: #15803d; }
-.btn-outline { background: white; color: var(--gray-700); border: 1px solid var(--gray-300); }
+.btn-outline { background: var(--surface); color: var(--gray-700); border: 1px solid var(--gray-300); }
 .btn-outline:hover { background: var(--gray-50); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; display: none; align-items: center; justify-content: center; padding: 16px; }
-.modal { background: white; border-radius: 10px; padding: 22px; width: 760px; max-width: 100%; max-height: 90vh; overflow-y: auto; }
+.modal { background: var(--surface); border-radius: 10px; padding: 22px; width: 760px; max-width: 100%; max-height: 90vh; overflow-y: auto; }
 .modal h2 { font-size: 16px; }
 .modal .form-group input[type="password"] { border: 1px solid var(--gray-300); border-radius: 6px; padding: 7px 10px; font-size: 13px; width: 100%; }
 .checkbox-row { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-top: 6px; }
@@ -132,6 +132,7 @@ tr:hover td { background: var(--gray-50); }
   .nav-item.soon { display: none; }
 }
 </style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
