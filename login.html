@@ -6,14 +6,14 @@
 <title>登入 — 飛比特</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--primary:#2563eb;--primary-dark:#1d4ed8;--danger:#dc2626;--gray-100:#f3f4f6;--gray-200:#e5e7eb;--gray-500:#6b7280;--gray-600:#4b5563;--gray-800:#1f2937;--radius:10px}
+:root{--danger:#dc2626;--radius:10px--primary:#4a86e0;--primary-dark:#2f5fb3;--surface:#1a2742;--gray-100:#131d33;--gray-200:#3b5f94;--gray-500:#9fb2cf;--gray-600:#b4c4dc;--gray-800:#e8eefb;color-scheme:dark;}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,'PingFang TC','Microsoft JhengHei',sans-serif;background:var(--gray-100);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.card{background:white;border-radius:16px;padding:40px 36px;width:100%;max-width:400px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
-.brand{font-size:22px;font-weight:800;color:#0f172a;letter-spacing:.5px;margin-bottom:4px}
+.card{background:var(--surface);border-radius:16px;padding:40px 36px;width:100%;max-width:400px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+.brand{font-size:22px;font-weight:800;color:var(--gray-800);letter-spacing:.5px;margin-bottom:4px}
 .sub{font-size:13px;color:var(--gray-500);margin-bottom:32px}
 label{display:block;font-size:12px;font-weight:600;color:var(--gray-600);margin-bottom:5px}
-input{width:100%;padding:10px 12px;border:1px solid var(--gray-200);border-radius:var(--radius);font-size:14px;margin-bottom:16px;transition:border-color .15s;background:white;color:var(--gray-800)}
+input{width:100%;padding:10px 12px;border:1px solid var(--gray-200);border-radius:var(--radius);font-size:14px;margin-bottom:16px;transition:border-color .15s;background:var(--surface);color:var(--gray-800)}
 input:focus{outline:none;border-color:var(--primary)}
 .btn-login{width:100%;padding:11px;border:none;border-radius:var(--radius);background:var(--primary);color:white;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s;margin-top:4px}
 .btn-login:hover{background:var(--primary-dark)}
@@ -21,7 +21,7 @@ input:focus{outline:none;border-color:var(--primary)}
 .err{color:var(--danger);font-size:12px;margin-top:10px;min-height:18px}
 .note{margin-top:24px;font-size:12px;color:var(--gray-500);text-align:center;line-height:1.6}
 .divider{height:1px;background:var(--gray-200);margin:24px 0}
-.btn-magic{width:100%;padding:10px;border:1px solid var(--gray-200);border-radius:var(--radius);background:white;color:var(--gray-600);font-size:13px;cursor:pointer;transition:all .15s}
+.btn-magic{width:100%;padding:10px;border:1px solid var(--gray-200);border-radius:var(--radius);background:var(--surface);color:var(--gray-600);font-size:13px;cursor:pointer;transition:all .15s}
 .btn-magic:hover{border-color:var(--primary);color:var(--primary)}
 .success-msg{background:#dcfce7;color:#15803d;border-radius:var(--radius);padding:12px 14px;font-size:13px;margin-top:12px;display:none}
 </style>
