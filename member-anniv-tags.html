@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>會員紀念日標籤 · 飛比特營運工具箱</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<style>
+#drop-zone{border:2px dashed #cbd5e1;border-radius:10px;padding:40px 24px;text-align:center;cursor:pointer;background:#f8fafc}
+#drop-zone.drag-over{border-color:#2563eb;background:#eff6ff}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:12px 0}
+.stat{background:#f1f5f9;border-radius:8px;padding:8px 10px;font-size:12px}.stat b{display:block;font-size:18px}
+table.t{border-collapse:collapse;width:100%;font-size:12px}table.t th,table.t td{border-bottom:1px solid #e2e8f0;padding:5px 8px;text-align:left}
+.muted{color:#64748b;font-size:12px;line-height:1.7}
+</style>
+</head>
+<body>
+<div id="sidebar">
+  <div class="sidebar-logo"><div class="brand">飛比特 Feebit</div><div class="sub">營運工具箱</div></div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">總覽</div>
+    <a class="nav-item" href="index.html"><span class="icon">🏠</span> 首頁</a>
+    <a class="nav-item" href="skill-tree.html"><span class="icon">🌳</span> 技能樹</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">電商銷售</div>
+    <a class="nav-item active" href="member-anniv-tags.html"><span class="icon">🏷️</span> 會員紀念日標籤</a>
+  </div>
+  <div class="sidebar-footer">v1.0 · Feebit © 2026</div>
+</div>
+<div id="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px"><span class="topbar-title">會員紀念日標籤</span></div>
+    <span class="topbar-badge">v1.0</span>
+  </div>
+  <div class="page">
+    <div class="card">
+      <div class="card-header">📂 上傳 SHOPLINE 會員匯出檔（.xls / .xlsx）</div>
+      <div id="drop-zone"><div style="font-size:34px">🏷️</div><div style="font-weight:600;margin:6px 0">拖曳檔案到這裡，或點一下選檔</div>
+        <div class="muted">只在你的瀏覽器裡處理，會員資料不會上傳到任何地方</div></div>
+      <input type="file" id="file" accept=".xls,.xlsx" style="display:none">
+    </div>
+    <div id="result" style="display:none">
+      <div class="card">
+        <div class="card-header" id="sum"></div>
+        <div class="stats" id="stats"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-success" onclick="dlMain()">⬇️ 下載貼好標籤的會員檔</button>
+          <button class="btn btn-outline" id="btn-bad" onclick="dlBad()">⬇️ 下載「需人工確認」清單</button>
+        </div>
+      </div>
+      <div class="card"><div class="card-header">👀 預覽（前 15 筆）</div><div style="overflow:auto"><table class="t" id="prev"></table></div></div>
+      <div class="card" id="bad-card"><div class="card-header">⚠️ 判斷不出月份（不會出現在下載檔）</div><div style="overflow:auto"><table class="t" id="bad"></table></div></div>
+    </div>
+    <div class="card"><div class="card-header">📖 規則</div><div class="muted">
+      ・只保留「自選紀念日」有填的會員，空白的不列出；欄位與匯出檔相同（59 欄）。<br>
+      ・自動判斷月份：西元年月日、民國年月日、純月日（05/15、0512、2.23）、中文（12月29日）、6～8 碼數字、英文月份；日/月寫反（第一個數字大於 12）取第二個當月份。<br>
+      ・標籤格式「紀念日1月份」～「紀念日12月份」；既有的其他標籤保留，舊格式「紀念日07月」會被換成新格式。<br>
+      ・3 位數字（如 520）視為「月＋兩位日」；判斷不出月份的（如「生日」「test」「0000」）列在需人工確認清單。</div></div>
+  </div>
+</div>
+<script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+<script>
+// ── 月份判斷（與本機 Python 版 memday.py 同邏輯）──
+const CN={'零':0,'〇':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10};
+function cn2num(s){if(!s||![...s].every(c=>c in CN))return null;if(s==='十')return 10;
+  if(s.includes('十')){const[a,b]=s.split('十');return(a?CN[a]:1)*10+(b?CN[b]:0)}return parseInt([...s].map(c=>CN[c]).join(''),10)}
+const EN={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function inr(x,a,b){return x>=a&&x<=b}
+function parseMonth(raw){
+  let s=String(raw).normalize('NFKC').trim();
+  if(!s)return[null,'空白'];
+  const me=s.toLowerCase().match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/);
+  if(me&&/\d/.test(s))return[EN[me[1]],'英文月份'];
+  s=s.replace(/(?<=\d) (?=\d)/g,'');
+  s=s.replace(/(?<=[零〇一二三四五六七八九十])(?=[年月日號号])|(?<=[年月日號号])(?=[零〇一二三四五六七八九十])/g,' ');
+  s=s.replace(/[零〇一二三四五六七八九十]+/g,m=>{const n=cn2num(m);return n!==null?String(n):m});
+  let m=s.match(/(?:(\d{1,4})\s*年)?\s*(\d{1,2})\s*月\s*(\d{1,2})?/);
+  if(m&&inr(+m[2],1,12))return[+m[2],'中文月日'];
+  const t=s.replace(/[年月日號号]/g,'/');
+  const parts=t.split(/[^\d]+/).filter(Boolean);
+  if(parts.length===3){const[y,mo,d]=parts;
+    if(y.length===4||(y.length<=3&&d.length<=2&&+y>31)||y.length>=3){if(inr(+mo,1,12)&&inr(+d,1,31))return[+mo,'年/月/日']}
+    if(d.length===4&&inr(+y,1,12)&&inr(+mo,1,31))return[+y,'月/日/年'];
+    if(inr(+mo,1,12)&&inr(+d,1,31))return[+mo,'年/月/日'];}
+  if(parts.length===2&&parts[0].length===4&&parts[1].length===4&&inr(+parts[1].slice(0,2),1,12)&&inr(+parts[1].slice(2),1,31))return[+parts[1].slice(0,2),'年/MMDD'];
+  if(parts.length===2){const[a,b]=parts;
+    if(a.length<=2&&b.length<=2&&+a>12&&inr(+b,1,12)&&+a<=31)return[+b,'日/月(前>12)'];
+    if(a.length<=2&&b.length<=2&&inr(+a,1,12)&&inr(+b,1,31))return[+a,'月/日'];
+    if(a.length>=3&&inr(+b,1,12))return[+b,'年/月'];}
+  if(parts.length===1){const d=parts[0],L=d.length;
+    if(L===4&&inr(+d.slice(0,2),1,12)&&inr(+d.slice(2),1,31))return[+d.slice(0,2),'MMDD'];
+    if(L===3&&inr(+d[0],1,9)&&inr(+d.slice(1),1,31))return[+d[0],'MDD'];
+    if(L===6&&inr(+d.slice(2,4),1,12)&&inr(+d.slice(4),1,31))return[+d.slice(2,4),'YYMMDD'];
+    if(L===7&&inr(+d.slice(3,5),1,12)&&inr(+d.slice(5),1,31))return[+d.slice(3,5),'民國YYYMMDD'];
+    if(L===8&&!['19','20'].includes(d.slice(0,2))&&inr(+d.slice(0,2),1,12)&&['19','20'].includes(d.slice(4,6)))return[+d.slice(0,2),'MMDDYYYY'];
+    if(L===8&&inr(+d.slice(4,6),1,12)&&inr(+d.slice(6),1,31))return[+d.slice(4,6),'YYYYMMDD'];}
+  return[null,'無法判斷'];
+}
+if(typeof module!=='undefined')module.exports={parseMonth};
+// ── 轉換 ──
+let outRows=null,badRows=null,baseName='';
+function convert(aoa){
+  const head=aoa[0],iA=head.indexOf('自選紀念日'),iT=head.indexOf('標籤'),iN=head.indexOf('全名'),iE=head.indexOf('電郵');
+  if(iA<0||iT<0)throw new Error('找不到「自選紀念日」或「標籤」欄，請確認是 SHOPLINE 會員匯出檔');
+  const out=[head],bad=[],cnt=Array(13).fill(0);let total=0;
+  for(const r of aoa.slice(1)){
+    const row=head.map((_,i)=>r[i]===undefined?'':r[i]),raw=String(row[iA]).trim();
+    if(!raw)continue;total++;
+    const[m,why]=parseMonth(raw);
+    if(m===null){bad.push([row[iN],row[iE],raw,why,row[iT]]);continue}
+    let tags=String(row[iT]).split(',').map(x=>x.trim()).filter(Boolean).filter(x=>!/^紀念日\d{1,2}月份?$/.test(x));
+    tags.push('紀念日'+m+'月份');row[iT]=tags.join(',');cnt[m]++;out.push(row);
+  }
+  return{out,bad,cnt,total,iA,iT,iN};
+}
+function render(res){
+  document.getElementById('result').style.display='';
+  document.getElementById('sum').textContent=`紀念日有填 ${res.total} 筆｜已貼標籤 ${res.out.length-1} 筆｜判斷不出月份 ${res.bad.length} 筆`;
+  document.getElementById('stats').innerHTML=res.cnt.slice(1).map((c,i)=>`<div class="stat">紀念日${i+1}月份<b>${c}</b></div>`).join('');
+  const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  document.getElementById('prev').innerHTML='<tr><th>全名</th><th>自選紀念日（原文）</th><th>標籤</th></tr>'+res.out.slice(1,16).map(r=>`<tr><td>${esc(r[res.iN])}</td><td>${esc(r[res.iA])}</td><td>${esc(r[res.iT])}</td></tr>`).join('');
+  document.getElementById('bad').innerHTML='<tr><th>全名</th><th>電郵</th><th>自選紀念日（原文）</th><th>原因</th></tr>'+res.bad.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('');
+  document.getElementById('bad-card').style.display=res.bad.length?'':'none';
+  document.getElementById('btn-bad').style.display=res.bad.length?'':'none';
+}
+function handle(file){
+  const fr=new FileReader();baseName=file.name.replace(/\.[^.]+$/,'');
+  fr.onload=e=>{try{
+    const wb=XLSX.read(e.target.result,{type:'array'});
+    const aoa=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true});
+    const res=convert(aoa);outRows=res.out;badRows=res.bad;render(res);
+  }catch(err){alert('處理失敗：'+err.message)}};
+  fr.readAsArrayBuffer(file);
+}
+function dlMain(){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(outRows),'Users');XLSX.writeFile(wb,baseName+'_紀念日標籤.xlsx')}
+function dlBad(){const a=[['全名','電郵','自選紀念日(原文)','原因','原有標籤'],...badRows];
+  const csv='\ufeff'+a.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));l.download=baseName+'_需人工確認.csv';l.click()}
+if(typeof document!=='undefined'){
+const dz=document.getElementById('drop-zone'),fi=document.getElementById('file');
+dz.onclick=()=>fi.click();fi.onchange=()=>fi.files[0]&&handle(fi.files[0]);
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('drag-over')};dz.ondragleave=()=>dz.classList.remove('drag-over');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('drag-over');e.dataTransfer.files[0]&&handle(e.dataTransfer.files[0])};
+}
+</script>
+</body>
+</html>
