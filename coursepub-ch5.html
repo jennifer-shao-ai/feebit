@@ -260,6 +260,8 @@ footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px soli
     <div class="card"><span class="tag">4</span><h3>用實際操作取得回饋</h3><p>公開作品有真實使用者；本機作品由自己或測試者先走完核心流程。</p></div>
   </div>
 
+  <div class="card full" style="margin-top:14px"><h3><span class="tag">12 月更新</span>想直接剪出第一支短影音</h3><p>跑 <b>Pro-Kit 13 AI 剪輯工作台</b>：丟一支你講話的影片，選一個風格、看分鏡逐格改，確認後出 30／60 秒的 MP4。沒有影片時也能當動畫導演，先在瀏覽器預覽。建議模型用 Claude Opus 5.5 或 Gemini 4 Neon，推理強度 Medium 以上。</p></div>
+
   <div class="sec">這章的完成標準</div>
   <div class="rules">
     <div>核心功能能跑完，你自己測試過，不只聽 AI 說完成。</div>
@@ -511,6 +513,7 @@ footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px soli
     <p class="oneline">Ch5 的主要工具是 brainstorm Skill 與 Pro-Kit 08（GitHub 備份）。</p>
   </div>
   <p class="note" style="margin:0 0 6px">課程是付費內容，這裡不放安裝包與章節全文，只放連結與位置。連結是私人 repo，要用有授權的 GitHub 帳號登入。</p>
+  <div class="card full" style="margin:0 0 14px"><h3><span class="tag">12/21 新版</span>新增 Pro-Kit 13</h3><ul><li>13 AI 剪輯工作台 v1.0（2026-12-09）：搭配 video-cut Skill，AI 導演先問目標用途和背景，給風格方案，先剪 30／60 秒 Demo</li><li>第一次約 20～30 分鐘（含 AI 幫你裝工具），之後一支片約 10 分鐘；前置先跑過 Pro-Kit 01</li><li>08 v1.3：先確認要備份的資料夾、私人目的地和檔案範圍，再推送並核對結果</li></ul></div>
   <div class="sec">Pro-Kit 安裝包</div>
   <div class="grid" id="kits" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"></div>
   <div class="sec">Skill 與平台</div>
@@ -518,6 +521,7 @@ footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px soli
     <thead><tr><th>名稱</th><th>用途</th><th>連結</th></tr></thead>
     <tbody>
       <tr><td>brainstorm</td><td>5-2 動手前把想法變成計劃</td><td><a href="https://github.com/lifehacker-tw/ai-agent-bootcamp/tree/main/skills/brainstorm" target="_blank" rel="noopener">課程 Skill ↗</a></td></tr>
+      <tr><td>video-cut</td><td>Pro-Kit 13 配套，AI 剪輯導演</td><td><a href="https://github.com/lifehacker-tw/ai-agent-bootcamp/tree/main/skills/video-cut" target="_blank" rel="noopener">課程 Skill ↗</a></td></tr>
       <tr><td>contract-tools</td><td>5-3、5-5 的前後端與護城河案例</td><td><a href="https://github.com/lifehacker-tw/ai-agent-bootcamp/tree/main/skills/contract-tools" target="_blank" rel="noopener">課程 Skill ↗</a></td></tr>
       <tr><td>Cloudflare Pages</td><td>靜態網頁部署</td><td><a href="https://pages.cloudflare.com/" target="_blank" rel="noopener">pages.cloudflare.com ↗</a></td></tr>
       <tr><td>Railway</td><td>需要後端、Bot、資料庫的部署</td><td><a href="https://railway.com/" target="_blank" rel="noopener">railway.com ↗</a></td></tr>
@@ -528,15 +532,15 @@ footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px soli
   <div class="drv">📁 <a href="https://drive.google.com/drive/u/0/folders/1ayg8zwtmpMPBWsfDeyJ_KDr3pW3LCEYC" target="_blank" rel="noopener">第五章課程原文（Google雲端版本）↗</a><br>📦 <a href="https://drive.google.com/drive/u/0/folders/1IqC1UwGgk66wdexSG_jGa5vzL33XH47C" target="_blank" rel="noopener">pro-kit 檔案（Google雲端版本）↗</a></div>
   <div class="pager"><a href="#u5-6">← 5-6 繳交作品</a><a class="r" href="#overview">回總覽 →</a></div>
 </section>
-<footer>摘要與個人理解，非課程原文。來源：雷蒙「超級 AI 個體」課程 ch5。</footer>
+<footer>摘要與個人理解，非課程原文。來源：雷蒙「超級 AI 個體」課程 ch5。內容最後同步：2026-12-21 對照課程 v1.6.2。</footer>
 </div></main>
 <script>
 (function(){
   var ids=["overview", "u5-1", "u5-2", "u5-3", "u5-4", "u5-5", "u5-6", "install"];
   var BASE="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/pro-kit/";
-  var LOCAL="~/Downloads/ai-agent-bootcamp-main 2/pro-kit/";
+  var LOCAL="~/Downloads/ai-agent-bootcamp-main 3-20261221/pro-kit/";
   document.documentElement.classList.add("js");
-  var kits=[["08", "github-backup-and-sync", "GitHub 備份與同步", "5-3 的「能動就存檔」；把分身資料夾安全備份到 GitHub", "done", "var(--c3)"]];
+  var kits=[["08", "github-backup-and-sync", "GitHub 備份與同步", "5-3 的「能動就存檔」；把分身資料夾安全備份到 GitHub", "done", "var(--c3)"], ["13", "ai-video-cut", "AI 剪輯工作台", "5-1 延伸：丟影片或一個想法，AI 導演帶你剪 30／60 秒短影音", "todo", "var(--c4)"]];
   var stText={done:"已完成",part:"部分完成",todo:"尚未做"};
   function prompt(k){
     return "幫我執行 AI Agent 課程的 Pro-Kit "+k[0]+"「"+k[2]+"」：\n"+BASE+k[0]+"-"+k[1]+".md\n\n【執行前重點】\n1. 這是 private repo，本機已用 GitHub CLI（gh）登入，請用 gh 讀取，不要開瀏覽器\n2. 完整讀完整份文件再行動\n3. 先列出要建立或修改的檔案給我確認，不要覆蓋我現有的檔案";
