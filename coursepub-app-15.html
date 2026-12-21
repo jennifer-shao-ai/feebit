@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<script src="auth.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent 完整架構速覽（Claude Code／Codex 雙棲對照） — 飛比特</title>
+<link rel="icon" href="favicon.svg">
+<style>
+:root{--bg:#faf6ee;--surface:#fff;--ink:#2b2622;--muted:#6f655b;--line:#e4dccd}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1916;--surface:#26221e;--ink:#f1ebe0;--muted:#b3a99c;--line:#3a342d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+a.back{color:var(--muted);font-size:14px;text-decoration:none}
+h1{font-size:28px;margin:8px 0 4px}p.sub{color:var(--muted);margin:0 0 24px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.c{display:block;background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:16px 18px;color:inherit;text-decoration:none}
+a.c:hover{border-color:var(--k)}.c b{font-size:18px}.c span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.c.soon{opacity:.55}
+.note{margin-top:28px;font-size:14px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px 16px}
+</style>
+<style>
+h2{font-size:20px;margin:28px 0 10px}
+.lk{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.lk a{display:inline-block;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 16px;color:inherit;text-decoration:none;font-size:15px;font-weight:700}
+.lk a:hover{border-color:var(--k)}
+.mo{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:18px 22px;margin:16px 0}
+.mo h3{margin:0 0 2px;font-size:19px}.mo .d{color:var(--muted);font-size:14px;margin-bottom:8px}
+.mo ul{margin:8px 0 12px;padding-left:20px}.mo li{margin:5px 0}
+.mo .lk{margin:10px 0 0}
+.step{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 18px;margin:10px 0}
+.step b{color:var(--k)}
+</style>
+<style>.ol{margin:6px 0 0;padding-left:0;list-style:none}.ol li{padding:9px 0;border-top:1px solid var(--line)}.ol li:first-child{border-top:0}.ol b{display:block}.ol span{color:var(--muted);font-size:14px}.box{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:14px 20px;margin:14px 0}</style>
+</head>
+<body style="--k:#7a5cc4">
+<main>
+<a class="back" href="coursepub-appendix.html">← 回附錄總覽</a>
+<h1>AI Agent 完整架構速覽（Claude Code／Codex 雙棲對照）</h1>
+<p class="sub">附錄・三、看懂原理與架構（隨時回來查）（重點整理，非課程原文）</p>
+<div class="box"><b>一句話</b><br>每個零件放哪個檔、兩家差在哪，一張全景速查表<br><span style="color:var(--muted)">什麼時候翻開它：1-3 之後，想查「這個設定到底該放哪」</span></div>
+<h2>大綱與重點</h2>
+<ul class="ol"><li><b>先看共同骨架：一台 AI Agent，都是這幾塊</b><span>不管你用 Claude Code 還是 Codex，一台「養得起來」的 AI Agent，骨子裡都有下面這幾個零件。</span></li><li><b>Claude Code 獨有：.claude/ 資料夾長這樣</b><span>Claude Code 把上面那幾塊，集中放在專案的 .claude/ 資料夾（加上家目錄的 ~/.claude/ 當全域層）： 「家目錄」 是你這個使用者…</span></li><li><b>Codex 獨有：~/.codex/ 與 AGENTS.md 長這樣</b><span>Codex 的狀態集中在家目錄的 CODEX_HOME （預設 ~/.codex/ ），指令檔則叫 AGENTS.md ： 幾個 Codex 的差異： - …</span></li><li><b>兩家關鍵差異速查（換工具前看這張就好）</b><span>看完這張你會發現： 真正「綁死你」的東西其實很少。</span></li><li><b>想更深入？</b><span>三層記憶系統 （精煉記憶／使用者畫像／對話歷史）→ Ch2 完整展開。</span></li></ul>
+<div class="lk"><a href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/appendix/%E7%9C%8B%E6%87%82Agent%E5%AE%8C%E6%95%B4%E6%9E%B6%E6%A7%8B%E3%80%81Claude%E8%88%87Codex%E5%B0%8D%E7%85%A7.md" target="_blank" rel="noopener">📖 看完整原文（GitHub，需有授權帳號）↗</a><a href="https://drive.google.com/drive/u/0/folders/1CYScrQpyYYuthgrzXLmNGlqPpCB7g5ia" target="_blank" rel="noopener">📁 附錄（Google 雲端版本）↗</a></div>
+
+</main>
+</body>
+</html>
