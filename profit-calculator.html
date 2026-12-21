@@ -8,13 +8,13 @@
 <link rel="icon" href="favicon.svg">
 <style>
 :root{
-  --primary:#2563eb;--primary-light:#dbeafe;--primary-dark:#1d4ed8;
+  
   --success:#16a34a;--success-light:#dcfce7;
   --warning:#d97706;--warning-light:#fef9c3;
   --danger:#dc2626;--danger-light:#fee2e2;
-  --gray-50:#f9fafb;--gray-100:#f3f4f6;--gray-200:#e5e7eb;
-  --gray-400:#9ca3af;--gray-600:#4b5563;--gray-800:#1f2937;
-  --sidebar-bg:#0f172a;--sidebar-w:220px;--radius:8px;
+  
+  
+  --sidebar-w:220px;--radius:8px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,'PingFang TC','Microsoft JhengHei',sans-serif;background:var(--gray-100);color:var(--gray-800);min-height:100vh;display:flex}
@@ -36,7 +36,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'PingFang TC','Microsoft Jheng
 
 /* main */
 #main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
-.topbar{background:#fff;border-bottom:1px solid var(--gray-200);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar{background:var(--surface);border-bottom:1px solid var(--gray-200);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
 .topbar-title{font-size:15px;font-weight:600}
 .topbar-badge{background:var(--primary);color:#fff;padding:2px 8px;border-radius:12px;font-size:11px}
 .hamburger{display:none;background:none;border:none;cursor:pointer;padding:6px;border-radius:6px;color:var(--gray-800);font-size:20px;line-height:1}
@@ -53,7 +53,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'PingFang TC','Microsoft Jheng
 .tab-pane.active{display:block}
 
 /* cards */
-.card{background:#fff;border-radius:var(--radius);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.07);margin-bottom:16px}
+.card{background:var(--surface);border-radius:var(--radius);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.07);margin-bottom:16px}
 .card-title{font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
 
 /* two-col layout */
@@ -62,7 +62,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'PingFang TC','Microsoft Jheng
 /* form */
 .fg{display:flex;flex-direction:column;gap:4px}
 .fg label{font-size:12px;font-weight:600;color:var(--gray-600)}
-.fg input,.fg select{border:1.5px solid var(--gray-200);border-radius:6px;padding:8px 10px;font-size:14px;font-family:inherit;outline:none;transition:border-color .15s;background:#fff;width:100%}
+.fg input,.fg select{border:1.5px solid var(--gray-200);border-radius:6px;padding:8px 10px;font-size:14px;font-family:inherit;outline:none;transition:border-color .15s;background:var(--surface);width:100%}
 .fg input:focus,.fg select:focus{border-color:var(--primary)}
 .fg input[type=number]{-moz-appearance:textfield}
 .fg input[type=number]::-webkit-inner-spin-button,.fg input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
@@ -79,7 +79,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'PingFang TC','Microsoft Jheng
 
 /* chips */
 .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
-.chip{border:1.5px solid var(--gray-200);border-radius:20px;padding:5px 12px;font-size:12px;cursor:pointer;transition:all .15s;font-weight:600;background:#fff;font-family:inherit}
+.chip{border:1.5px solid var(--gray-200);border-radius:20px;padding:5px 12px;font-size:12px;cursor:pointer;transition:all .15s;font-weight:600;background:var(--surface);font-family:inherit}
 .chip:hover{border-color:var(--primary);color:var(--primary)}
 .chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
 .chip-num{position:relative;width:72px}
@@ -126,7 +126,7 @@ tbody tr:hover{background:var(--gray-50)}
 
 /* history */
 .hist-list{display:flex;flex-direction:column;gap:8px}
-.hist-item{background:#fff;border-radius:var(--radius);padding:14px 16px;border:1.5px solid var(--gray-200);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:12px}
+.hist-item{background:var(--surface);border-radius:var(--radius);padding:14px 16px;border:1.5px solid var(--gray-200);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:12px}
 .hist-item:hover{border-color:var(--primary);box-shadow:0 2px 8px rgba(37,99,235,.1)}
 .hist-info{flex:1;min-width:0}
 .hist-name{font-weight:700;font-size:14px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -153,7 +153,7 @@ tbody tr:hover{background:var(--gray-50)}
 .note{font-size:12px;color:var(--gray-400);line-height:1.8;margin-top:4px}
 
 /* toast */
-#toast{position:fixed;bottom:24px;right:24px;background:#1f2937;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;transform:translateY(8px);transition:all .25s;z-index:999;pointer-events:none}
+#toast{position:fixed;bottom:24px;right:24px;background:var(--primary);color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;transform:translateY(8px);transition:all .25s;z-index:999;pointer-events:none}
 #toast.show{opacity:1;transform:translateY(0)}
 
 /* mobile */
@@ -172,6 +172,7 @@ tbody tr:hover{background:var(--gray-50)}
   .nav-item.soon{display:none}
 }
 </style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -195,7 +196,7 @@ tbody tr:hover{background:var(--gray-50)}
       <span class="topbar-title">毛利試算機</span>
     </div>
     <div style="display:flex;align-items:center;gap:8px">
-      <button id="share-btn" style="padding:4px 12px;font-size:12px;cursor:pointer;border:1px solid var(--gray-200);border-radius:var(--radius);background:white" onclick="shareLink()">🔗 分享連結</button>
+      <button id="share-btn" style="padding:4px 12px;font-size:12px;cursor:pointer;border:1px solid var(--gray-200);border-radius:var(--radius);background:var(--surface)" onclick="shareLink()">🔗 分享連結</button>
       <span class="topbar-badge">💰 即時試算</span>
     </div>
   </div>
@@ -352,7 +353,7 @@ tbody tr:hover{background:var(--gray-50)}
     <div class="tab-pane" id="pane-history">
       <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
         <input type="text" id="h-search" placeholder="搜尋商品名稱…" style="flex:1;min-width:200px;border:1.5px solid var(--gray-200);border-radius:6px;padding:8px 12px;font-size:13px;font-family:inherit;outline:none" oninput="renderHistory()" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--gray-200)'">
-        <select id="h-filter" style="border:1.5px solid var(--gray-200);border-radius:6px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;background:#fff" onchange="renderHistory()">
+        <select id="h-filter" style="border:1.5px solid var(--gray-200);border-radius:6px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;background:var(--surface)" onchange="renderHistory()">
           <option value="all">全部類型</option>
           <option value="single">單品</option>
           <option value="bundle">套組</option>
