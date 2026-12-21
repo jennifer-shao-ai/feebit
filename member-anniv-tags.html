@@ -27,14 +27,18 @@ table.t{border-collapse:collapse;width:100%;font-size:12px}table.t th,table.t td
     <div class="sidebar-label">電商銷售</div>
     <a class="nav-item active" href="member-anniv-tags.html"><span class="icon">🏷️</span> 會員紀念日標籤</a>
   </div>
-  <div class="sidebar-footer">v1.0 · Feebit © 2026</div>
+  <div class="sidebar-footer">v1.1 · Feebit © 2026</div>
 </div>
 <div id="main">
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:10px"><span class="topbar-title">會員紀念日標籤</span></div>
-    <span class="topbar-badge">v1.0</span>
+    <span class="topbar-badge">v1.1</span>
   </div>
   <div class="page">
+    <div class="card" id="last-card">
+      <div class="card-header">🕒 上次上傳紀錄</div>
+      <div class="muted" id="last-info">尚無紀錄</div>
+    </div>
     <div class="card">
       <div class="card-header">📂 上傳 SHOPLINE 會員匯出檔（.xls / .xlsx）</div>
       <div id="drop-zone"><div style="font-size:34px">🏷️</div><div style="font-weight:600;margin:6px 0">拖曳檔案到這裡，或點一下選檔</div>
@@ -100,6 +104,17 @@ function parseMonth(raw){
 }
 if(typeof module!=='undefined')module.exports={parseMonth};
 // ── 轉換 ──
+const LAST_KEY='feebit_member_anniv_last';
+function showLast(extra){const d=JSON.parse(localStorage.getItem(LAST_KEY)||'null');
+  document.getElementById('last-info').innerHTML=d?`最後一位會員加入日期：<b>${d.latest}</b>（共 ${d.count} 位會員）<br>上傳時間：${d.uploadedAt}｜檔案：${d.file}${extra||''}<br>※ 記錄存在這台電腦的這個瀏覽器，換電腦或清除瀏覽資料會不見`:'尚無紀錄';}
+function recordUpload(aoa,fileName){
+  const iJ=aoa[0].indexOf('加入日期');if(iJ<0)return;
+  const dates=aoa.slice(1).map(r=>String(r[iJ]||'').trim()).filter(Boolean);if(!dates.length)return;
+  const latest=dates.reduce((a,b)=>a>b?a:b),prev=JSON.parse(localStorage.getItem(LAST_KEY)||'null');
+  const added=prev?dates.filter(x=>x>prev.latest).length:null;
+  localStorage.setItem(LAST_KEY,JSON.stringify({latest,count:dates.length,file:fileName,uploadedAt:new Date().toLocaleString('zh-TW',{hour12:false})}));
+  showLast(prev?`<br>上一次最後加入日期是 ${prev.latest}，這次比它晚加入的有 <b>${added}</b> 位`:'');
+}
 let outRows=null,badRows=null,baseName='';
 function convert(aoa){
   const head=aoa[0],iA=head.indexOf('自選紀念日'),iT=head.indexOf('標籤'),iN=head.indexOf('全名'),iE=head.indexOf('電郵');
@@ -130,7 +145,7 @@ function handle(file){
   fr.onload=e=>{try{
     const wb=XLSX.read(e.target.result,{type:'array'});
     const aoa=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true});
-    const res=convert(aoa);outRows=res.out;badRows=res.bad;render(res);
+    recordUpload(aoa,file.name);const res=convert(aoa);outRows=res.out;badRows=res.bad;render(res);
   }catch(err){alert('處理失敗：'+err.message)}};
   fr.readAsArrayBuffer(file);
 }
@@ -139,6 +154,7 @@ function dlBad(){const a=[['全名','電郵','自選紀念日(原文)','原因',
   const csv='\ufeff'+a.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
   const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));l.download=baseName+'_需人工確認.csv';l.click()}
 if(typeof document!=='undefined'){
+showLast();
 const dz=document.getElementById('drop-zone'),fi=document.getElementById('file');
 dz.onclick=()=>fi.click();fi.onchange=()=>fi.files[0]&&handle(fi.files[0]);
 dz.ondragover=e=>{e.preventDefault();dz.classList.add('drag-over')};dz.ondragleave=()=>dz.classList.remove('drag-over');
