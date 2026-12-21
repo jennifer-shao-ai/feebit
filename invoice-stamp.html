@@ -9,14 +9,14 @@
 <script>if(location.search.includes("share"))document.documentElement.classList.add("standalone");</script>
 <link rel="stylesheet" href="style.css">
 <style>
-.upload-zone{border:2px dashed var(--gray-300);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;transition:all .2s;background:#fff}
+.upload-zone{border:2px dashed var(--gray-300);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface)}
 .upload-zone.drag-over{border-color:var(--primary);background:var(--primary-light)}
 .upload-zone .uz-icon{font-size:32px;margin-bottom:4px}
 .upload-zone p{color:var(--gray-600);font-size:13px;margin-top:4px}
 .upload-zone .uz-hint{font-size:11px;color:var(--gray-400);margin-top:4px}
 
 .stamp-cached-row{display:flex;align-items:center;gap:14px;padding:10px 14px;background:var(--gray-50);border-radius:var(--radius);margin-bottom:14px}
-.stamp-cached-row img{width:56px;height:56px;object-fit:contain;background:#fff;border:1px solid var(--gray-200);border-radius:6px}
+.stamp-cached-row img{width:56px;height:56px;object-fit:contain;background:var(--surface);border:1px solid var(--gray-200);border-radius:6px}
 .stamp-cached-row .info{flex:1;font-size:12px;color:var(--gray-600);line-height:1.5}
 .stamp-cached-row .info strong{color:var(--gray-800);font-size:13px}
 
@@ -42,7 +42,7 @@
 @keyframes spin{to{transform:rotate(360deg)}}
 .loading-msg{color:#fff;font-size:14px;font-weight:600}
 
-#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--gray-800);color:#fff;padding:11px 20px;border-radius:8px;font-size:13px;z-index:1000;transition:transform .25s;white-space:nowrap;pointer-events:none}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--primary);color:#fff;padding:11px 20px;border-radius:8px;font-size:13px;z-index:1000;transition:transform .25s;white-space:nowrap;pointer-events:none}
 #toast.show{transform:translateX(-50%) translateY(0)}
 #toast.success{background:var(--success)}
 #toast.error{background:var(--danger)}
