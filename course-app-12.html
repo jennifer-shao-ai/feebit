@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<script src="auth.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用說的指揮 AI Agent：語音輸入讓你多給 AI 一倍背景 — 飛比特</title>
+<link rel="icon" href="favicon.svg">
+<style>
+:root{--bg:#faf6ee;--surface:#fff;--ink:#2b2622;--muted:#6f655b;--line:#e4dccd}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1916;--surface:#26221e;--ink:#f1ebe0;--muted:#b3a99c;--line:#3a342d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+a.back{color:var(--muted);font-size:14px;text-decoration:none}
+h1{font-size:28px;margin:8px 0 4px}p.sub{color:var(--muted);margin:0 0 24px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.c{display:block;background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:16px 18px;color:inherit;text-decoration:none}
+a.c:hover{border-color:var(--k)}.c b{font-size:18px}.c span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.c.soon{opacity:.55}
+.note{margin-top:28px;font-size:14px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px 16px}
+</style>
+<style>
+h2{font-size:20px;margin:28px 0 10px}
+.lk{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.lk a{display:inline-block;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 16px;color:inherit;text-decoration:none;font-size:15px;font-weight:700}
+.lk a:hover{border-color:var(--k)}
+.mo{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:18px 22px;margin:16px 0}
+.mo h3{margin:0 0 2px;font-size:19px}.mo .d{color:var(--muted);font-size:14px;margin-bottom:8px}
+.mo ul{margin:8px 0 12px;padding-left:20px}.mo li{margin:5px 0}
+.mo .lk{margin:10px 0 0}
+.step{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 18px;margin:10px 0}
+.step b{color:var(--k)}
+</style>
+<style>.ol{margin:6px 0 0;padding-left:0;list-style:none}.ol li{padding:9px 0;border-top:1px solid var(--line)}.ol li:first-child{border-top:0}.ol b{display:block}.ol span{color:var(--muted);font-size:14px}.box{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:14px 20px;margin:14px 0}</style>
+</head>
+<body style="--k:#2f8f83">
+<main>
+<a class="back" href="course-appendix.html">← 回附錄總覽</a>
+<h1>用說的指揮 AI Agent：語音輸入讓你多給 AI 一倍背景</h1>
+<p class="sub">附錄・二、選工具、認介面（搭配 Ch1）（重點整理，非課程原文）</p>
+<div class="box"><b>一句話</b><br>為什麼用講的比打字更能讓 Agent 做對，雷蒙怎麼用 Typeless<br><span style="color:var(--muted)">什麼時候翻開它：讀完 1-4，發現自己一打字就只剩一兩行、AI 老是用猜的</span></div>
+<h2>大綱與重點</h2>
+<ul class="ol"><li><b>先看我的使用紀錄</b><span>這是我 Typeless 的洞察頁：這個帳號註冊 143 天，就連續用了 143 天，一天都沒斷。</span></li><li><b>為什麼用說的，Agent 反而做得更好？</b></li><li><b>雷蒙的真實用法</b><span>幾個我自己每天在做的場景： - 派任務幾乎不打字 ：2026 年 6 月，我要把學員社群的生日提醒從付費的 MEE6 搬到自己的 Discord 機器人。</span></li><li><b>我用過的語音輸入工具</b><span>這兩年我試過不少工具，原本的主力組合是 Mac Whisper 加 Wispr Flow。</span></li><li><b>為什麼我推薦 Typeless</b><span>我幫它做過幾個比較刁鑽的壓力測試： - 自動過濾贅詞、幫你分段 ：我故意邊講邊夾一堆「嗯、那個、我想想」，還把 Costco 購物清單跟工作會議混在一起講。</span></li><li><b>裝好之後，先做這三個設定</b><span>輸出改成繁體中文 ：預設有時會出現簡體。</span></li><li><b>四個馬上能用的說法</b><span>派任務前，先把背景一口氣講完 想到什麼講什麼，最後補一句讓它先確認： 2. 看完產出，直接講哪裡不對 不用想怎麼寫得精準，像跟同事對稿一樣講：「第二段太硬了…</span></li><li><b>常見卡點</b><span>專有名詞一直聽錯 ：加進個人字典。</span></li></ul>
+<div class="lk"><a href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/appendix/%E7%94%A8%E8%AA%AA%E7%9A%84%E6%8C%87%E6%8F%AEAI-Agent%E3%80%81%E8%AA%9E%E9%9F%B3%E8%BC%B8%E5%85%A5%E8%AE%93%E4%BD%A0%E5%A4%9A%E7%B5%A6AI%E4%B8%80%E5%80%8D%E8%83%8C%E6%99%AF.md" target="_blank" rel="noopener">📖 看完整原文（GitHub，需有授權帳號）↗</a><a href="https://drive.google.com/drive/u/0/folders/1CYScrQpyYYuthgrzXLmNGlqPpCB7g5ia" target="_blank" rel="noopener">📁 附錄（Google 雲端版本）↗</a></div>
+
+</main>
+</body>
+</html>
