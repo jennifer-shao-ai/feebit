@@ -16,7 +16,7 @@
   margin-bottom: 20px;
 }
 .st-stat-card {
-  background: white;
+  background: var(--surface);
   border-radius: var(--radius);
   padding: 16px 20px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.07);
@@ -36,7 +36,7 @@
 .st-stat-sub { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
 
 .st-search-bar {
-  background: white;
+  background: var(--surface);
   border-radius: var(--radius);
   padding: 12px 16px;
   margin-bottom: 16px;
@@ -93,7 +93,7 @@
   margin-bottom: 4px;
 }
 .skill-card {
-  background: white;
+  background: var(--surface);
   border-radius: var(--radius);
   padding: 14px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.07);
@@ -132,12 +132,12 @@
 
 
 /* 交接工具（前員工建立）：橘底 */
-.skill-card.handover { background:#fff7ed; border-color:#fdba74; }
+.skill-card.handover { background:#33241f; border-color:#8a5a3a; }
 .skill-card.handover:hover { border-color:#f97316; box-shadow:0 4px 12px rgba(249,115,22,0.15); }
 .skill-card-where { font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; width:fit-content; }
 .where-cloud { background:#e0f2fe; color:#0369a1; }
 .where-pc { background:#fef3c7; color:#92400e; }
-.skill-card-off { font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; width:fit-content; background:#e5e7eb; color:#4b5563; }
+.skill-card-off { font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; width:fit-content; background:var(--gray-200); color:var(--gray-600); }
 .tag-ESUSE { background:#e0e7ff; color:#3730a3; }
 .icon-ESUSE { background:#e0e7ff; }
 .st-legend { font-size:11px; color:var(--gray-600); margin:6px 0 2px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
@@ -153,7 +153,7 @@
 .tag-自動化   { background:#cffafe; color:#0e7490; }
 .tag-系統     { background:#f1f5f9; color:#475569; border:1px solid #e2e8f0; }
 .tag-生活     { background:#fce7f3; color:#9d174d; }
-.tag-AI-員工   { background:#1e293b; color:#fde68a; }
+.tag-AI-員工   { background:#1e3a5f; color:#bfdbfe; }
 .tag-模擬顧問   { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }
 
 .icon-財務帳務 { background:#dbeafe; }
@@ -165,12 +165,12 @@
 .icon-自動化   { background:#cffafe; }
 .icon-系統     { background:#f1f5f9; }
 .icon-生活     { background:#fce7f3; }
-.icon-AI-員工   { background:#fef3c7; }
+.icon-AI-員工   { background:#dbeafe; }
 
 /* AI 員工卡（有職稱、管理的 skill 與職責） */
-.skill-card.staff { grid-column: span 2; background:linear-gradient(135deg,#fffbeb,#ffffff); border-color:#fcd34d; }
-.skill-card.staff:hover { border-color:#f59e0b; box-shadow:0 4px 12px rgba(245,158,11,0.18); }
-.staff-title { font-size:11px; font-weight:700; color:#b45309; }
+.skill-card.staff { grid-column: span 2; background:linear-gradient(135deg,#1c2f4d,#1a2238); border-color:#4f7bb8; }
+.skill-card.staff:hover { border-color:#7fb2ff; box-shadow:0 4px 14px rgba(79,123,184,0.35); }
+.staff-title { font-size:11px; font-weight:700; color:#8fc1ff; }
 .staff-label { font-size:10px; font-weight:700; color:var(--gray-500); margin-top:2px; }
 .staff-members { display:flex; flex-wrap:wrap; gap:4px; }
 .staff-member { font-size:10px; font-family:monospace; background:#ede9fe; color:#6d28d9; padding:2px 6px; border-radius:6px; }
@@ -195,7 +195,7 @@
 }
 .st-modal-overlay.show { display: flex; }
 .st-modal {
-  background: white; border-radius: 12px; padding: 24px; width: 340px;
+  background: var(--surface); border-radius: 12px; padding: 24px; width: 340px;
   box-shadow: 0 20px 60px rgba(0,0,0,0.2);
 }
 .st-modal-icon { font-size: 36px; margin-bottom: 8px; }
@@ -203,7 +203,7 @@
 .st-modal-tag  { margin-bottom: 12px; }
 .st-modal-desc { font-size: 13px; color: var(--gray-600); margin-bottom: 16px; line-height: 1.6; }
 .st-modal-cmd {
-  background: var(--gray-800); color: #a5f3fc;
+  background: var(--primary); color: #a5f3fc;
   font-family: monospace; font-size: 16px;
   padding: 12px 16px; border-radius: 8px; margin-bottom: 12px;
   display: flex; align-items: center; justify-content: space-between;
@@ -216,7 +216,7 @@
 .st-modal-close {
   width: 100%; padding: 9px;
   border: 1px solid var(--gray-200); border-radius: 6px;
-  background: white; font-size: 13px; cursor: pointer;
+  background: var(--surface); font-size: 13px; cursor: pointer;
   color: var(--gray-600); font-weight: 500;
 }
 .st-modal-close:hover { background: var(--gray-100); }
@@ -226,7 +226,7 @@
   width: 100%; padding: 9px;
   margin-bottom: 8px;
   border-radius: 6px;
-  background: var(--gray-800); color: #a5f3fc;
+  background: var(--primary); color: #a5f3fc;
   font-size: 13px; font-weight: 600; text-decoration: none;
 }
 .st-modal-link:hover { opacity: 0.85; }
