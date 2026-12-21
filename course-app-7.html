@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<script src="auth.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>【圖文解說】三種 AI Agent 入口怎麼選 — 飛比特</title>
+<link rel="icon" href="favicon.svg">
+<style>
+:root{--bg:#faf6ee;--surface:#fff;--ink:#2b2622;--muted:#6f655b;--line:#e4dccd}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1916;--surface:#26221e;--ink:#f1ebe0;--muted:#b3a99c;--line:#3a342d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+a.back{color:var(--muted);font-size:14px;text-decoration:none}
+h1{font-size:28px;margin:8px 0 4px}p.sub{color:var(--muted);margin:0 0 24px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.c{display:block;background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:16px 18px;color:inherit;text-decoration:none}
+a.c:hover{border-color:var(--k)}.c b{font-size:18px}.c span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.c.soon{opacity:.55}
+.note{margin-top:28px;font-size:14px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px 16px}
+</style>
+<style>
+h2{font-size:20px;margin:28px 0 10px}
+.lk{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.lk a{display:inline-block;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 16px;color:inherit;text-decoration:none;font-size:15px;font-weight:700}
+.lk a:hover{border-color:var(--k)}
+.mo{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:18px 22px;margin:16px 0}
+.mo h3{margin:0 0 2px;font-size:19px}.mo .d{color:var(--muted);font-size:14px;margin-bottom:8px}
+.mo ul{margin:8px 0 12px;padding-left:20px}.mo li{margin:5px 0}
+.mo .lk{margin:10px 0 0}
+.step{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 18px;margin:10px 0}
+.step b{color:var(--k)}
+</style>
+<style>.ol{margin:6px 0 0;padding-left:0;list-style:none}.ol li{padding:9px 0;border-top:1px solid var(--line)}.ol li:first-child{border-top:0}.ol b{display:block}.ol span{color:var(--muted);font-size:14px}.box{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:14px 20px;margin:14px 0}</style>
+</head>
+<body style="--k:#2f8f83">
+<main>
+<a class="back" href="course-appendix.html">← 回附錄總覽</a>
+<h1>【圖文解說】三種 AI Agent 入口怎麼選</h1>
+<p class="sub">附錄・二、選工具、認介面（搭配 Ch1）（重點整理，非課程原文）</p>
+<div class="box"><b>一句話</b><br>桌面版、終端機、IDE 的差別與介面地圖<br><span style="color:var(--muted)">什麼時候翻開它：1-2 安裝前，決定自己要從哪個入口進場</span></div>
+<h2>大綱與重點</h2>
+<ul class="ol"><li><b>先講結論</b><span>如果你是新手、非工程背景，或用的是 Windows，我最推薦直接從「桌面版」開始。</span></li><li><b>選的是入口，不是工具</b><span>在使用 AI Agent 前你會遇到一個重要的問題：你要用哪種「入口」跟 AI Agent 協作？</span></li><li><b>桌面版：本課程主線推薦</b><span>桌面版適合大部分剛開始的同學。</span></li><li><b>桌面版介面速查：Claude Code × Codex</b><span>安裝步驟在 1-2 與 Pro-Kit 00。</span></li><li><b>終端機：自由度最高，但不用一開始學</b><span>終端機是一個讓你用「文字命令」操作電腦的 App。</span></li><li><b>想看真實操作示範？影片教學與時間軸速查</b><span>如果你想看桌面版與終端機版的實際操作示範、踩坑避雷（如 cc alias 快速啟動、權限模式切換、絕對路徑快速鍵、MCP 安裝、早報自動化、Discord …</span></li><li><b>IDE：工程師友善，不等於最適合新手</b><span>先解釋一下這個詞：IDE 的全名是 Integrated Development Environment，中文叫「整合開發環境」。</span></li><li><b>我自己的選法</b><span>我現在主推桌面版，因為它對非工程背景的人最友善。</span></li><li><b>最後提醒：入口可以換，資料不要亂放</b><span>看完這麼多工具，你可能會想問：「所以我到底要學哪個，才不會過一年就白學？</span></li></ul>
+<div class="lk"><a href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/appendix/%E6%A1%8C%E9%9D%A2%E7%89%88%E7%B5%82%E7%AB%AF%E6%A9%9FIDE%EF%BC%9A%E4%B8%89%E7%A8%AEAgent%E5%85%A5%E5%8F%A3%E6%80%8E%E9%BA%BC%E9%81%B8%EF%BC%88%E5%9C%96%E6%96%87%E8%A7%A3%E8%AA%AA%EF%BC%89.md" target="_blank" rel="noopener">📖 看完整原文（GitHub，需有授權帳號）↗</a><a href="https://drive.google.com/drive/u/0/folders/1CYScrQpyYYuthgrzXLmNGlqPpCB7g5ia" target="_blank" rel="noopener">📁 附錄（Google 雲端版本）↗</a></div>
+
+</main>
+</body>
+</html>
