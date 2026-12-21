@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<script src="auth.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>【影片教學】三種入口操作示範與時間軸速查 — 飛比特</title>
+<link rel="icon" href="favicon.svg">
+<style>
+:root{--bg:#faf6ee;--surface:#fff;--ink:#2b2622;--muted:#6f655b;--line:#e4dccd}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1916;--surface:#26221e;--ink:#f1ebe0;--muted:#b3a99c;--line:#3a342d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+a.back{color:var(--muted);font-size:14px;text-decoration:none}
+h1{font-size:28px;margin:8px 0 4px}p.sub{color:var(--muted);margin:0 0 24px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.c{display:block;background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:16px 18px;color:inherit;text-decoration:none}
+a.c:hover{border-color:var(--k)}.c b{font-size:18px}.c span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.c.soon{opacity:.55}
+.note{margin-top:28px;font-size:14px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px 16px}
+</style>
+<style>
+h2{font-size:20px;margin:28px 0 10px}
+.lk{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.lk a{display:inline-block;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 16px;color:inherit;text-decoration:none;font-size:15px;font-weight:700}
+.lk a:hover{border-color:var(--k)}
+.mo{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:18px 22px;margin:16px 0}
+.mo h3{margin:0 0 2px;font-size:19px}.mo .d{color:var(--muted);font-size:14px;margin-bottom:8px}
+.mo ul{margin:8px 0 12px;padding-left:20px}.mo li{margin:5px 0}
+.mo .lk{margin:10px 0 0}
+.step{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 18px;margin:10px 0}
+.step b{color:var(--k)}
+</style>
+<style>.ol{margin:6px 0 0;padding-left:0;list-style:none}.ol li{padding:9px 0;border-top:1px solid var(--line)}.ol li:first-child{border-top:0}.ol b{display:block}.ol span{color:var(--muted);font-size:14px}.box{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:14px 20px;margin:14px 0}</style>
+</head>
+<body style="--k:#2f8f83">
+<main>
+<a class="back" href="coursepub-appendix.html">← 回附錄總覽</a>
+<h1>【影片教學】三種入口操作示範與時間軸速查</h1>
+<p class="sub">附錄・二、選工具、認介面（搭配 Ch1）（重點整理，非課程原文）</p>
+<div class="box"><b>一句話</b><br>三支操作影片 ＋ 分秒時間戳，跳著看不用拖進度條<br><span style="color:var(--muted)">什麼時候翻開它：文字看不懂某個操作，想直接看真實畫面</span></div>
+<h2>大綱與重點</h2>
+<ul class="ol"><li><b>為什麼需要這份影片速查？</b><span>很多操作在文章中用文字描述很抽象（例如：權限模式切換、絕對路徑拖拉、cmux 多視窗分割、Discord Bot 開啟 Gateway Intents、Ze…</span></li><li><b>1. 桌面版教學：Codex 與 Claude Code 雙棲應用（51 分鐘）</b><span>特別適合不想碰終端機、想用圖形介面開始的同學。</span></li><li><b>2. 終端機版教學：Claude Code 保姆級入門（上下集約 63 分鐘）</b><span>當你熟悉桌面版後，如果想進一步做多工、背景自動化或批次處理，這套上下集影片從環境配置、安全防線到實戰開發完整示範了一輪。</span></li><li><b>3. 部署實戰教學：Discord 機器人零基礎部署（16 分鐘）</b><span>當你想把 Agent 變成全家人、團隊夥伴隨時可以在社群呼叫的 24 小時管家時，這支 16 分鐘影片示範了如何免寫程式碼，透過 AI Agent 與 Ze…</span></li><li><b>4. 終端機體驗優化示範</b><span>如果你選擇使用終端機，下面這兩個進階優化能大幅提升日常使用體驗：</span></li></ul>
+<div class="lk"><a href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/appendix/%E6%A1%8C%E9%9D%A2%E7%89%88%E7%B5%82%E7%AB%AF%E6%A9%9FIDE%EF%BC%9A%E4%B8%89%E7%A8%AEAgent%E6%93%8D%E4%BD%9C%E7%A4%BA%E7%AF%84%E8%88%87%E6%99%82%E9%96%93%E8%BB%B8%E9%80%9F%E6%9F%A5%EF%BC%88%E5%BD%B1%E7%89%87%E6%95%99%E5%AD%B8%EF%BC%89.md" target="_blank" rel="noopener">📖 看完整原文（GitHub，需有授權帳號）↗</a><a href="https://drive.google.com/drive/u/0/folders/1CYScrQpyYYuthgrzXLmNGlqPpCB7g5ia" target="_blank" rel="noopener">📁 附錄（Google 雲端版本）↗</a></div>
+
+</main>
+</body>
+</html>
