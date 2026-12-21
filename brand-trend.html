@@ -9,18 +9,19 @@
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>if(window.Chart){Chart.defaults.color='#b4c4dc';Chart.defaults.borderColor='#3b5f94';}</script>
 <style>
 .container{max-width:1280px;margin:0 auto}
-.filter-bar{background:white;border-radius:var(--radius);padding:16px 18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.filter-bar{background:var(--surface);border-radius:var(--radius);padding:16px 18px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .filter-row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
 .filter-group{display:flex;flex-direction:column;gap:6px}
 .filter-group-label{font-size:11px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.04em}
 .chip-row{display:flex;gap:6px;flex-wrap:wrap;max-width:640px}
-.chip{padding:5px 12px;border-radius:20px;border:1px solid var(--gray-300);background:white;font-size:12.5px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;transition:all .12s;color:var(--gray-700)}
+.chip{padding:5px 12px;border-radius:20px;border:1px solid var(--gray-300);background:var(--surface);font-size:12.5px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;transition:all .12s;color:var(--gray-700)}
 .chip.active{background:var(--primary);color:white;border-color:var(--primary)}
 .chip:focus{outline:none}
 .chip.all{font-weight:600}
-.sort-select{padding:7px 10px;border:1px solid var(--gray-300);border-radius:var(--radius);font-size:13px;background:white}
+.sort-select{padding:7px 10px;border:1px solid var(--gray-300);border-radius:var(--radius);font-size:13px;background:var(--surface)}
 .th-sort{cursor:pointer;user-select:none;-webkit-user-select:none}
 .th-sort-mini{cursor:pointer;user-select:none;-webkit-user-select:none;display:inline-block;margin:2px 3px 0;padding:1px 4px;border-radius:3px;font-size:10px}
 .th-sort-mini:hover{background:rgba(0,0,0,.06)}
@@ -29,13 +30,13 @@
 .sort-tri.active{opacity:1;color:var(--primary)}
 .yoy-col{display:none}
 table.yoy-on .yoy-col{display:table-cell}
-.chip.yoy-toggle.active{background:var(--gray-800);color:white;border-color:var(--gray-800)}
+.chip.yoy-toggle.active{background:var(--primary);color:white;border-color:var(--primary)}
 .chip.preset-chip{border-style:dashed;color:var(--primary);border-color:var(--primary)}
 .chip.preset-chip:hover{background:var(--primary);color:white}
 #rank-tfoot td{font-weight:700;background:var(--gray-50);border-top:2px solid var(--gray-200);padding:10px 14px;font-size:13px}
 #cross-table tfoot td{font-weight:700;background:var(--gray-50);border-top:2px solid var(--gray-200);padding:9px 14px;font-size:13px}
 #rank-table thead .grp-current{background:#eff6ff;color:#1d4ed8}
-#rank-table thead .grp-prev{background:#f9fafb;color:#6b7280}
+#rank-table thead .grp-prev{background:var(--gray-50);color:var(--gray-500)}
 #rank-table thead tr:first-child th{text-align:center;font-size:11px;letter-spacing:.03em}
 #rank-table tbody td.grp-current-cell{background:rgba(37,99,235,.03)}
 #rank-table tbody td.grp-prev-cell{background:var(--gray-50);color:var(--gray-500);font-weight:700}
@@ -44,13 +45,13 @@ table.yoy-on .yoy-col{display:table-cell}
 /* 品牌欄固定在最左邊，開了與去年同期比較欄位變多要左右拉時，品牌名稱不會跟著滑走 */
 #rank-table .sticky-brand{position:sticky;left:0;z-index:2;box-shadow:2px 0 3px rgba(0,0,0,.04)}
 #rank-table thead .sticky-brand{background:var(--gray-50);z-index:3}
-#rank-table tbody .sticky-brand{background:white}
+#rank-table tbody .sticky-brand{background:var(--surface)}
 #rank-table tbody tr:hover .sticky-brand{background:#fafafa}
 #rank-table tfoot .sticky-brand{background:var(--gray-50)}
 /* 開啟與去年同期比較時欄位變多，先把營業額欄的長條圖收起來省空間 */
 table.yoy-on .bar-track{display:none}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
-.card{background:white;border-radius:var(--radius);padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card{background:var(--surface);border-radius:var(--radius);padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .card-label{font-size:12px;color:var(--gray-500);margin-bottom:6px;font-weight:500}
 .card-value{font-size:24px;font-weight:800;color:var(--gray-800);line-height:1}
 .card-sub{font-size:12px;color:var(--gray-400);margin-top:6px}
@@ -61,7 +62,7 @@ table.yoy-on .bar-track{display:none}
 .tab.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:600;background:transparent}
 .tab-content{display:none}
 .tab-content.active{display:block}
-.table-wrap{background:white;border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden}
+.table-wrap{background:var(--surface);border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden}
 .table-header{padding:14px 18px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .table-header h3{font-size:15px;font-weight:700}
 .table-hint{font-size:12px;color:var(--gray-400)}
@@ -72,7 +73,7 @@ tbody tr:last-child td{border-bottom:none}
 tbody tr:hover td{background:#fafafa}
 .rank{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--gray-100);font-size:11px;font-weight:700;color:var(--gray-500)}
 .rank.r1{background:#fef3c7;color:#92400e}
-.rank.r2{background:#e5e7eb;color:#374151}
+.rank.r2{background:var(--gray-200);color:var(--gray-700)}
 .rank.r3{background:#ffedd5;color:#9a3412}
 .brand-cell{display:flex;align-items:center;gap:6px}
 .brand-text{font-weight:600}
@@ -105,7 +106,7 @@ tbody tr:hover .edit-btn{opacity:1}
 /* modal */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center}
 .modal-overlay.open{display:flex}
-.modal{background:#fff;border-radius:var(--radius);padding:24px;width:440px;max-width:92vw}
+.modal{background:var(--surface);border-radius:var(--radius);padding:24px;width:440px;max-width:92vw}
 .modal h3{margin-bottom:16px;font-size:16px}
 .form-field{margin-bottom:14px}
 .form-field label{font-size:12px;color:var(--gray-600);display:block;margin-bottom:4px;font-weight:600}
@@ -118,7 +119,7 @@ tbody tr:hover .edit-btn{opacity:1}
 .compare-col h4{font-size:13px;margin-bottom:8px;color:var(--gray-600)}
 @media (max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.bar-track{display:none}}
 /* profit settings */
-.settings-block{background:white;border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,.08);padding:18px;margin-bottom:16px}
+.settings-block{background:var(--surface);border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,.08);padding:18px;margin-bottom:16px}
 .settings-block h4{font-size:14px;margin-bottom:12px}
 .settings-block .table-hint{margin-bottom:10px;display:block}
 .shop-group-table{width:100%;border-collapse:collapse}
