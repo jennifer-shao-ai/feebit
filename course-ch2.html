@@ -323,11 +323,28 @@ footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px soli
   <p class="note">匯出匯入前先排除私密對話、客戶資料、帳號資訊。整理出的偏好清單也可以丟給 Agent，請它起草第一版 L1。</p>
   <div class="card full" style="margin-top:14px"><h3><span class="tag">多台電腦</span>什麼時候拆兩個資料夾</h3><p>公司要過資安審查、生活與副業是私人的，就拆成工作與生活兩個獨立 Vault。</p></div>
 
+    <div class="sec">注意：Claude Code 還有一份「內建記憶」</div>
+  <div class="card full"><p>上面三層放在你的資料夾裡，換工具、換電腦都帶得走。但 Claude Code 另有預設開啟的<b>自動記憶</b>，你糾正它或說「記住……」它會自己記，而且預設存在這台電腦的 <code>~/.claude/projects/&lt;專案&gt;/memory/</code>，不在你的資料夾。</p></div>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>你的 AI 分身記憶</th><th>Claude Code 內建自動記憶（預設）</th></tr></thead>
+    <tbody>
+      <tr><td>存放位置</td><td>資料夾 000_Agent/memory/</td><td>~/.claude/projects/&lt;專案&gt;/memory/</td></tr>
+      <tr><td>換電腦、GitHub 備份</td><td>跟著資料夾走</td><td>只留在這台電腦</td></tr>
+      <tr><td>Codex 等其他 Agent</td><td>讀得到</td><td>讀不到</td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><span class="n">1</span><h3>用設定搬回資料夾</h3><p>官方設定 autoMemoryDirectory 指到 000_Agent/memory。課程給了一段提示詞，請 AI 先備份 settings.json、只加這一項、合併舊記憶、原檔先留著不刪。</p></div>
+    <div class="card"><span class="n">2</span><h3>MEMORY.md 要精簡</h3><p>Claude Code 開工只讀前 200 行或 25KB，超過的部分不會被讀到也不會報錯。長的細節放別的檔案，MEMORY.md 只留一行指路。</p></div>
+    <div class="card"><span class="n">3</span><h3>Codex 另有自己的位置</h3><p>Codex 的記憶在 ~/.codex/memories/，位置改不了；必須遵守的規則放 AGENTS.md，並在那裡指路到同一份記憶。</p></div>
+  </div>
+
   <div class="fb">
     <h3>對照飛比特現況</h3>
     <ul>
       <li class="ok">L1 長度合格；L3 有 daily log 與 MEMORY；糾正會寫進 MEMORY 的「錯誤做法 → 正確做法 → 原因」</li>
       <li class="ok">外來 Skill 的安全三問，和專案規則「API 金鑰由 Jennifer 自己貼」方向一致</li>
+      <li class="todo">確認 Claude Code 內建自動記憶有沒有搬回 000_Agent/memory（用 /memory 看資料夾指向）；本機 MEMORY.md 目前行數要在 200 行／25KB 內</li>
       <li class="todo">每週請 AI 檢查一次核心原則（只在有重複摩擦、規則衝突、新風險時提建議），可接到 /weekly-review</li>
     </ul>
   </div>
@@ -605,6 +622,7 @@ footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px soli
   </div>
   <p class="note" style="margin:0 0 6px">課程是付費內容，這裡不放安裝包與章節全文，只放連結與位置。進度是 2026-10-21 盤點的結果，之後可能已變。連結是私人 repo，要用有授權的 GitHub 帳號登入。</p>
 
+  <div class="card full" style="margin:0 0 14px"><h3><span class="tag">12/21 新版</span>Pro-Kit 更新</h3><ul><li>01 v2.19：有舊設定時先對照你常做的一件事再給方案；03、04、05 內容有修訂（跨 Agent 適配），版號不變</li><li>老學員不用重跑；想整理記憶分工時，跑 Pro-Kit 01 升級或 Pro-Kit 12 健檢</li></ul></div>
   <div class="sec">Pro-Kit 安裝包</div>
   <div class="grid" id="kits" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"></div>
 
@@ -623,14 +641,14 @@ footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px soli
   <div class="pager"><a href="#u2-5">← 2-5 第一個 Skill</a><a class="r" href="#overview">回總覽 →</a></div>
 </section>
 
-<footer>摘要與個人理解，非課程原文。來源：雷蒙「超級 AI 個體」課程 ch2。第一章筆記見頁首連結。</footer>
+<footer>摘要與個人理解，非課程原文。來源：雷蒙「超級 AI 個體」課程 ch2。第一章筆記見頁首連結。內容最後同步：2026-12-21 對照課程 v1.6.2。</footer>
 </div></main>
 
 <script>
 (function(){
   var ids=["overview","u2-1","u2-2","u2-3","u2-4","u2-5","install"];
   var BASE="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/pro-kit/";
-  var LOCAL="~/Downloads/ai-agent-bootcamp-main 2/pro-kit/";
+  var LOCAL="~/Downloads/ai-agent-bootcamp-main 3-20261221/pro-kit/";
   document.documentElement.classList.add("js");
   var kits=[
     ["01","agent-folder-setup","AI 分身起始助手","建出第一份 L1 規則檔與資料夾","done","var(--c1)"],
