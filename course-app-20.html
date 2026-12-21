@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<script src="auth.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>上線前怎麼做程式碼資安 Review？ — 飛比特</title>
+<link rel="icon" href="favicon.svg">
+<style>
+:root{--bg:#faf6ee;--surface:#fff;--ink:#2b2622;--muted:#6f655b;--line:#e4dccd}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1916;--surface:#26221e;--ink:#f1ebe0;--muted:#b3a99c;--line:#3a342d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+a.back{color:var(--muted);font-size:14px;text-decoration:none}
+h1{font-size:28px;margin:8px 0 4px}p.sub{color:var(--muted);margin:0 0 24px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.c{display:block;background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:16px 18px;color:inherit;text-decoration:none}
+a.c:hover{border-color:var(--k)}.c b{font-size:18px}.c span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.c.soon{opacity:.55}
+.note{margin-top:28px;font-size:14px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px 16px}
+</style>
+<style>
+h2{font-size:20px;margin:28px 0 10px}
+.lk{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.lk a{display:inline-block;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 16px;color:inherit;text-decoration:none;font-size:15px;font-weight:700}
+.lk a:hover{border-color:var(--k)}
+.mo{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:18px 22px;margin:16px 0}
+.mo h3{margin:0 0 2px;font-size:19px}.mo .d{color:var(--muted);font-size:14px;margin-bottom:8px}
+.mo ul{margin:8px 0 12px;padding-left:20px}.mo li{margin:5px 0}
+.mo .lk{margin:10px 0 0}
+.step{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 18px;margin:10px 0}
+.step b{color:var(--k)}
+</style>
+<style>.ol{margin:6px 0 0;padding-left:0;list-style:none}.ol li{padding:9px 0;border-top:1px solid var(--line)}.ol li:first-child{border-top:0}.ol b{display:block}.ol span{color:var(--muted);font-size:14px}.box{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:14px 20px;margin:14px 0}</style>
+</head>
+<body style="--k:#b8862b">
+<main>
+<a class="back" href="course-appendix.html">← 回附錄總覽</a>
+<h1>上線前怎麼做程式碼資安 Review？</h1>
+<p class="sub">附錄・六、做產品、上線與資安（搭配 Ch5）（重點整理，非課程原文）</p>
+<div class="box"><b>一句話</b><br>接案、上公開網址、碰真實用戶或金流前的檢查流程<br><span style="color:var(--muted)">什麼時候翻開它：作品要從「自己玩」變成「別人會用」的那一刻</span></div>
+<h2>大綱與重點</h2>
+<ul class="ol"><li><b>兩種「安全檢查」不要搞混</b><span>Codex Security 與 Cloudflare security-audit 都屬於第二種：它們適合「真的要上線／接案」的 codebase， 不是…</span></li><li><b>上線前先做這輪輕量自查（人人都該會）</b><span>部署或公開 repo 前，先在專案資料夾跟你的 AI Agent 說： 再對一下這張 checklist： - [ ] .env 、金鑰、憑證已在 .git…</span></li><li><b>什麼時候值得跑進階稽核？</b><span>符合任一條，就值得多花一輪時間： - 接案幫客戶做、或會碰到客戶資料 - 要長期公開給很多人用（正式產品、付費功能、Bot） - 準備上架 App Stor…</span></li><li><b>進階工具怎麼選？</b><span>兩條路選一條即可： 不要為了「更安全」同時跑兩套，再一次接受所有修改。</span></li><li><b>Codex 路線：OpenAI Codex Security Plugin</b><span>Codex Security 是 OpenAI 官方提供的程式碼資安分析工具，能協助找出弱點、驗證問題是否真的成立，並提出聚焦修復。</span></li><li><b>Claude Code／跨 Agent 路線</b></li><li><b>大廠的資安計畫，要不要去申請？</b><span>最近常看到 OpenAI Daybreak、Anthropic Project Glasswing 這類新聞。</span></li><li><b>上線之後：重大漏洞公告出來時怎麼查？</b><span>資安不是上線前做一次就好。</span></li><li><b>團隊／工程環境進階選配：用開源防火牆（DCG）管住 AI 終端機指令</b><span>前面講的是「幫程式碼做健檢」，另一種團隊常見的需求是： 不只怕程式碼有漏洞，更怕多位夥伴一起用 AI Agent 時，有人在終端機不小心打到會清掉資料庫、容…</span></li><li><b>跟 Ch5 怎麼接</b><span>你做到哪、5-4 要部署公開網址前、作品上線之後、5-5 公開作品、上架 App 前</span></li><li><b>這份附錄幫你記住什麼</b><span>✅ 裝陌生 Skill ≠ 審自己的上線專案；兩套檢查別混用 - ✅ 上線前先有一輪輕量自查（金鑰、.gitignore、公開面） - ✅ 接案或重要專案，…</span></li></ul>
+<div class="lk"><a href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/appendix/%E4%B8%8A%E7%B7%9A%E5%89%8D%E6%80%8E%E9%BA%BC%E5%81%9A%E7%A8%8B%E5%BC%8F%E7%A2%BC%E8%B3%87%E5%AE%89Review.md" target="_blank" rel="noopener">📖 看完整原文（GitHub，需有授權帳號）↗</a><a href="https://drive.google.com/drive/u/0/folders/1CYScrQpyYYuthgrzXLmNGlqPpCB7g5ia" target="_blank" rel="noopener">📁 附錄（Google 雲端版本）↗</a></div>
+
+</main>
+</body>
+</html>
