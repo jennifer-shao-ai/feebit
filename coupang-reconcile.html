@@ -15,7 +15,7 @@
 @media(max-width:600px){ .upload-grid{ grid-template-columns:1fr; } }
 .upload-zone {
   border: 2px dashed var(--gray-300); border-radius: 12px; padding: 28px 16px;
-  text-align: center; cursor: pointer; transition: all 0.2s; background: #fff;
+  text-align: center; cursor: pointer; transition: all 0.2s; background: var(--surface);
 }
 .upload-zone:hover, .upload-zone.drag-over { border-color: var(--primary); background: #eff6ff; }
 .upload-zone.has-file { border-color: var(--success); background: #f0fdf4; }
@@ -29,7 +29,7 @@ input[type=file] { display: none; }
 
 /* ── 資料庫狀態 ── */
 .db-card {
-  background: #fff; border: 1px solid var(--gray-200); border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--gray-200); border-radius: 12px;
   padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center;
   gap: 24px; flex-wrap: wrap;
 }
@@ -40,7 +40,7 @@ input[type=file] { display: none; }
 
 /* ── 篩選列 ── */
 .filter-row {
-  background: #fff; border: 1px solid var(--gray-200); border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--gray-200); border-radius: 12px;
   padding: 14px 20px; margin-bottom: 20px;
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
 }
@@ -57,9 +57,9 @@ input[type=file] { display: none; }
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-primary:hover { background: var(--primary-dark); }
 .btn-primary:disabled { background: var(--gray-300); cursor: not-allowed; }
-.btn-outline { background: #fff; color: var(--gray-600); border: 1px solid var(--gray-200); }
+.btn-outline { background: var(--surface); color: var(--gray-600); border: 1px solid var(--gray-200); }
 .btn-outline:hover { border-color: var(--gray-400); color: var(--gray-800); }
-.btn-danger { background: #fff; color: var(--danger); border: 1px solid #fecaca; }
+.btn-danger { background: var(--surface); color: var(--danger); border: 1px solid #fecaca; }
 .btn-danger:hover { background: #fef2f2; }
 .btn-success { background: var(--success); color: #fff; }
 .btn-success:hover { background: #15803d; }
@@ -67,7 +67,7 @@ input[type=file] { display: none; }
 /* ── 統計卡 ── */
 .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
 @media(max-width:500px){ .summary-grid{ grid-template-columns:1fr 1fr; } }
-.stat-card { background: #fff; border-radius: 10px; padding: 14px 16px; text-align: center;
+.stat-card { background: var(--surface); border-radius: 10px; padding: 14px 16px; text-align: center;
   border: 2px solid transparent; }
 .stat-card.matched { border-color: #bbf7d0; }
 .stat-card.unmatched { border-color: #fde68a; }
@@ -79,7 +79,7 @@ input[type=file] { display: none; }
 .stat-label { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
 
 /* ── 表格共用 ── */
-.table-wrap { background: #fff; border-radius: 12px; border: 1px solid var(--gray-200);
+.table-wrap { background: var(--surface); border-radius: 12px; border: 1px solid var(--gray-200);
   overflow: hidden; margin-bottom: 24px; }
 .table-header { padding: 14px 18px; border-bottom: 1px solid var(--gray-100);
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
@@ -115,7 +115,7 @@ tr.matched.hidden-row { display: none; }
 
 /* ── 訊息 ── */
 .toast {
-  position: fixed; bottom: 24px; right: 24px; background: var(--gray-800); color: #fff;
+  position: fixed; bottom: 24px; right: 24px; background: var(--primary); color: #fff;
   padding: 12px 20px; border-radius: 10px; font-size: 13px; z-index: 999;
   opacity: 0; transition: opacity .3s; pointer-events: none; max-width: 320px;
 }
