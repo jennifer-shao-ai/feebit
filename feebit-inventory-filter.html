@@ -9,11 +9,11 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --primary: #2563eb; --primary-light: #dbeafe; --primary-dark: #1d4ed8;
+        
       --success: #16a34a; --warning: #d97706; --danger: #dc2626;
-      --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb;
-      --gray-400: #9ca3af; --gray-600: #4b5563; --gray-800: #1f2937;
-      --sidebar-bg: #0f172a; --sidebar-w: 220px; --radius: 8px;
+        
+        
+       --sidebar-w: 220px; --radius: 8px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -111,7 +111,7 @@
       border-radius: 14px;
       padding: 52px 32px;
       text-align: center;
-      background: white;
+      background: var(--surface);
       cursor: pointer;
       transition: all 0.2s;
     }
@@ -127,7 +127,7 @@
     /* ── Config Bar ── */
     .config-bar {
       margin: 16px 20px 0;
-      background: white;
+      background: var(--surface);
       border-radius: 10px;
       padding: 14px 18px;
       display: none;
@@ -162,7 +162,7 @@
     }
     .search-wrap input {
       width: 100%; padding: 8px 12px 8px 34px;
-      border: 1px solid #ddd; border-radius: 7px; font-size: 13px; background: white;
+      border: 1px solid #ddd; border-radius: 7px; font-size: 13px; background: var(--surface);
     }
     .search-wrap input:focus { outline: none; border-color: #2B5B84; box-shadow: 0 0 0 3px rgba(43,91,132,0.1); }
 
@@ -184,7 +184,7 @@
     /* ── Table Container ── */
     .table-wrap {
       margin: 10px 20px 24px;
-      background: white; border-radius: 10px;
+      background: var(--surface); border-radius: 10px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.08);
       overflow: auto; display: none;
       max-height: calc(100vh - 270px);
@@ -236,7 +236,7 @@
     }
     .overlay.open { display: flex; }
     .modal {
-      background: white; border-radius: 14px;
+      background: var(--surface); border-radius: 14px;
       padding: 24px; width: 100%; max-width: 480px;
       max-height: 90vh; display: flex; flex-direction: column; gap: 14px;
       box-shadow: 0 20px 60px rgba(0,0,0,0.25);
@@ -288,6 +288,7 @@
       .nav-item.soon { display: none; }
     }
   </style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
