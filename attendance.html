@@ -9,17 +9,17 @@
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="style.css">
 <style>
-.tab-nav{display:flex;gap:0;background:white;border-bottom:1px solid var(--gray-200);overflow-x:auto;}
+.tab-nav{display:flex;gap:0;background:var(--surface);border-bottom:1px solid var(--gray-200);overflow-x:auto;}
 .tab-btn{padding:12px 18px;font-size:13px;font-weight:500;color:var(--gray-600);border:none;background:none;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all .15s;}
 .tab-btn:hover{color:var(--gray-800);}
 .tab-btn.active{color:var(--primary);border-bottom-color:var(--primary);}
 .tab-content{display:none;padding:24px;}
 .tab-content.active{display:block;}
-.card{background:white;border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.card{background:var(--surface);border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);}
 .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
 .card-title{font-size:15px;font-weight:600;}
 .stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-bottom:16px;}
-.stat-box{background:white;border-radius:var(--radius);padding:12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.stat-box{background:var(--surface);border-radius:var(--radius);padding:12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08);}
 .stat-box .num{font-size:22px;font-weight:700;}
 .stat-box .lbl{font-size:11px;color:var(--gray-600);margin-top:3px;}
 .stat-box.warn .num{color:var(--warning);}
@@ -30,7 +30,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;}
 th{background:var(--gray-50);padding:10px 12px;text-align:left;font-weight:600;border-bottom:2px solid var(--gray-200);white-space:nowrap;}
 td{padding:8px 12px;border-bottom:1px solid var(--gray-200);white-space:nowrap;}
 tr:hover td{background:var(--gray-50);}
-.row-late td{background:#fff7ed!important;}
+.row-late td{background:#fff7ed!important;color:#1d2b2a;}
 .row-early td{background:#fef9c3!important;}
 .row-missing td{background:#fef2f2!important;}
 .row-absent td{background:#fce7f3!important;}
@@ -49,7 +49,7 @@ tr:hover td{background:var(--gray-50);}
 .btn:hover{opacity:.85;}
 .btn-primary{background:var(--primary);color:white;}
 .btn-danger{background:var(--danger);color:white;}
-.btn-outline{background:white;color:var(--gray-800);border:1px solid var(--gray-200);}
+.btn-outline{background:var(--surface);color:var(--gray-800);border:1px solid var(--gray-200);}
 .btn-sm{padding:4px 10px;font-size:12px;}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
 .form-group label{display:block;font-size:12px;font-weight:600;color:var(--gray-600);margin-bottom:4px;}
@@ -58,7 +58,7 @@ tr:hover td{background:var(--gray-50);}
 .form-group textarea{height:110px;resize:vertical;font-size:12px;font-family:'Courier New',monospace;}
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;}
 .modal-overlay.open{display:flex;}
-.modal{background:white;border-radius:12px;padding:24px;width:500px;max-width:92vw;max-height:90vh;overflow-y:auto;}
+.modal{background:var(--surface);border-radius:12px;padding:24px;width:500px;max-width:92vw;max-height:90vh;overflow-y:auto;}
 .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
 .modal-title{font-size:16px;font-weight:700;}
 .modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--gray-400);}
@@ -1571,7 +1571,7 @@ function renderAnnualHTML(year, monthsCount, empStats){
               <div style="font-size:11px;font-weight:600;margin-top:3px;">${sc}</div>
               ${bd.length?`<details style="margin-top:4px;font-size:10px;text-align:left;position:relative;">
                 <summary style="cursor:pointer;color:var(--gray-500);text-align:center;font-size:10px;list-style:none;user-select:none;">📋</summary>
-                <div style="position:absolute;left:0;top:100%;z-index:20;background:#fff;border:1px solid var(--gray-200);border-radius:6px;padding:6px 8px;min-width:160px;white-space:nowrap;color:var(--gray-700);box-shadow:0 2px 8px rgba(0,0,0,.1);">
+                <div style="position:absolute;left:0;top:100%;z-index:20;background:var(--surface);border:1px solid var(--gray-200);border-radius:6px;padding:6px 8px;min-width:160px;white-space:nowrap;color:var(--gray-700);box-shadow:0 2px 8px rgba(0,0,0,.1);">
                   ${bd.map(b=>`<div style="line-height:1.8;">${esc(b)}</div>`).join('')}
                 </div>
               </details>`:'<div style="height:18px;"></div>'}
