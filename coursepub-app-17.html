@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<script src="auth.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent 的 5 種自動化機制 — 飛比特</title>
+<link rel="icon" href="favicon.svg">
+<style>
+:root{--bg:#faf6ee;--surface:#fff;--ink:#2b2622;--muted:#6f655b;--line:#e4dccd}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1916;--surface:#26221e;--ink:#f1ebe0;--muted:#b3a99c;--line:#3a342d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+a.back{color:var(--muted);font-size:14px;text-decoration:none}
+h1{font-size:28px;margin:8px 0 4px}p.sub{color:var(--muted);margin:0 0 24px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.c{display:block;background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:16px 18px;color:inherit;text-decoration:none}
+a.c:hover{border-color:var(--k)}.c b{font-size:18px}.c span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.c.soon{opacity:.55}
+.note{margin-top:28px;font-size:14px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px 16px}
+</style>
+<style>
+h2{font-size:20px;margin:28px 0 10px}
+.lk{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.lk a{display:inline-block;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 16px;color:inherit;text-decoration:none;font-size:15px;font-weight:700}
+.lk a:hover{border-color:var(--k)}
+.mo{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:18px 22px;margin:16px 0}
+.mo h3{margin:0 0 2px;font-size:19px}.mo .d{color:var(--muted);font-size:14px;margin-bottom:8px}
+.mo ul{margin:8px 0 12px;padding-left:20px}.mo li{margin:5px 0}
+.mo .lk{margin:10px 0 0}
+.step{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 18px;margin:10px 0}
+.step b{color:var(--k)}
+</style>
+<style>.ol{margin:6px 0 0;padding-left:0;list-style:none}.ol li{padding:9px 0;border-top:1px solid var(--line)}.ol li:first-child{border-top:0}.ol b{display:block}.ol span{color:var(--muted);font-size:14px}.box{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:14px 20px;margin:14px 0}</style>
+</head>
+<body style="--k:#3a7bc8">
+<main>
+<a class="back" href="coursepub-appendix.html">← 回附錄總覽</a>
+<h1>AI Agent 的 5 種自動化機制</h1>
+<p class="sub">附錄・五、把工作交出去：自動化與知識管理（搭配 Ch4）（重點整理，非課程原文）</p>
+<div class="box"><b>一句話</b><br>軟體世界 30 年不變的 5 種觸發機制，把「靠嘴交代」換成系統自動觸發<br><span style="color:var(--muted)">什麼時候翻開它：你已經在規則檔寫了一堆，AI 卻每次都口頭答應、下次照樣沒做</span></div>
+<h2>大綱與重點</h2>
+<ul class="ol"><li><b>為什麼光靠 AGENTS.md 救不了你的自動化？</b><span>很多同學在嘗試讓 AI 接管日常工作時，常經歷過這樣的挫折： 「我明明在 AGENTS.md 寫得很清楚：『每天開工請先讀取交接紀錄與待辦清單，主動整理當天…</span></li><li><b>自動化齒輪庫全景地圖</b><span>無論未來的 AI 模型如何迭代進化，現代作業系統與網際網路的底層運作邏輯，本質上只有這 5 種驅動方式： 接下來，我們逐一拆解這 5 種齒輪的白話比喻、核心…</span></li><li><b>齒輪 ①：時間排程（Schedule & Cron）——「不管人在不在，時間到就動」</b></li><li><b>齒輪 ②：網路鉤子（Webhook）——「有事按門鈴，不要每秒去開門」</b></li><li><b>齒輪 ③：生命週期鉤子（Lifecycle Hooks）——「進出特定關卡時的安檢門」</b></li><li><b>齒輪 ④：持續整合與部署（CI/CD Pipeline）——「雲端流水線工廠」</b></li><li><b>齒輪 ⑤：守護犬與心跳監控（Watchdog & Heartbeat）——「倒下自動重啟，每小時報平安」</b></li><li><b>總結速查決策樹：我現在到底該用哪一顆齒輪？</b><span>當你想做自動化，卻不知道該用什麼關鍵字跟 AI 討論時，請看這張速查樹：</span></li><li><b>超級個體的進階心法：組合技示範</b><span>當你把這 5 個齒輪融會貫通後，你會發現真實世界的高效系統，往往是 多個齒輪流暢地咬合在一起 。</span></li></ul>
+<div class="lk"><a href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/appendix/AI-Agent%E7%9A%845%E7%A8%AE%E8%87%AA%E5%8B%95%E5%8C%96%E6%A9%9F%E5%88%B6.md" target="_blank" rel="noopener">📖 看完整原文（GitHub，需有授權帳號）↗</a><a href="https://drive.google.com/drive/u/0/folders/1CYScrQpyYYuthgrzXLmNGlqPpCB7g5ia" target="_blank" rel="noopener">📁 附錄（Google 雲端版本）↗</a></div>
+
+</main>
+</body>
+</html>
