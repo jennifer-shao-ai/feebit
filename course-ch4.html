@@ -469,11 +469,18 @@ footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px soli
     <thead><tr><th>模組</th><th>功能</th></tr></thead>
     <tbody>
       <tr><td>報價單／請款單</td><td>雙模式切換、5% 營業稅與折讓自動試算、匯款帳戶帶入、A4 列印成 PDF</td></tr>
-      <tr><td>勞務報酬單</td><td>9A／9B／50／92 所得分類；單筆達 20,000 元預扣 10%（50 為 5%）、扣 2.11% 補充保費；算出實領淨額</td></tr>
+      <tr><td>勞務報酬單</td><td>9A／9B／50／92 所得分類，所得稅與 2.11% 補充保費的門檻分開判斷：9A／9B 給付超過 20,000 元扣 10%、達 20,000 元扣補充保費；50 兼職薪資達起扣標準（115 年度 90,501 元）才扣 5%、達最低工資（29,500 元）才扣補充保費；92 其他所得兩項都不扣。支援工會投保證明免扣切換，算出實領淨額。門檻每年調整，正式給付前以財政部與健保署當年度公告為準</td></tr>
       <tr><td>外包專案合約</td><td>內建 6 大條款（驗收 7 日、修改 2 次、智財權移轉等），條文點擊即可修改</td></tr>
     </tbody>
   </table></div>
-  <p class="note">資料存在你瀏覽器的 localStorage，不需後端；首次 30 秒輸入公司名稱、統編、負責人與匯款帳號，之後全站通用。</p>
+  <p class="note">文件草稿存在這個瀏覽器（localStorage），不需後端，離線可編輯與列印；統編查詢需要連網，只傳送統編。首次 30 秒輸入公司名稱、統編、負責人與匯款帳號，之後全站通用。</p>
+  <div class="sec">少打一次，也少一次錯誤（新增）</div>
+  <div class="grid">
+    <div class="card"><span class="n">1</span><h3>統編帶入公司名稱</h3><p>填有效統編自動查名稱，登記地址由你選擇是否套用；已手填的名稱會保留，查無資料或斷網仍可手填。</p></div>
+    <div class="card"><span class="n">2</span><h3>常用報價項目直接選</h3><p>品項清單上方挑常用項目一鍵帶入名稱、說明、數量、單價，也能把自己的品項存為常用項目。</p></div>
+    <div class="card"><span class="n">3</span><h3>完整備份與還原</h3><p>「匯出備份」下載公司設定、印章、三種文件欄位與常用項目的 JSON，換電腦匯入即可還原。</p></div>
+  </div>
+  <p class="note">請定期匯出備份：草稿依瀏覽器與開啟位置保存，不會跨裝置同步，清除瀏覽器資料可能消失。備份含個人資料、銀行帳號與印章，要妥善保管；公司查詢資料可能有更新落差，送出前核對抬頭。</p>
 
   <div class="sec">老闆怎麼跟「外包工程團隊」協作</div>
   <div class="rules">
@@ -603,13 +610,13 @@ footer{color:var(--muted);font-size:13px;padding:20px 0 40px;border-top:1px soli
   <div class="drv">📁 <a href="https://drive.google.com/drive/u/0/folders/1Yyytbzb1B4P0P72LAtcWuI4-RGnjydFs" target="_blank" rel="noopener">第四章課程原文（Google雲端版本）↗</a><br>📦 <a href="https://drive.google.com/drive/u/0/folders/1IqC1UwGgk66wdexSG_jGa5vzL33XH47C" target="_blank" rel="noopener">pro-kit 檔案（Google雲端版本）↗</a></div>
   <div class="pager"><a href="#u4-6">← 4-6 n8n 24h</a><a class="r" href="#overview">回總覽 →</a></div>
 </section>
-<footer>摘要與個人理解，非課程原文。來源：雷蒙「超級 AI 個體」課程 ch4。</footer>
+<footer>摘要與個人理解，非課程原文。來源：雷蒙「超級 AI 個體」課程 ch4。內容最後同步：2026-12-21 對照課程 v1.6.2。</footer>
 </div></main>
 <script>
 (function(){
   var ids=["overview", "u4-1", "u4-2", "u4-3", "u4-4", "u4-5", "u4-6", "install"];
   var BASE="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/pro-kit/";
-  var LOCAL="~/Downloads/ai-agent-bootcamp-main 2/pro-kit/";
+  var LOCAL="~/Downloads/ai-agent-bootcamp-main 3-20261221/pro-kit/";
   document.documentElement.classList.add("js");
   var kits=[["06", "tool-integration", "外部工具整合包", "把 Gmail、Notion 等外部工具接給 AI 使用，4-4 用", "done", "var(--c3)"], ["07", "weekly-review", "每週復盤", "4-3 把每週復盤變成 Wiki 更新入口", "done", "var(--c4)"]];
   var stText={done:"已完成",part:"部分完成",todo:"尚未做"};
