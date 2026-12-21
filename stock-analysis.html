@@ -12,10 +12,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <style>
-#stock-dropzone { border: 2px dashed var(--gray-200); border-radius: var(--radius); padding: 48px 24px; text-align: center; cursor: pointer; transition: all 0.2s; background: white; margin-bottom: 20px; }
+#stock-dropzone { border: 2px dashed var(--gray-200); border-radius: var(--radius); padding: 48px 24px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--surface); margin-bottom: 20px; }
 #stock-dropzone:hover, #stock-dropzone.dragover { border-color: var(--primary); background: var(--primary-light); }
 .stock-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 16px; }
-.stat-card { background: white; border-radius: var(--radius); padding: 14px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.stat-card { background: var(--surface); border-radius: var(--radius); padding: 14px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 .stat-card .stat-num { font-size: 26px; font-weight: 700; }
 .stat-card .stat-label { font-size: 11px; color: var(--gray-600); margin-top: 4px; line-height: 1.3; }
 .stock-legend { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -23,8 +23,8 @@
 .dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
 .row-red    td { background: #ffe5e5; }
 .row-blue   td { background: #dbeeff; }
-.row-orange td { background: #fff0db; }
-.row-yellow td { background: #fffde7; }
+.row-orange td { background: #fff0db; color:#1d2b2a; }
+.row-yellow td { background: #fffde7; color:#1d2b2a; }
 .row-purple td { color: #7c3aed; font-weight: 700; }
 .row-hidden td { opacity: 0.45; }
 th.sortable { cursor: pointer; user-select: none; }
@@ -42,11 +42,11 @@ th.sort-desc .arr-dn { color: var(--primary); }
 th.th-check { width: 36px; padding: 10px 8px; text-align: center; }
 td.td-check { padding: 8px; text-align: center; }
 h2 { font-size: 16px; font-weight: 600; }
-.card { background: white; border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.card { background: var(--surface); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--radius); border: none; cursor: pointer; font-size: 14px; font-weight: 500; transition: opacity 0.15s; }
 .btn:hover { opacity: 0.85; }
-.btn-outline { background: white; color: var(--gray-800); border: 1px solid var(--gray-200); }
+.btn-outline { background: var(--surface); color: var(--gray-800); border: 1px solid var(--gray-200); }
 .btn-success { background: var(--success); color: white; }
 .btn-upload { display: inline-block; margin-top: 14px; padding: 8px 20px; background: var(--primary); color: white; border-radius: var(--radius); font-size: 14px; }
 .dz-icon { font-size: 40px; margin-bottom: 10px; }
@@ -126,8 +126,8 @@ tr:hover td { background: var(--gray-50); }
           <input type="text" id="stock-search" class="search-input" placeholder="搜尋商品代號或品名..." oninput="stockRender()">
           <div class="batch-bar" id="batch-bar">
             <span id="batch-count" style="color:#1d4ed8;font-weight:600">已選 0 筆</span>
-            <button onclick="stockBatchHide()" style="padding:3px 10px;font-size:12px;border:1px solid #1d4ed8;border-radius:4px;cursor:pointer;background:white;color:#1d4ed8">隱藏選取</button>
-            <button onclick="stockClearSelection()" style="padding:3px 10px;font-size:12px;border:1px solid var(--gray-200);border-radius:4px;cursor:pointer;background:white;color:var(--gray-600)">取消選取</button>
+            <button onclick="stockBatchHide()" style="padding:3px 10px;font-size:12px;border:1px solid #1d4ed8;border-radius:4px;cursor:pointer;background:var(--surface);color:#1d4ed8">隱藏選取</button>
+            <button onclick="stockClearSelection()" style="padding:3px 10px;font-size:12px;border:1px solid var(--gray-200);border-radius:4px;cursor:pointer;background:var(--surface);color:var(--gray-600)">取消選取</button>
           </div>
         </div>
         <div class="table-wrapper">
@@ -443,7 +443,7 @@ function stockRender() {
       <td style="text-align:right;font-weight:600">${p.qty === null ? '' : p.qty}</td>
       <td style="text-align:right;color:var(--primary);font-weight:600">${p.suggest}</td>
       <td style="text-align:right"><input type="number" min="0" value="${orderQtys[p.code] || ''}" style="width:72px;padding:4px 6px;border:1px solid var(--gray-200);border-radius:4px;font-size:13px;text-align:right" placeholder="0" oninput="onOrderInput('${safeCode}',this.value)"></td>
-      <td><button onclick="toggleHidden('${safeCode}')" style="padding:2px 8px;font-size:11px;border:1px solid var(--gray-200);border-radius:4px;cursor:pointer;background:white;color:var(--gray-600)">隱藏</button></td>`;
+      <td><button onclick="toggleHidden('${safeCode}')" style="padding:2px 8px;font-size:11px;border:1px solid var(--gray-200);border-radius:4px;cursor:pointer;background:var(--surface);color:var(--gray-600)">隱藏</button></td>`;
     tbody.appendChild(tr);
   }
   // Render hidden card
@@ -462,7 +462,7 @@ function stockRender() {
         <td style="text-align:right">${p.safety === null ? '' : p.safety}</td>
         <td>${p.status}</td><td>${p.loc}</td>
         <td style="text-align:right">${p.qty === null ? '' : p.qty}</td>
-        <td><button onclick="toggleHidden('${p.code.replace(/'/g,"\\'")}')" style="padding:2px 8px;font-size:11px;border:1px solid var(--primary);border-radius:4px;cursor:pointer;background:white;color:var(--primary)">恢復顯示</button></td>`;
+        <td><button onclick="toggleHidden('${p.code.replace(/'/g,"\\'")}')" style="padding:2px 8px;font-size:11px;border:1px solid var(--primary);border-radius:4px;cursor:pointer;background:var(--surface);color:var(--primary)">恢復顯示</button></td>`;
       hiddenBody.appendChild(tr);
     }
   }
