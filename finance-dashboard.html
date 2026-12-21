@@ -9,20 +9,21 @@
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>if(window.Chart){Chart.defaults.color='#b4c4dc';Chart.defaults.borderColor='#3b5f94';}</script>
 <style>
-.fd-upload{border:2px dashed var(--gray-300);border-radius:var(--radius);padding:48px 24px;text-align:center;cursor:pointer;transition:all 0.2s;background:white;margin-bottom:24px}
+.fd-upload{border:2px dashed var(--gray-300);border-radius:var(--radius);padding:48px 24px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--surface);margin-bottom:24px}
 .fd-upload:hover,.fd-upload.drag-over{border-color:var(--primary);background:var(--primary-light)}
 .range-tabs{display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap;align-items:center}
-.range-tab{padding:6px 18px;border-radius:20px;border:1px solid var(--gray-300);background:white;cursor:pointer;font-size:13px;transition:all 0.15s}
+.range-tab{padding:6px 18px;border-radius:20px;border:1px solid var(--gray-300);background:var(--surface);cursor:pointer;font-size:13px;transition:all 0.15s}
 .range-tab.active{background:var(--primary);color:white;border-color:var(--primary)}
 .range-label{font-size:11px;color:var(--gray-500);margin-bottom:10px;min-height:16px}
 /* ── custom range filter ── */
-.custom-filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:20px;padding:10px 14px;background:white;border-radius:var(--radius);border:1px solid var(--gray-200);font-size:13px}
+.custom-filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:20px;padding:10px 14px;background:var(--surface);border-radius:var(--radius);border:1px solid var(--gray-200);font-size:13px}
 .custom-filter label{color:var(--gray-600);font-size:12px;white-space:nowrap}
-.custom-filter input[type=month]{padding:5px 8px;border:1px solid var(--gray-200);border-radius:var(--radius);font-size:13px;background:white}
+.custom-filter input[type=month]{padding:5px 8px;border:1px solid var(--gray-200);border-radius:var(--radius);font-size:13px;background:var(--surface)}
 .custom-filter.active-filter{border-color:var(--primary);background:var(--primary-light)}
 /* ── account balance ── */
-.balance-strip{background:white;border-radius:var(--radius);padding:16px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:24px;display:flex;gap:20px;align-items:stretch}
+.balance-strip{background:var(--surface);border-radius:var(--radius);padding:16px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:24px;display:flex;gap:20px;align-items:stretch}
 .balance-strip-main{flex:1;min-width:0}
 .balance-note{width:200px;flex-shrink:0;border-left:1px solid var(--gray-100);padding-left:16px;display:flex;flex-direction:column}
 .balance-note textarea{width:100%;flex:1;min-height:60px;margin-top:8px;padding:8px;font-size:12px;line-height:1.5;border:1px solid var(--gray-200);border-radius:var(--radius);resize:vertical;box-sizing:border-box;font-family:inherit}
@@ -35,21 +36,21 @@
 .balance-card .bc-amount{font-size:20px;font-weight:700}
 /* ── summary cards ── */
 .summary-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
-.sc{background:white;border-radius:var(--radius);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.sc{background:var(--surface);border-radius:var(--radius);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .sc .sc-label{font-size:12px;color:var(--gray-600);margin-bottom:8px}
 .sc .sc-value{font-size:26px;font-weight:700}
 /* ── charts ── */
 .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
-.chart-card{background:white;border-radius:var(--radius);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.chart-card{background:var(--surface);border-radius:var(--radius);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .chart-card.full{grid-column:1/-1}
 .chart-card h3{font-size:13px;font-weight:600;margin-bottom:14px;color:var(--gray-700)}
 .chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .chart-header h3{margin:0}
 .pie-toggle-group{display:flex;border:1px solid var(--gray-200);border-radius:20px;overflow:hidden}
-.pie-toggle{padding:4px 12px;font-size:12px;border:none;background:white;cursor:pointer;transition:all 0.15s;color:var(--gray-600)}
+.pie-toggle{padding:4px 12px;font-size:12px;border:none;background:var(--surface);cursor:pointer;transition:all 0.15s;color:var(--gray-600)}
 .pie-toggle.active{background:var(--primary);color:white}
 /* ── comparison ── */
-.compare-section{background:white;border-radius:var(--radius);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:24px}
+.compare-section{background:var(--surface);border-radius:var(--radius);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:24px}
 .compare-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:12px;margin-bottom:14px}
 .compare-period{display:flex;flex-direction:column;gap:4px}
 .compare-period label{font-size:11px;color:var(--gray-600)}
@@ -61,14 +62,14 @@
 .cmp-table td{padding:9px 12px;border-bottom:1px solid var(--gray-100);text-align:right}
 .cmp-table td:first-child{text-align:left}
 /* ── validate ── */
-.validate-section{background:white;border-radius:var(--radius);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:24px}
+.validate-section{background:var(--surface);border-radius:var(--radius);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:24px}
 .vrow{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}
 .vresult{margin-top:12px;padding:10px 14px;border-radius:var(--radius);font-size:13px;line-height:1.6}
 .vresult.ok{background:#dcfce7;color:#15803d}
 .vresult.err{background:#fee2e2;color:#b91c1c}
 /* ── 帳戶篩選 pills ── */
-.acct-filter-bar{background:white;border-radius:var(--radius);padding:10px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:12px;display:none}
-.acct-pill{padding:3px 12px;border-radius:20px;border:1px solid var(--gray-200);background:white;cursor:pointer;font-size:12px;transition:all .15s;color:var(--gray-600)}
+.acct-filter-bar{background:var(--surface);border-radius:var(--radius);padding:10px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:12px;display:none}
+.acct-pill{padding:3px 12px;border-radius:20px;border:1px solid var(--gray-200);background:var(--surface);cursor:pointer;font-size:12px;transition:all .15s;color:var(--gray-600)}
 .acct-pill.active{background:var(--primary);color:white;border-color:var(--primary)}
 /* ── 支出排除 toggles ── */
 .zj-toggle{font-size:10px;padding:2px 8px;border-radius:12px;border:none;cursor:pointer;font-weight:600;transition:all .2s;white-space:nowrap}
@@ -83,13 +84,13 @@
 .balance-row-label.secondary-label{color:var(--gray-400)}
 .balance-row-label.zhoujuan-label{color:#c2410c}
 /* ── table ── */
-.table-card{background:white;border-radius:var(--radius);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow-x:hidden;margin-bottom:24px}
+.table-card{background:var(--surface);border-radius:var(--radius);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow-x:hidden;margin-bottom:24px}
 .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .table-card table{width:100%;border-collapse:collapse;font-size:12px}
 .table-card th{background:var(--gray-50);padding:8px 10px;text-align:right;border-bottom:2px solid var(--gray-200);font-weight:600;white-space:nowrap}
 .table-card th:first-child{text-align:left;position:sticky;left:0;z-index:1;background:var(--gray-50)}
 .table-card td{padding:7px 10px;border-bottom:1px solid var(--gray-100);text-align:right;white-space:nowrap}
-.table-card td:first-child{text-align:left;font-size:12px;color:var(--gray-700);position:sticky;left:0;z-index:1;background:white}
+.table-card td:first-child{text-align:left;font-size:12px;color:var(--gray-700);position:sticky;left:0;z-index:1;background:var(--surface)}
 .table-card tr:hover td{background:var(--gray-50)}
 .table-card tr:hover td:first-child{background:var(--gray-50)}
 td.c-income{color:var(--success);font-weight:600}
@@ -99,7 +100,7 @@ tr.total-row td:first-child{background:var(--gray-100)!important}
 /* ── modal ── */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center}
 .modal-overlay.open{display:flex}
-.modal-box{background:white;border-radius:12px;padding:24px;width:600px;max-width:90vw;max-height:90vh;overflow-y:auto}
+.modal-box{background:var(--surface);border-radius:12px;padding:24px;width:600px;max-width:90vw;max-height:90vh;overflow-y:auto}
 .unmapped-warn{background:#fef3c7;border:1px solid #d97706;border-radius:var(--radius);padding:12px 16px;font-size:12px;margin-bottom:16px;display:none;line-height:1.7}
 .unmapped-warn-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .unmapped-warn-header strong{font-size:13px}
@@ -995,7 +996,7 @@ function renderBalanceCards(entries, updatedAt){
       fxHtml=`<div style="margin-top:8px;display:flex;align-items:center;gap:4px">
         <span style="font-size:10px;color:var(--gray-500)">1${e.currency}=</span>
         <input id="${inputId}" type="number" value="${savedRate}" placeholder="匯率" style="width:70px;padding:3px 6px;border:1px solid var(--gray-200);border-radius:6px;font-size:11px">
-        <button onclick="saveFxRate('${e.currency}',parseFloat(document.getElementById('${inputId}').value)||0);renderBalanceCards(window._lastBalanceEntries,window._lastBalanceTs)" style="font-size:10px;padding:2px 7px;border:1px solid var(--gray-200);border-radius:6px;cursor:pointer;background:white">存</button>
+        <button onclick="saveFxRate('${e.currency}',parseFloat(document.getElementById('${inputId}').value)||0);renderBalanceCards(window._lastBalanceEntries,window._lastBalanceTs)" style="font-size:10px;padding:2px 7px;border:1px solid var(--gray-200);border-radius:6px;cursor:pointer;background:var(--surface)">存</button>
       </div>`;
       if(twdEq) fxHtml+=`<div style="font-size:12px;color:var(--success);font-weight:600;margin-top:4px">≈ NT$ ${twdEq}</div>`;
     }
