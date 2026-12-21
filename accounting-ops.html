@@ -11,7 +11,7 @@
 <style>
 /* ── Timeline ── */
 .timeline-wrap {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--gray-200);
   border-radius: 12px;
   padding: 20px 24px 18px;
@@ -150,7 +150,7 @@
   font-weight: 600;
   padding: 2px 9px;
   border-radius: 20px;
-  background: #f3f4f6;
+  background: var(--gray-100);
   color: var(--gray-500);
   white-space: nowrap;
 }
@@ -186,11 +186,11 @@
 .dg-blue   { background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8; }
 .dg-purple { background:#f5f3ff; border-color:#ddd6fe; color:#6d28d9; }
 .dg-green  { background:#f0fdf4; border-color:#bbf7d0; color:#15803d; }
-.dg-gray   { background:#f9fafb; border-color:#e5e7eb; color:var(--gray-600); }
+.dg-gray   { background:var(--gray-50); border-color:var(--gray-200); color:var(--gray-600); }
 
 /* Grid connected below banner */
 .dg-grid-wrap {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--gray-200);
   border-top: none;
   border-radius: 0 0 8px 8px;
   padding: 10px;
@@ -210,7 +210,7 @@
   gap: 8px;
 }
 .platform-card {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--gray-200);
   border-radius: 8px;
   padding: 10px 12px;
@@ -268,7 +268,7 @@
 /* ── Single Task ── */
 .single-task-list { display: flex; flex-direction: column; gap: 8px; }
 .single-task-card {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--gray-200);
   border-radius: 10px;
   padding: 12px 16px;
@@ -285,7 +285,7 @@
   font-weight: 600;
   padding: 2px 9px;
   border-radius: 20px;
-  background: #f3f4f6;
+  background: var(--gray-100);
   color: var(--gray-500);
   white-space: nowrap;
 }
@@ -337,7 +337,7 @@
   flex-shrink: 0;
   width: 24px; height: 24px;
   display: flex; align-items: center; justify-content: center;
-  background: #fff; border: 1px solid var(--gray-200); border-radius: 6px;
+  background: var(--surface); border: 1px solid var(--gray-200); border-radius: 6px;
   font-size: 11px; cursor: pointer;
 }
 .sop-edit-btn:hover { background: var(--gray-50); }
@@ -372,14 +372,14 @@
   border: none;
 }
 .sop-save-btn { background: var(--primary); color: #fff; }
-.sop-cancel-btn { background: #fff; color: var(--gray-500); border: 1px solid var(--gray-200); }
+.sop-cancel-btn { background: var(--surface); color: var(--gray-500); border: 1px solid var(--gray-200); }
 
 /* ── DB 初始化按鈕/彈窗（僅後台版顯示） ── */
 .standalone #db-init-btn { display: none; }
 .btn-init-db {
   font-size: 11px;
   padding: 6px 12px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--gray-200);
   border-radius: 8px;
   color: var(--gray-500);
@@ -394,7 +394,7 @@
 }
 .modal-overlay.open { display: flex; }
 .modal-box {
-  background: #fff; border-radius: 12px; padding: 22px;
+  background: var(--surface); border-radius: 12px; padding: 22px;
   width: 560px; max-width: 100%; max-height: 85vh; overflow-y: auto;
 }
 </style>
