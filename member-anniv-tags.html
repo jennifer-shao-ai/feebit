@@ -27,12 +27,12 @@ table.t{border-collapse:collapse;width:100%;font-size:12px}table.t th,table.t td
     <div class="sidebar-label">電商銷售</div>
     <a class="nav-item active" href="member-anniv-tags.html"><span class="icon">🏷️</span> 會員紀念日標籤</a>
   </div>
-  <div class="sidebar-footer">v1.2 · Feebit © 2026</div>
+  <div class="sidebar-footer">v1.3 · Feebit © 2026</div>
 </div>
 <div id="main">
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:10px"><span class="topbar-title">會員紀念日標籤</span></div>
-    <span class="topbar-badge">v1.2</span>
+    <span class="topbar-badge">v1.3</span>
   </div>
   <div class="page">
     <div class="card" id="last-card">
@@ -51,17 +51,17 @@ table.t{border-collapse:collapse;width:100%;font-size:12px}table.t th,table.t td
         <div class="stats" id="stats"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn-success" onclick="dlMain()">⬇️ 下載標籤匯入檔（SHOPLINE 範本格式）</button>
-          <button class="btn btn-outline" id="btn-bad" onclick="dlBad()">⬇️ 下載「需人工確認」清單</button>
+          <button class="btn btn-outline" id="btn-bad" onclick="dlBad()">⬇️ 下載「仍未處理」清單</button>
         </div>
       </div>
       <div class="card"><div class="card-header">👀 預覽（前 15 筆）</div><div style="overflow:auto"><table class="t" id="prev"></table></div></div>
-      <div class="card" id="bad-card"><div class="card-header">⚠️ 判斷不出月份（不會出現在下載檔）</div><div style="overflow:auto"><table class="t" id="bad"></table></div></div>
+      <div class="card" id="bad-card"><div class="card-header">⚠️ 判斷不出月份：請在右邊直接選月份，選了就會加進下載檔</div><div style="overflow:auto"><table class="t" id="bad"></table></div></div>
     </div>
     <div class="card"><div class="card-header">📖 規則</div><div class="muted">
       ・只保留「自選紀念日」有填的會員，空白的不列出；輸出是 SHOPLINE「顧客標籤匯入」範本格式（顧客 ID＋新增顧客標籤）。<br>
       ・自動判斷月份：西元年月日、民國年月日、純月日（05/15、0512、2.23）、中文（12月29日）、6～8 碼數字、英文月份；日/月寫反（第一個數字大於 12）取第二個當月份。<br>
       ・標籤格式「紀念日1月份」～「紀念日12月份」，只「新增」標籤，不會刪除顧客原有標籤（包含舊格式「紀念日07月」）。<br>
-      ・3 位數字（如 520）視為「月＋兩位日」；判斷不出月份的（如「生日」「test」「0000」）列在需人工確認清單。</div></div>
+      ・3 位數字（如 520）視為「月＋兩位日」；判斷不出月份的（如「生日」「test」「0000」）會列在頁面下方，你可以直接選月份加入下載檔。</div></div>
   </div>
 </div>
 <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
@@ -115,6 +115,11 @@ function recordUpload(aoa,fileName){
   localStorage.setItem(LAST_KEY,JSON.stringify({latest,count:dates.length,file:fileName,uploadedAt:new Date().toLocaleString('zh-TW',{hour12:false})}));
   showLast(prev?`<br>上一次最後加入日期是 ${prev.latest}，這次比它晚加入的有 <b>${added}</b> 位`:'');
 }
+let manual={};
+function updSum(){const res=window._res,n=Object.keys(manual).length;
+  document.getElementById('sum').textContent=`紀念日有填 ${res.total} 筆｜自動判斷 ${res.out.length} 筆｜人工選擇 ${n} 筆｜仍未處理 ${res.bad.length-n} 筆｜下載檔共 ${res.out.length+n} 筆`}
+function pick(i,v){if(v)manual[i]=+v;else delete manual[i];updSum()}
+function finalRows(){return[...outRows,...badRows.map((r,i)=>manual[i]?[r[0],'','','紀念日'+manual[i]+'月份','']:null).filter(Boolean)]}
 let outRows=null,badRows=null,baseName='';
 const TPL={"Template": [["Customer ID", "Email Address", "Mobile Number", "Add Customer Tags", "Delete Customer Tags"], ["顧客 ID", "電郵地址", "手機號碼", "新增顧客標籤", "刪除顧客標籤"]], "Instructions": [["顧客 ID", "電郵地址", "手機號碼", "新增顧客標籤", "刪除顧客標籤"], ["請由 顧客 ID/電郵地址/手機號碼 中擇一填入。\n系統將會依序尋找對應顧客以為其更新標籤。\n", "這欄是獨有的（例：兩位會員並不能夠使用相同的電郵）。\n", "這欄是獨有的（例：兩位會員並不能夠使用相同的手機號碼）。\n", "每個標籤限制為 3~40 個字元且不可輸入空格，需以逗號分隔標籤。\n每次最多可為顧客新增 60 個標籤。\n請注意新增顧客標籤不能與右方刪除顧客標籤重複。\n", "每個標籤限制為 3~40 個字元且不可輸入空格，需以逗號分隔標籤。\n若系統未於顧客底下找到對應標籤將不會刪除。\n"]], "Example": [["顧客 ID", "電郵地址", "手機號碼", "新增顧客標籤", "刪除顧客標籤"], ["請由 顧客 ID/電郵地址/手機號碼 中擇一填入。\n系統將會依序尋找對應顧客以為其更新標籤。\n", "這欄是獨有的（例：兩位會員並不能夠使用相同的電郵）。\n", "這欄是獨有的（例：兩位會員並不能夠使用相同的手機號碼）。\n", "每個標籤限制為 3~40 個字元且不可輸入空格，需以逗號分隔標籤。\n每次最多可為顧客新增 60 個標籤。\n請注意新增顧客標籤不能與右方刪除顧客標籤重複。\n", "每個標籤限制為 3~40 個字元且不可輸入空格，需以逗號分隔標籤。\n若系統未於顧客底下找到對應標籤將不會刪除。\n"], ["5f17c66127f5670001f17af9", "", "", "忠實顧客,累積消費達1萬", ""], ["", "teresa@shopline.com", "", "", "免費試用顧客,喜歡黑色"]]};
 function convert(aoa){
@@ -131,11 +136,11 @@ function convert(aoa){
 }
 function render(res){
   document.getElementById('result').style.display='';
-  document.getElementById('sum').textContent=`紀念日有填 ${res.total} 筆｜已列入匯入檔 ${res.out.length} 筆｜判斷不出月份 ${res.bad.length} 筆`;
-  document.getElementById('stats').innerHTML=res.cnt.slice(1).map((c,i)=>`<div class="stat">紀念日${i+1}月份<b>${c}</b></div>`).join('');
+    document.getElementById('stats').innerHTML=res.cnt.slice(1).map((c,i)=>`<div class="stat">紀念日${i+1}月份<b>${c}</b></div>`).join('');
   const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   document.getElementById('prev').innerHTML='<tr><th>顧客 ID</th><th>新增顧客標籤</th></tr>'+res.out.slice(0,15).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[3])}</td></tr>`).join('');
-  document.getElementById('bad').innerHTML='<tr><th>顧客 ID</th><th>自選紀念日（原文）</th><th>原因</th></tr>'+res.bad.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+  document.getElementById('bad').innerHTML='<tr><th>顧客 ID</th><th>自選紀念日（原文）</th><th>選擇月份</th></tr>'+res.bad.map((r,i)=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><select onchange="pick(${i},this.value)"><option value="">不處理</option>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>`<option value="${m}">${m}月份</option>`).join('')}</select></td></tr>`).join('');
+  manual={};window._res=res;updSum();
   document.getElementById('bad-card').style.display=res.bad.length?'':'none';
   document.getElementById('btn-bad').style.display=res.bad.length?'':'none';
 }
@@ -149,11 +154,11 @@ function handle(file){
   fr.readAsArrayBuffer(file);
 }
 function dlMain(){const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([...TPL.Template.slice(0,2),...outRows]),'Template');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([...TPL.Template.slice(0,2),...finalRows()]),'Template');
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(TPL.Instructions),'Instructions');
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(TPL.Example),'Example');
   XLSX.writeFile(wb,baseName+'_標籤匯入.xlsx')}
-function dlBad(){const a=[['顧客 ID','自選紀念日(原文)','原因'],...badRows];
+function dlBad(){const a=[['顧客 ID','自選紀念日(原文)','原因'],...badRows.filter((r,i)=>!manual[i])];
   const csv='\ufeff'+a.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
   const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));l.download=baseName+'_需人工確認.csv';l.click()}
 if(typeof document!=='undefined'){
