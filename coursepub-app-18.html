@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<script src="auth.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三大 AI Agent 本機排程與定時任務指南 — 飛比特</title>
+<link rel="icon" href="favicon.svg">
+<style>
+:root{--bg:#faf6ee;--surface:#fff;--ink:#2b2622;--muted:#6f655b;--line:#e4dccd}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1916;--surface:#26221e;--ink:#f1ebe0;--muted:#b3a99c;--line:#3a342d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+a.back{color:var(--muted);font-size:14px;text-decoration:none}
+h1{font-size:28px;margin:8px 0 4px}p.sub{color:var(--muted);margin:0 0 24px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.c{display:block;background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:16px 18px;color:inherit;text-decoration:none}
+a.c:hover{border-color:var(--k)}.c b{font-size:18px}.c span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.c.soon{opacity:.55}
+.note{margin-top:28px;font-size:14px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px 16px}
+</style>
+<style>
+h2{font-size:20px;margin:28px 0 10px}
+.lk{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.lk a{display:inline-block;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 16px;color:inherit;text-decoration:none;font-size:15px;font-weight:700}
+.lk a:hover{border-color:var(--k)}
+.mo{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:18px 22px;margin:16px 0}
+.mo h3{margin:0 0 2px;font-size:19px}.mo .d{color:var(--muted);font-size:14px;margin-bottom:8px}
+.mo ul{margin:8px 0 12px;padding-left:20px}.mo li{margin:5px 0}
+.mo .lk{margin:10px 0 0}
+.step{background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 18px;margin:10px 0}
+.step b{color:var(--k)}
+</style>
+<style>.ol{margin:6px 0 0;padding-left:0;list-style:none}.ol li{padding:9px 0;border-top:1px solid var(--line)}.ol li:first-child{border-top:0}.ol b{display:block}.ol span{color:var(--muted);font-size:14px}.box{background:var(--surface);border:2px solid var(--line);border-left:8px solid var(--k);border-radius:14px;padding:14px 20px;margin:14px 0}</style>
+</head>
+<body style="--k:#3a7bc8">
+<main>
+<a class="back" href="coursepub-appendix.html">← 回附錄總覽</a>
+<h1>三大 AI Agent 本機排程與定時任務指南</h1>
+<p class="sub">附錄・五、把工作交出去：自動化與知識管理（搭配 Ch4）（重點整理，非課程原文）</p>
+<div class="box"><b>一句話</b><br>Antigravity／Codex／Claude Code 各自怎麼設定時任務<br><span style="color:var(--muted)">什麼時候翻開它：不想全掛雲端 n8n，想讓本機 AI 自己定時醒來做事</span></div>
+<h2>大綱與重點</h2>
+<ul class="ol"><li><b>為什麼需要「本機 AI 排程」？它跟雲端 n8n 有何不同？</b><span>在 4-6 中我們學到： 7×24 小時不管你在不在都要準時跑的業務（如訂單開票、學員開通），一定要掛在獨立的雲端主機（如 n8n）上。</span></li><li><b>一、Google Antigravity（AGY）：內建 schedule 原生排程</b><span>Google Antigravity（AGY）內建了極其強大的原生任務調度器（Scheduler）， 無需安裝任何第三方套件，AI 就能自己設定定時器與 C…</span></li><li><b>二、Codex：排程任務（Scheduled Automation / Daemon）</b><span>Codex 在命令列環境中，專為工程師與自動化維護打造了強大的背景守護與排程能力。</span></li><li><b>三、Claude Code：Routines（定時腳本化工作流）</b><span>在 Claude Code 的體系中，我們通常將常用工作流包裝成 Routines （例行公事），並透過終端機腳本定時呼叫。</span></li><li><b>三大 AI 排程機制對照表</b><span>維度、排程方式、設定難度、運作特色、最適合場景</span></li><li><b>實戰心法：自動化排程的安全防護</b><span>當你開始讓 AI 在本機或雲端定時自動跑時，請務必記住以下三條紅線： 1. 永遠設置明確的停止條件（Stop Condition） ： 設定 Cron 或循…</span></li></ul>
+<div class="lk"><a href="https://github.com/lifehacker-tw/ai-agent-bootcamp/blob/main/appendix/%E4%B8%89%E5%A4%A7AI-Agent%E6%9C%AC%E6%A9%9F%E6%8E%92%E7%A8%8B%E8%88%87%E5%AE%9A%E6%99%82%E4%BB%BB%E5%8B%99%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">📖 看完整原文（GitHub，需有授權帳號）↗</a><a href="https://drive.google.com/drive/u/0/folders/1CYScrQpyYYuthgrzXLmNGlqPpCB7g5ia" target="_blank" rel="noopener">📁 附錄（Google 雲端版本）↗</a></div>
+
+</main>
+</body>
+</html>
