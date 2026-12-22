@@ -13,6 +13,9 @@
 .stat{background:#f1f5f9;border-radius:8px;padding:8px 10px;font-size:12px}.stat b{display:block;font-size:18px}
 table.t{border-collapse:collapse;width:100%;font-size:12px}table.t th,table.t td{border-bottom:1px solid #e2e8f0;padding:5px 8px;text-align:left}
 .muted{color:#64748b;font-size:12px;line-height:1.7}
+/* 淺色底一律深藍字（深色模式下原本是淺字，看不到） */
+#drop-zone,#drop-zone div,.stat,.stat b,#chg tr[style],#chg tr[style] td,#chg tr[style] label{color:#1e3a8a !important}
+.muted,#drop-zone ~ .muted,#snap-info,#last-info{color:var(--gray-600,#475569)}
 </style>
 </head>
 <body>
@@ -27,12 +30,12 @@ table.t{border-collapse:collapse;width:100%;font-size:12px}table.t th,table.t td
     <div class="sidebar-label">電商銷售</div>
     <a class="nav-item active" href="member-anniv-tags.html"><span class="icon">🏷️</span> 會員紀念日標籤</a>
   </div>
-  <div class="sidebar-footer">v1.4 · Feebit © 2026</div>
+  <div class="sidebar-footer">v1.5 · Feebit © 2026</div>
 </div>
 <div id="main">
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:10px"><span class="topbar-title">會員紀念日標籤</span></div>
-    <span class="topbar-badge">v1.4</span>
+    <span class="topbar-badge">v1.5</span>
   </div>
   <div class="page">
     <div class="card" id="last-card">
