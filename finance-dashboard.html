@@ -130,7 +130,7 @@ tr.total-row td:first-child{background:var(--gray-100)!important}
   <script src="sidebar.js"></script>
 
 
-  <div class="sidebar-footer">v6.0 · Feebit © 2026</div>
+  <div class="sidebar-footer">v6.1 · Feebit © 2026</div>
 </div>
 <div id="sidebar-overlay" onclick="closeSidebar()"></div>
 
@@ -139,7 +139,7 @@ tr.total-row td:first-child{background:var(--gray-100)!important}
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:10px">
       <button class="btn-hamburger" onclick="toggleSidebar()">☰</button>
-      <span class="topbar-title">帳務分析 <span style="font-size:11px;font-weight:400;color:var(--gray-500);">v6.0</span></span>
+      <span class="topbar-title">帳務分析 <span style="font-size:11px;font-weight:400;color:var(--gray-500);">v6.1</span></span>
     </div>
     <div style="display:flex;align-items:center;gap:8px">
       <button class="btn btn-outline" onclick="openDbModal()" style="font-size:12px;padding:4px 10px">⚙️ 初始化DB</button>
@@ -149,7 +149,7 @@ tr.total-row td:first-child{background:var(--gray-100)!important}
       <button class="btn btn-outline" onclick="openDeleteModal()" style="font-size:12px;padding:4px 10px;color:#e53e3e;border-color:#e53e3e">🗑 刪除月份資料</button>
       <button class="btn btn-primary" onclick="document.getElementById('csv-input').click()" style="font-size:12px;padding:4px 12px">⬆ 上傳CSV</button>
       <input type="file" id="csv-input" accept=".csv" style="display:none">
-      <span class="topbar-badge">v6.0</span>
+      <span class="topbar-badge">v6.1</span>
     </div>
   </div>
 
@@ -556,8 +556,8 @@ function toggleHiddenBal(name){ const h=getHiddenBal(); const i=h.indexOf(name);
 function normCur(c){const v=c||'TWD';return v==='NTD'?'TWD':v;}
 function isZhoujuan(r){ return (r.sub_cat||'').includes('轉金')||(r.gs_cat||'').includes('週轉金'); }
 function isShareholder(r){ const s=((r.sub_cat||'')+(r.description||'')).toLowerCase(); return s.includes('ricky'); }
-function getDisplayData(){
-  let d=curData;
+function getDisplayData(src){
+  let d=src||curData;
   if(curCurrencyFilter) d=d.filter(r=>normCur(r.currency)===curCurrencyFilter);
   if(curExcludeZhoujuan) d=d.filter(r=>!isZhoujuan(r));
   if(curExcludeShareholder) d=d.filter(r=>!isShareholder(r));
@@ -1120,17 +1120,29 @@ async function doCompare(){
   const btn=document.getElementById('cmp-btn');
   btn.textContent='計算中…'; btn.disabled=true;
   try{
-    const [rA,rB]=await Promise.all([
-      db.from('finance_transactions').select('type,amount').gte('txn_date',fromA+'-01').lte('txn_date',mEnd(toA)),
-      db.from('finance_transactions').select('type,amount').gte('txn_date',fromB+'-01').lte('txn_date',mEnd(toB)),
-    ]);
-    const calc=data=>{
-      const d=data||[];
+    // 與主畫面相同：每 1000 筆翻頁讀完（Supabase 單次上限 1000），再套用 getDisplayData 同一組排除規則
+    const fetchAll=async(from,to)=>{
+      let all=[], start=0;
+      while(true){
+        const {data,error}=await db.from('finance_transactions')
+          .select('txn_date,type,amount,sub_cat,gs_cat,description,payee,currency')
+          .gte('txn_date',from+'-01').lte('txn_date',mEnd(to))
+          .order('txn_date').order('id').range(start,start+999);
+        if(error) throw error;
+        if(!data?.length) break;
+        all=all.concat(data);
+        if(data.length<1000) break;
+        start+=1000;
+      }
+      return getDisplayData(all);
+    };
+    const [rA,rB]=await Promise.all([fetchAll(fromA,toA),fetchAll(fromB,toB)]);
+    const calc=d=>{
       const inc=d.filter(r=>r.type==='收入').reduce((s,r)=>s+Number(r.amount),0);
       const exp=d.filter(r=>r.type==='支出').reduce((s,r)=>s+Number(r.amount),0);
       return{inc,exp,net:inc-exp};
     };
-    const a=calc(rA.data), b=calc(rB.data);
+    const a=calc(rA), b=calc(rB);
     const pct=(va,vb)=>{
       if(va===0) return vb===0?'—':'—';
       const p=((vb-va)/Math.abs(va)*100);
