@@ -80,6 +80,10 @@
 /* ── balance card groups ── */
 .balance-card.primary{background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #bfdbfe}
 .balance-card.zhoujuan{background:linear-gradient(135deg,#fff7ed,#fed7aa);border:1px solid #fdba74}
+/* 儲值/餘額外幣卡是深色底：文字改淺色 */
+.balance-card:not(.primary):not(.zhoujuan) .bc-type,
+.balance-card:not(.primary):not(.zhoujuan) .bc-name,
+.balance-card:not(.primary):not(.zhoujuan) .bc-amount{color:var(--gray-800) !important}
 .balance-row-label{font-size:12px;font-weight:700;color:var(--gray-800);letter-spacing:.5px;text-transform:uppercase;margin:12px 0 2px}
 .balance-row-label.secondary-label{color:var(--gray-600)}
 .balance-row-label.zhoujuan-label{color:#c2410c}
@@ -130,7 +134,7 @@ tr.total-row td:first-child{background:var(--gray-100)!important}
   <script src="sidebar.js"></script>
 
 
-  <div class="sidebar-footer">v6.1 · Feebit © 2026</div>
+  <div class="sidebar-footer">v6.2 · Feebit © 2026</div>
 </div>
 <div id="sidebar-overlay" onclick="closeSidebar()"></div>
 
@@ -139,7 +143,7 @@ tr.total-row td:first-child{background:var(--gray-100)!important}
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:10px">
       <button class="btn-hamburger" onclick="toggleSidebar()">☰</button>
-      <span class="topbar-title">帳務分析 <span style="font-size:11px;font-weight:400;color:var(--gray-500);">v6.1</span></span>
+      <span class="topbar-title">帳務分析 <span style="font-size:11px;font-weight:400;color:var(--gray-500);">v6.2</span></span>
     </div>
     <div style="display:flex;align-items:center;gap:8px">
       <button class="btn btn-outline" onclick="openDbModal()" style="font-size:12px;padding:4px 10px">⚙️ 初始化DB</button>
@@ -149,7 +153,7 @@ tr.total-row td:first-child{background:var(--gray-100)!important}
       <button class="btn btn-outline" onclick="openDeleteModal()" style="font-size:12px;padding:4px 10px;color:#e53e3e;border-color:#e53e3e">🗑 刪除月份資料</button>
       <button class="btn btn-primary" onclick="document.getElementById('csv-input').click()" style="font-size:12px;padding:4px 12px">⬆ 上傳CSV</button>
       <input type="file" id="csv-input" accept=".csv" style="display:none">
-      <span class="topbar-badge">v6.1</span>
+      <span class="topbar-badge">v6.2</span>
     </div>
   </div>
 
@@ -564,6 +568,7 @@ function getDisplayData(src){
   if(curExcludeDbs) d=d.filter(r=>(r.payee||'').trim()!==DBS_ACCOUNT);
   if(curExcludeGtpp) d=d.filter(r=>!(r.payee||'').trim().startsWith('GTPP'));
   d=d.filter(r=>!isSecondaryPayee(r)); // 排除所有餘額/儲值帳戶收支
+  d=d.filter(r=>!(r.payee||'').trim().startsWith('SHOPLINE Payment')); // 金流費用已從官網撥款直接扣除，列入會重複計算
   return d;
 }
 function toggleZhoujuan(){ curExcludeZhoujuan=!curExcludeZhoujuan; renderAll(); }
