@@ -1,8 +1,8 @@
 {
  "source": "彰化銀行外幣即期匯率牌告",
  "url": "https://ae.chb.com.tw/accessible/faces/login/CERates_View",
- "updated": "2026/12/30 15:48:19",
- "fetchedAt": "2026-12-30T07:48:39.403Z",
+ "updated": "2026/12/30 16:55:18",
+ "fetchedAt": "2026-12-30T15:58:27.310Z",
  "note": "即期買入／賣出；cashBuy／cashSell 是現鈔。韓元彰銀牌告沒有，需手動。",
  "rates": {
   "USD": {
@@ -12,12 +12,12 @@
    "cashSell": 33.364
   },
   "GBP": {
-   "buy": 41.879,
-   "sell": 42.279
+   "buy": 41.89,
+   "sell": 42.29
   },
   "AUD": {
-   "buy": 21.345,
-   "sell": 21.545
+   "buy": 21.358,
+   "sell": 21.558
   },
   "HKD": {
    "buy": 4.195,
@@ -26,24 +26,24 @@
    "cashSell": 4.27
   },
   "SGD": {
-   "buy": 25.341,
-   "sell": 25.541
+   "buy": 25.332,
+   "sell": 25.532
   },
   "CAD": {
-   "buy": 22.832,
-   "sell": 23.032
+   "buy": 22.839,
+   "sell": 23.039
   },
   "CHF": {
-   "buy": 37.992,
-   "sell": 38.252
+   "buy": 37.994,
+   "sell": 38.254
   },
   "ZAR": {
    "buy": 1.797,
    "sell": 1.897
   },
   "SEK": {
-   "buy": 3.079,
-   "sell": 3.179
+   "buy": 3.077,
+   "sell": 3.177
   },
   "JPY": {
    "buy": 0.2017,
@@ -56,20 +56,20 @@
    "sell": 0.9989
   },
   "EUR": {
-   "buy": 34.965,
-   "sell": 35.365,
-   "cashBuy": 34.565,
-   "cashSell": 35.665
+   "buy": 34.954,
+   "sell": 35.354,
+   "cashBuy": 34.554,
+   "cashSell": 35.654
   },
   "NZD": {
-   "buy": 17.628,
-   "sell": 17.828
+   "buy": 17.643,
+   "sell": 17.843
   },
   "CNY": {
-   "buy": 4.9455,
-   "sell": 4.9895,
-   "cashBuy": 4.8675,
-   "cashSell": 5.0675
+   "buy": 4.9461,
+   "sell": 4.9901,
+   "cashBuy": 4.8681,
+   "cashSell": 5.0681
   }
  }
 }
